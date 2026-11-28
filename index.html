@@ -3123,7 +3123,7 @@
     const TL_TEN_MUC = {
       HOME: 'Trang chủ', TO_TRUONG: 'Tổ Trưởng Số', HDTN_TEMPLATE_GENERATOR: 'Soạn GA theo mẫu HĐTN', AI_GENERATOR: 'Soạn KHBD 5512',
       PPCT_GENERATOR: 'Tạo PPCT', EXAM_GENERATOR: 'Đề & Ma trận', APPS_3D: 'App thực hành 3D', ELEARNING: 'Kho E-Learning',
-      IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
+      IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', VUON_DU_AN: 'Vườn dự án CN9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
     };
 
     // TINH_HUONG_678: tab chọn lớp 6/7/8, nhúng app tinh-huong-<lớp>/ (27/11/2026)
@@ -5894,6 +5894,20 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   <span className="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">68</span>
                 </button>
 
+                {/* VUON_DU_AN: APP VƯỜN DỰ ÁN — BÀI 8 CN9 (28/11/2026) */}
+                <button
+                  onClick={() => setActiveTab('VUON_DU_AN')}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    activeTab === 'VUON_DU_AN' ? 'bg-lime-50 text-lime-800 font-bold border-l-4 border-lime-500 shadow-sm' : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5 truncate">
+                    <span className="w-4 text-center shrink-0">🌳</span>
+                    <span className="truncate">Vườn Dự Án CN9</span>
+                  </div>
+                  <span className="bg-lime-100 text-lime-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">Bài 8</span>
+                </button>
+
                 {/* TINH_HUONG_678: TÌNH HUỐNG HĐTN 6–8 (27/11/2026) */}
                 <button
                   onClick={() => setActiveTab('TINH_HUONG_678')}
@@ -6041,6 +6055,14 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                 🎭 Tình huống HĐTN 6–9
               </button>
               <button
+                onClick={() => setActiveTab('VUON_DU_AN')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  activeTab === 'VUON_DU_AN' ? 'bg-lime-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
+                }`}
+              >
+                🌳 Vườn dự án CN9
+              </button>
+              <button
                 onClick={() => setActiveTab('HINH_HOC_3D')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
                   activeTab === 'HINH_HOC_3D' ? 'bg-blue-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
@@ -6118,6 +6140,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         { tab: 'EXAM_GENERATOR', bieu: '📝', ten: 'Đề & Ma trận', mo: 'Ngân hàng đề kiểm tra', mau: 'from-slate-600 to-slate-800' },
                         { tab: 'APPS_3D', bieu: '🎮', ten: 'App thực hành 3D', mo: '13 app Công nghệ', mau: 'from-cyan-500 to-teal-500' },
                         { tab: 'ELEARNING', bieu: '📺', ten: 'Kho E-Learning', mo: '68 bài tự học CN 6–9', mau: 'from-emerald-500 to-green-600' },
+                        { tab: 'VUON_DU_AN', bieu: '🌳', ten: 'Vườn dự án CN9', mo: 'Bài 8: dự tính chi phí, lãi', mau: 'from-lime-500 to-green-600' },
                         { tab: 'HINH_HOC_3D', bieu: '📐', ten: '3D Hình học Toán', mo: '55 bài Toán 6–9', mau: 'from-blue-500 to-violet-500' },
                         { tab: 'TINH_HUONG_678', bieu: '🎬', ten: 'Tình huống HĐTN 6–9', mo: '110 tình huống SGK có video', mau: 'from-sky-500 to-indigo-500' },
                         { tab: 'IUPAC', bieu: '🧪', ten: 'Hoá học IUPAC', mo: 'Luyện đọc tên chất', mau: 'from-orange-400 to-rose-500' },
@@ -8393,6 +8416,34 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
 
               {/* TINH_HUONG_678 */}
               {activeTab === 'TINH_HUONG_678' && <TinhHuong678 />}
+
+              {/* VUON_DU_AN: APP VƯỜN DỰ ÁN — BÀI 8 CN9 (28/11/2026) */}
+              {activeTab === 'VUON_DU_AN' && (
+                <div className="space-y-5 animate-in fade-in duration-200">
+                  <div className="bg-gradient-to-r from-green-800 via-green-700 to-lime-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-lime-100 rounded-full text-xs font-semibold border border-white/20 mb-2">
+                          <span>🌳</span>
+                          <span>Công nghệ 9 — Bài 8. Dự án trồng cây ăn quả</span>
+                        </div>
+                        <h2 className="text-2xl font-black tracking-tight text-white">Vườn Dự Án</h2>
+                        <p className="text-sm text-lime-50/90 mt-1 max-w-2xl">
+                          Học sinh dự tính chi phí và hiệu quả kinh tế: Trường hợp 1 cây ăn quả hằng năm (Bảng 8.1–8.2, C1 = B1 − A1), Trường hợp 2 cây lâu năm (Bảng 8.3–8.5, D = C2 − (A2 + B2)); tự tính lãi rồi kiểm tra, thử rủi ro, kiểm chứng số liệu AI, xuất Excel. Chỉ ghi tên nhóm; số liệu lưu trên máy đang dùng.
+                        </p>
+                      </div>
+                      <a href="vuon-du-an-cn9/" target="_blank" rel="noopener noreferrer"
+                        className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-green-950 font-bold rounded-xl flex items-center gap-2 shadow-lg transition-colors text-sm">
+                        <i data-lucide="external-link" className="w-4 h-4"></i>
+                        Mở App Toàn Màn Hình
+                      </a>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <iframe src="vuon-du-an-cn9/" title="Vườn dự án — Bài 8 Công nghệ 9" className="w-full block" style={{ height: '80vh', minHeight: '560px', border: 0 }}></iframe>
+                  </div>
+                </div>
+              )}
 
               {/* TINH_HUONG_9 (GOP_9): tab cũ mở thẳng lớp 9 */}
               {activeTab === 'TINH_HUONG_9' && <TinhHuong678 dau="9" />}
