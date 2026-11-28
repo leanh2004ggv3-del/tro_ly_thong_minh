@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e7d32">
+<title>Vườn dự án – Bài 8. Dự án trồng cây ăn quả (Công nghệ 9)</title>
+<!-- ✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng. Một file, chạy không cần mạng, không gửi dữ liệu đi. -->
+<style>
+:root{
+  --nen:#eef6ea; --chu:#1d2b1f; --mo:#5b6b5d; --kinh:rgba(255,255,255,.82); --vien:rgba(255,255,255,.95);
+  --chinh:#2e7d32; --chinh2:#66bb6a; --chi:#ef6c00; --chi-nhat:#fff1e0; --thu:#1565c0; --thu-nhat:#e3f0ff;
+  --lai:#2e7d32; --lo:#c62828; --lo-nhat:#ffebee; --vang:#f9a825; --vang-nhat:#fff8e1; --ok:#2e7d32;
+  --bo:18px; --bong:0 10px 30px rgba(46,90,40,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--chu);font-size:17px;line-height:1.45;
+  background:radial-gradient(900px 500px at 8% -10%,#d7f2c9 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#fff3c4 0,transparent 55%),linear-gradient(180deg,#f3faef,#e6f1e2);
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h2,h3{margin:.1em 0 .3em}
+h3{font-size:1.02em;color:#33503a}
+.nho{font-size:.85em;color:var(--mo);margin:.3em 0 0}
+
+/* ===== Thanh trên ===== */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid #dfeadb}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:none}
+.logo b{font-size:1.25em;letter-spacing:.5px;background:linear-gradient(90deg,#2e7d32,#9ccc65 60%,#f9a825);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:.72em;color:var(--mo);line-height:1.1}
+.chips{display:flex;gap:8px;overflow-x:auto;min-width:0;scrollbar-width:none;flex:1;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip-nav{flex:none;border:1px solid #d6e6d2;background:#fff;border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap;transition:.15s}
+.chip-nav:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.chip-nav.dang{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;border-color:transparent}
+.ban-mau{background:repeating-linear-gradient(45deg,#fff3c4,#fff3c4 14px,#ffe9a6 14px,#ffe9a6 28px);color:#6d4c00;text-align:center;font-weight:700;padding:6px 10px;font-size:.9em}
+
+main{max-width:1560px;margin:0 auto;padding:16px 18px 20px}
+.the{background:var(--kinh);border:1px solid var(--vien);border-radius:var(--bo);box-shadow:var(--bong);padding:16px 18px}
+footer{text-align:center;color:var(--mo);font-size:.82em;padding:6px 14px 18px}
+footer b{color:var(--chinh)}
+
+/* ===== Nút ===== */
+.chinh-nut,.phu,.nut-cam{min-height:46px;border-radius:14px;padding:10px 18px;border:0;font-weight:650;transition:transform .12s,box-shadow .12s}
+.chinh-nut{background:linear-gradient(135deg,#2e7d32,#5fb862);color:#fff;box-shadow:0 6px 16px rgba(46,125,50,.3)}
+.nut-cam{background:linear-gradient(135deg,#ef6c00,#ffa040);color:#fff;box-shadow:0 6px 16px rgba(239,108,0,.28)}
+.phu{background:#fff;border:1.5px solid #cfe0cb}
+.chinh-nut:hover,.phu:hover,.nut-cam:hover{transform:translateY(-2px)}
+.chinh-nut:active,.phu:active,.nut-cam:active{transform:translateY(1px) scale(.98)}
+
+/* ===== Màn đầu ===== */
+.dau{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch}
+.tinh-huong h2{font-size:1.5em;color:#24572a}
+.tinh-huong .hinh-dau{width:100%;height:auto;display:block;border-radius:14px;margin:6px 0 10px}
+.cau-hoi{display:grid;gap:8px;margin:8px 0}
+.cau-hoi div{background:#fff;border-left:5px solid var(--vang);border-radius:10px;padding:8px 12px}
+.o-nhom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.o-nhom label,.thong-tin label{display:flex;flex-direction:column;font-size:.86em;color:var(--mo);gap:4px}
+input[type=text],input:not([type]),select,textarea{border:1.5px solid #cfe0cb;border-radius:12px;padding:10px 12px;background:#fff;min-height:46px;font-size:16px;width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(102,187,106,.35);border-color:#66bb6a}
+.chon-th{display:grid;gap:16px}
+.the-th{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;cursor:pointer;transition:.18s;text-align:left;width:100%}
+.the-th:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(46,90,40,.2)}
+.the-th svg{width:100%;height:auto;border-radius:14px}
+.the-th h3{font-size:1.2em;margin:0}
+.the-th .bang-nho{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.the-th .bang-nho span{background:#eef6ea;border-radius:8px;padding:2px 8px;font-size:.85em}
+.the-th.th1{border-left:6px solid #9ccc65}.the-th.th2{border-left:6px solid #2e7d32}
+.cong-cu-dau{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== Màn trường hợp ===== */
+.luoi{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"chinh tren" "chinh duoi";grid-template-rows:auto 1fr;gap:16px;align-items:start}
+.luoi>.chinh{grid-area:chinh}.luoi>.vis-tren{grid-area:tren}.luoi>.vis-duoi{grid-area:duoi}
+.tieu-de-th{display:flex;align-items:center;gap:12px}
+.tieu-de-th h2{font-size:1.3em}
+.tieu-de-th p{margin:0;color:var(--mo);font-size:.9em}
+.huy{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;flex:none;background:linear-gradient(135deg,#c5e8b7,#fff3c4);box-shadow:inset 0 0 0 3px #fff}
+.buoc{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
+.buoc::-webkit-scrollbar{display:none}
+.buoc button{flex:1 0 auto;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #d6e6d2;border-radius:14px;padding:8px 12px;min-height:48px;text-align:left}
+.buoc button b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e8f2e5;flex:none}
+.buoc button i{font-style:normal;font-size:.75em;color:var(--mo);background:#f3f7f1;border-radius:6px;padding:1px 6px}
+.buoc button.dang{border-color:#66bb6a;background:#f1faee;box-shadow:0 0 0 3px rgba(102,187,106,.25)}
+.buoc button.dang b{background:var(--chinh);color:#fff}
+.buoc button.xong b{background:#c8e6c9;color:#1b5e20}
+.buoc button.xong b{font-size:0}.buoc button.xong b::after{content:"✓";font-size:15px}
+.thong-tin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+
+/* bảng dạng lưới — tự đổi thành thẻ trên điện thoại */
+.bang{display:grid;gap:6px}
+.dong{display:grid;grid-template-columns:36px minmax(120px,1.5fr) 86px minmax(80px,1fr) minmax(96px,1.15fr) minmax(110px,1.2fr) minmax(110px,1.3fr) 46px;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:5px 6px;border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.dong.dau{background:linear-gradient(180deg,#e3f2df,#d7ecd2);font-weight:700;font-size:.82em;color:#2f5134;text-align:center}
+.dong .c-stt{text-align:center;color:var(--mo);font-weight:700}
+.dong .c-ten{font-weight:600}
+.dong input{min-height:40px;padding:6px 8px;border-radius:9px}
+.dong .c-tt{text-align:right;font-weight:700;color:var(--chi);padding-right:4px;font-variant-numeric:tabular-nums}
+.dong.thu-dong .c-tt{color:var(--thu)}
+.dong.thieu{border-color:#ffd27a;background:#fffaf0}
+.dong.du{border-color:#cdeac6}
+.dong .an{visibility:hidden}
+.c-dv-chu{text-align:center;color:var(--mo)}
+.c-ok{display:flex;justify-content:center}
+.c-ok input{position:absolute;opacity:0;width:1px;height:1px}
+.c-ok span{width:38px;height:38px;border-radius:10px;border:2px solid #cfe0cb;display:grid;place-items:center;color:transparent;font-weight:900;cursor:pointer;transition:.15s;background:#fff}
+.c-ok input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
+.c-ok input:focus-visible+span{outline:3px solid rgba(102,187,106,.45)}
+input.sai{border-color:var(--lo)!important;background:var(--lo-nhat);animation:rung .3s}
+.tong-dong{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:12px 16px;border-radius:14px;font-weight:700;font-size:1.08em}
+.tong-dong.chi{background:var(--chi-nhat);color:#8a3d00;border:2px solid #ffcc99}
+.tong-dong.thu{background:var(--thu-nhat);color:#0d3c78;border:2px solid #b5d3ff}
+.tong-dong b{font-size:1.25em;font-variant-numeric:tabular-nums}
+.tong-dong small{font-weight:500;font-size:.75em;display:block;color:#7a5a3a}
+
+/* Bảng 8.2 dạng phép tính */
+.phep{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.phep .o{flex:1 1 150px;background:#fff;border-radius:14px;padding:10px;border:1.5px solid #d6e6d2;display:flex;flex-direction:column;gap:6px}
+.phep .o label{font-size:.82em;color:var(--mo);font-weight:600}
+.phep .o .gt{font-size:1.15em;font-weight:800;font-variant-numeric:tabular-nums}
+.phep .dau-phep{align-self:center;font-size:1.6em;font-weight:800;color:#8aa88d}
+.phep .o.ket{background:var(--thu-nhat);border-color:#b5d3ff}
+.phep .o.ket .gt{color:var(--thu)}
+.nguon-dong{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;margin-top:10px}
+
+/* Lãi */
+.cong-thuc{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:1.35em;font-weight:800;margin:8px 0 14px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;border-radius:14px;padding:6px 14px;line-height:1.15}
+.chip small{font-size:.55em;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.chi{background:var(--chi-nhat);color:var(--chi);border:2px solid #ffcc99}
+.chip.thu{background:var(--thu-nhat);color:var(--thu);border:2px solid #b5d3ff}
+.chip.lai{background:#e8f5e9;color:var(--lai);border:2px solid #a5d6a7}
+.tu-tinh{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+.tu-tinh label{display:flex;flex-direction:column;font-weight:600;gap:4px}
+.phan-hoi{margin-top:10px;border-radius:12px;padding:0 14px;max-height:0;overflow:hidden;transition:.3s}
+.phan-hoi.hien{padding:10px 14px;max-height:220px}
+.phan-hoi.dung{background:#e8f5e9;border:2px solid #81c784;color:#1b5e20}
+.phan-hoi.sai{background:var(--lo-nhat);border:2px solid #ef9a9a;color:#8e1b1b;animation:rung .35s}
+.phan-hoi.cho{background:var(--vang-nhat);border:2px solid #ffe082;color:#6d4c00}
+.kq-lai{margin-top:12px;border-radius:16px;padding:16px;text-align:center;background:#f5f7f4;border:2px dashed #cfd8cc;color:var(--mo)}
+.kq-lai.co{border-style:solid}
+.kq-lai .so{font-size:2.1em;font-weight:900;font-variant-numeric:tabular-nums;display:block}
+.kq-lai.loi{background:#e8f5e9;border-color:#81c784;color:#1b5e20}
+.kq-lai.lo{background:var(--lo-nhat);border-color:#ef9a9a;color:var(--lo)}
+
+.linh-vat{display:flex;align-items:center;gap:12px;margin-top:14px;background:linear-gradient(90deg,#f1faee,#fffdf3);border-radius:14px;padding:8px 12px}
+.linh-vat svg{width:58px;height:58px;flex:none;animation:noi 3s ease-in-out infinite}
+.linh-vat p{margin:0;font-size:.93em}
+.dieu-huong{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* Vườn + quỹ */
+.vuon svg{width:100%;height:auto;display:block;border-radius:14px}
+.moc{transform-box:fill-box;transform-origin:50% 100%;animation:moc .5s cubic-bezier(.3,1.5,.5,1) both}
+.dong-tg{display:flex;gap:4px;margin:10px 0 4px}
+.dong-tg span{flex:1;text-align:center;font-size:.78em;padding:6px 4px;border-radius:8px;background:#eef3ec;color:var(--mo)}
+.dong-tg span.kt{flex:1.4}
+.dong-tg span.sang{background:linear-gradient(135deg,#a5d6a7,#dcedc8);color:#1b5e20;font-weight:700}
+.dong-tg span.sang.kt{background:linear-gradient(135deg,#ffe0b2,#fff3e0);color:#8a3d00}
+.quy{margin-top:10px}
+.quy .nhan{display:flex;justify-content:space-between;font-size:.88em;gap:8px}.quy .nhan span:last-child{white-space:nowrap}
+.quy .thanh{height:16px;border-radius:999px;background:#e6ede4;overflow:hidden;margin:5px 0}
+.quy .thanh i{display:block;height:100%;border-radius:999px;transition:width .5s,background .3s}
+.quy .loi-quy{font-size:.88em;font-weight:700}
+.khung-bd{position:relative;height:230px}
+.khung-bd canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* Rủi ro */
+.rr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"a b" "c b";grid-template-rows:auto 1fr;gap:16px;align-items:start}.rr>.a{grid-area:a}.rr>.b{grid-area:b}.rr>.c{grid-area:c}
+.thanh-truot{background:#fff;border-radius:14px;padding:10px 14px;margin:10px 0;border:1.5px solid #e2ece0}
+.thanh-truot .nhan{display:flex;justify-content:space-between;font-weight:600}
+.thanh-truot output{font-weight:900;color:var(--lo);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#ef6c00;height:36px}
+.chon2{display:flex;gap:8px}
+.chon2 button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid #cfe0cb;background:#fff;font-weight:650}
+.chon2 button.dang{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;border-color:transparent}
+.so-sanh{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:10px 0}
+.so-sanh div{background:#fff;border-radius:14px;padding:10px;border:2px solid #e2ece0}
+.so-sanh b{display:block;font-size:1.35em;font-variant-numeric:tabular-nums}
+.hoa-von{background:var(--vang-nhat);border:2px solid #ffe082;border-radius:14px;padding:10px 14px;font-weight:600}
+textarea{min-height:90px;resize:vertical}
+
+/* Kiểm chứng */
+.kc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.kc-dong{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 46px;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:6px 8px;margin:6px 0}
+.kc-dong small{display:block;color:var(--mo);font-size:.78em}
+.kc-nhom{margin-top:12px;font-weight:800;color:#33503a}
+.vong{display:flex;align-items:center;gap:14px}
+.vong svg{width:96px;height:96px;flex:none}
+.cau-pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cau-pb div{background:#fff;border-radius:14px;padding:10px 12px;border-top:4px solid #9ccc65;font-size:.93em}
+.cau-pb div b{display:block;font-size:1.4em}
+.cau-pb div.mt{border-top-color:#26a69a;background:#effaf7}
+
+/* Hộp công cụ */
+.hop{position:fixed;inset:0;background:rgba(20,40,20,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.hop.mo{display:flex}
+.hop .the{max-width:460px;width:100%;display:grid;gap:10px}
+.hop .the .phu,.hop .the .chinh-nut,.hop .the .nut-cam{width:100%;text-align:left}
+.nut-xoa.sap{background:var(--lo);color:#fff;border-color:var(--lo)}
+
+#phao{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+#inBan{display:none}
+.mo-dan{animation:mo .3s ease both}
+.ngay *,.ngay *::before,.ngay *::after{animation:none!important;transition:none!important}
+
+@keyframes moc{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes noi{50%{transform:translateY(-5px)}}
+@keyframes rung{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes mo{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Máy tính bảng ===== */
+@media (max-width:1180px){
+  .luoi{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"tren" "chinh" "duoi"}
+  .rr,.kc,.dau{grid-template-columns:minmax(0,1fr)}
+  .rr{grid-template-areas:"a" "b" "c";grid-template-rows:auto}
+  .the{min-width:0}
+}
+/* ===== Điện thoại ===== */
+@media (max-width:760px){
+  body{font-size:16px}
+  .top{padding:8px 10px;gap:8px}
+  .logo small{display:none}
+  .logo svg{width:34px;height:34px}
+  main{padding:10px 10px 90px}
+  .the{padding:12px;border-radius:16px}
+  .o-nhom,.thong-tin{grid-template-columns:1fr}
+  .the-th{grid-template-columns:1fr}
+  .the-th svg{max-height:150px;object-fit:cover}
+  .buoc button span{display:none}
+  .buoc button.dang span{display:inline}
+  .dong{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"stt ten ten ten ten ten" "dv dv sl sl dg dg" "tt tt tt tt tt tt" "ng ng ng ng ng ok";padding:10px;gap:8px;border-color:#e4eee1}
+  .dong.dau{display:none}
+  .dong .c-stt{grid-area:stt;width:30px;height:30px;border-radius:50%;background:#e8f2e5;display:grid;place-items:center}
+  .dong .c-ten{grid-area:ten;align-self:center;font-size:1.05em}
+  .dong .c-dv{grid-area:dv}.dong .c-sl{grid-area:sl}.dong .c-dg{grid-area:dg}.dong .c-tt{grid-area:tt}.dong .c-ng{grid-area:ng}.dong .c-ok{grid-area:ok}
+  .dong [data-lab]{display:flex;flex-direction:column;gap:2px}
+  .dong [data-lab]::before{content:attr(data-lab);font-size:.72em;color:var(--mo);font-weight:600}
+  .dong .c-tt{flex-direction:row!important;justify-content:space-between;align-items:center;background:var(--chi-nhat);border-radius:10px;padding:8px 10px}
+  .dong.thu-dong .c-tt{background:var(--thu-nhat)}
+  .dong .c-tt::before{font-size:.85em!important}
+  .dong .c-dv.an{display:none}
+  .dong .c-dv-chu{text-align:left;justify-content:flex-start}
+  .dong .c-dv-chu::after{content:"";display:block}
+  .dong span.c-dv{line-height:46px}
+  .dong span.c-dv::before{line-height:1.45}
+  .dong.khong-dv{grid-template-areas:"stt ten ten ten ten ten" "sl sl sl dg dg dg" "tt tt tt tt tt tt" "ng ng ng ng ng ok"}
+  .dong input{min-height:46px;font-size:16px}
+  .tong-dong{font-size:1em;flex-wrap:wrap}
+  .tu-tinh{grid-template-columns:1fr 1fr}
+  .tu-tinh label{grid-column:1/-1}
+  .cong-thuc{font-size:1.1em}
+  .phep .dau-phep{display:none}
+  .phep .o{flex-basis:46%}
+  .dieu-huong{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);border-top:1px solid #dfeadb;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+  .dieu-huong button{flex:1}
+  .khung-bd{height:200px}
+  .cau-pb{grid-template-columns:1fr}
+  .kc-dong{grid-template-columns:1fr 46px}
+  .kc-dong .kc-ng{grid-column:1/2}
+  .kc-dong .c-ok{grid-row:1/3;grid-column:2}
+  .so-sanh{grid-template-columns:1fr 1fr}
+  .so-sanh .mui{display:none}
+}
+@media print{
+  body{background:#fff}
+  body>*:not(#inBan){display:none!important}
+  #inBan{display:block!important;font-family:"Times New Roman",serif;font-size:13pt;color:#000}
+  #inBan table{border-collapse:collapse;width:100%;margin:6px 0 14px}
+  #inBan td,#inBan th{border:1px solid #000;padding:3px 6px}
+  #inBan th{background:#eee}
+  #inBan .p{text-align:right}
+  #inBan h1{font-size:15pt;text-align:center;margin:0 0 4px}
+  #inBan h2{font-size:13pt;margin:12px 0 4px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gTroi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+  <linearGradient id="gDat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a1774f"/><stop offset="1" stop-color="#7a5434"/></linearGradient>
+  <linearGradient id="gCo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccc65"/><stop offset="1" stop-color="#689f38"/></linearGradient>
+  <radialGradient id="gLa" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8bd07a"/><stop offset="1" stop-color="#2e7d32"/></radialGradient>
+  <radialGradient id="gQua" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffd180"/><stop offset="1" stop-color="#f57c00"/></radialGradient>
+  <radialGradient id="gHong" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#bcaaa4"/><stop offset="1" stop-color="#5d4037"/></radialGradient>
+  <linearGradient id="gThan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d6e63"/><stop offset="1" stop-color="#5d4037"/></linearGradient>
+</defs></svg>
+
+<header class="top">
+  <a class="logo" href="#start" aria-label="Trang đầu">
+    <svg width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#e8f5e9"/><rect x="22" y="24" width="4" height="16" rx="2" fill="#6d4c41"/><circle cx="24" cy="20" r="12" fill="url(#gLa)"/><circle cx="19" cy="22" r="3.2" fill="url(#gQua)"/><circle cx="28" cy="17" r="3.2" fill="url(#gQua)"/><circle cx="29" cy="25" r="2.8" fill="url(#gQua)"/></svg>
+    <span><b>VƯỜN DỰ ÁN</b><small>Bài 8 · Công nghệ 9</small></span>
+  </a>
+  <nav class="chips" id="chips">
+    <button class="chip-nav" data-go="start" data-man="start">🏠 Trang đầu</button>
+    <button class="chip-nav" data-go="th1&buoc=1" data-man="th1">🌱 TH1 · Hằng năm</button>
+    <button class="chip-nav" data-go="th2&buoc=1" data-man="th2">🌳 TH2 · Lâu năm</button>
+    <button class="chip-nav" data-go="rui-ro" data-man="rui-ro">⚠️ Thử rủi ro</button>
+    <button class="chip-nav" data-go="kiem-chung" data-man="kiem-chung">🔎 Kiểm chứng</button>
+    <button class="chip-nav" data-mo-hop="1">💾 Xuất · Sao lưu</button>
+  </nav>
+</header>
+<div id="banMau" class="ban-mau" hidden>DỮ LIỆU THỬ — số giả định để tập dượt, KHÔNG phải giá thị trường</div>
+<main id="man"></main>
+<footer><b>✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng.</b> Bài 8. Dự án trồng cây ăn quả · Công nghệ 9. Số liệu do nhóm tự tra và kiểm chứng. Dữ liệu chỉ nằm trong trình duyệt máy này — nhớ bấm <b>💾 Sao lưu</b>.</footer>
+
+<div class="hop" id="hop" role="dialog" aria-label="Xuất và sao lưu">
+  <div class="the">
+    <h3>💾 Xuất · Sao lưu</h3>
+    <button class="chinh-nut" data-lam="excel">📊 Xuất Excel (bảng có sẵn công thức)</button>
+    <button class="phu" data-lam="in">🖨️ In bảng dự tính</button>
+    <button class="phu" data-lam="sao-luu">⬇️ Sao lưu ra file (.json)</button>
+    <button class="phu" data-lam="nhap">⬆️ Mở lại file sao lưu</button>
+    <button class="phu" data-lam="mau">🧪 Điền số tập dượt (giáo viên làm mẫu)</button>
+    <button class="phu nut-xoa" data-lam="xoa">🗑️ Xoá hết để làm lại</button>
+    <p class="nho">Số tập dượt là số giả định, không phải giá thị trường. Bấm «Xoá hết» hai lần để xác nhận.</p>
+    <button class="phu" data-dong-hop="1">Đóng</button>
+  </div>
+</div>
+<input type="file" id="fileNhap" accept=".json,application/json" hidden>
+<canvas id="phao"></canvas>
+<div id="inBan"></div>
+
+<script>
+"use strict";
+/* ================== DỮ LIỆU ================== */
+const KHOAN=[["Cây giống","Cây"],["Phân hữu cơ","kg"],["Phân đạm","kg"],["Phân lân","kg"],["Phân kali","kg"],["Thuốc bảo vệ thực vật",""],["Công lao động",""],["Chi phí khác",""]];
+const NAM=["Năm thứ nhất","Năm thứ hai","Năm thứ ba"];
+const KEY="vuon-du-an-cn9-v1";
+function hang(dv){return {dv:dv,sl:"",dg:"",nguon:"",ok:false};}
+function moi(){return {nhom:"",quy:"2.000.000",mau:false,
+  th1:{cay:"",dt:"",rows:KHOAN.map(k=>hang(k[1])),ns:"",nsDv:"cay",gia:"",thuNguon:"",thuOk:false,hs:"",da:false},
+  th2:{cay:"",dt:"",namKT:"",kt:KHOAN.map(k=>hang(k[1])),kd:KHOAN.slice(1).map(k=>hang(k[1])),thu:NAM.map(()=>hang("kg")),hs:"",da:false},
+  rr:{th:1,gia:0,sl:0,phan:0,ghi:""}};}
+function ganSo(rows,arr){arr.forEach((a,i)=>{rows[i].sl=a[0];rows[i].dg=a[1];if(a[2]!==undefined)rows[i].dv=a[2];rows[i].nguon="(số tập dượt)";});}
+function soMau(){ // SỐ GIẢ ĐỊNH để giáo viên làm mẫu — không phải giá thị trường
+  const s=moi();s.mau=true;s.nhom="Nhóm tập dượt";
+  s.th1.cay="Cây hằng năm (tập dượt)";s.th1.dt="40";
+  ganSo(s.th1.rows,[["40","5.000"],["40","4.000"],["2","15.000"],["3","6.000"],["2","20.000"],["2","30.000","lần phun"],["0","0","công"],["1","100.000","lần"]]);
+  s.th1.ns="3";s.th1.gia="15.000";s.th1.thuNguon="(số tập dượt)";
+  s.th2.cay="Cây lâu năm (tập dượt)";s.th2.dt="60";s.th2.namKT="3";
+  ganSo(s.th2.kt,[["10","40.000"],["100","4.000"],["3","15.000"],["5","6.000"],["3","20.000"],["2","50.000","lần phun"],["0","0","công"],["1","200.000","lần"]]);
+  ganSo(s.th2.kd,[["300","4.000"],["9","15.000"],["15","6.000"],["9","20.000"],["6","50.000","lần phun"],["0","0","công"],["3","100.000","lần"]]);
+  ganSo(s.th2.thu,[["100","20.000"],["150","20.000"],["200","20.000"]]);
+  return s;}
+function hopNhat(a,b){ // giữ cấu trúc mới khi mở dữ liệu cũ
+  if(!b||typeof b!=="object")return a;
+  for(const k in a){ if(!(k in b))continue;
+    if(Array.isArray(a[k])&&Array.isArray(b[k]))a[k]=a[k].map((x,i)=>typeof x==="object"?hopNhat(x,b[k][i]):(b[k][i]??x));
+    else if(a[k]&&typeof a[k]==="object")a[k]=hopNhat(a[k],b[k]);
+    else a[k]=b[k];}
+  return a;}
+let S=moi(), KHONG_LUU=false;
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x)S=hopNhat(moi(),x);}catch(e){}
+let hTre=null;
+function luu(){if(KHONG_LUU)return;clearTimeout(hTre);hTre=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},250);}
+
+/* ================== SỐ ================== */
+function num(s){
+  if(s===null||s===undefined)return null;
+  s=String(s).trim().replace(/\s|đ/g,"");
+  if(s==="")return null;
+  const coPhay=s.includes(","), cham=(s.match(/\./g)||[]).length;
+  if(!coPhay&&cham===1&&s.split(".")[1].length!==3)s=s; // 0.5 → số thập phân
+  else s=s.replace(/\./g,"").replace(",",".");
+  if(!/^-?\d*\.?\d+$/.test(s))return NaN;
+  return parseFloat(s);}
+const hop=v=>v!==null&&!isNaN(v);
+function fmt(n){return n===null||n===undefined||isNaN(n)?"—":Math.round(n).toLocaleString("vi-VN")+" đ";}
+function fmtSo(n){return n===null||isNaN(n)?"—":n.toLocaleString("vi-VN",{maximumFractionDigits:2});}
+function fmtNgan(n){if(n===null||n===undefined||isNaN(n))return "?";const a=Math.abs(n);
+  if(a>=1e6)return (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tr";
+  if(a>=1e3)return Math.round(n/1e3).toLocaleString("vi-VN")+" nghìn";return Math.round(n)+" đ";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tt(r){const a=num(r.sl),b=num(r.dg);if(a===null&&b===null)return {v:null,tt:"trong"};
+  if(!hop(a)||!hop(b))return {v:null,tt:"thieu"};return {v:a*b,tt:"du"};}
+function tong(rows){let v=0,co=0,thieu=0;rows.forEach(r=>{const x=tt(r);if(x.tt==="du"){v+=x.v;co++;}else if(x.tt==="thieu")thieu++;});
+  return {v:co?v:null,co:co,thieu:thieu,du:co>0&&thieu===0};}
+function tinh(){
+  const t1=S.th1,t2=S.th2;
+  const A1=tong(t1.rows), soCay=num(t1.rows[0].sl), dt=num(t1.dt), ns=num(t1.ns), gia=num(t1.gia);
+  const coSo=t1.nsDv==="cay"?soCay:dt;
+  const sl1=hop(ns)&&hop(coSo)?ns*coSo:null, B1=sl1!==null&&hop(gia)?sl1*gia:null;
+  const C1=A1.du&&B1!==null?B1-A1.v:null;
+  const A2=tong(t2.kt),B2=tong(t2.kd),C2=tong(t2.thu);
+  const D=A2.du&&B2.du&&C2.du&&C2.co===3?C2.v-(A2.v+B2.v):null;
+  return {A1,soCay,coSo,sl1,B1,C1,A2,B2,C2,D,thuNam:t2.thu.map(r=>tt(r).v)};}
+
+/* ================== ÂM THANH & PHÁO GIẤY ================== */
+let AC=null;
+function am(loai){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const not=loai==="dung"?[880,1320]:loai==="sai"?[220,180]:[660];
+  not.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=loai==="sai"?"square":"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t+i*.12);g.gain.exponentialRampToValueAtTime(loai==="sai"?.05:.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+.28);
+    o.connect(g).connect(AC.destination);o.start(t+i*.12);o.stop(t+i*.12+.3);});}catch(e){}}
+function phaoGiay(){if(document.body.classList.contains("ngay"))return;const c=document.getElementById("phao"),x=c.getContext("2d");
+  const w=c.width=innerWidth,h=c.height=innerHeight;const mau=["#66bb6a","#ffa726","#42a5f5","#ffee58","#ef5350","#ab47bc"];
+  const p=Array.from({length:110},()=>({x:w/2+(Math.random()-.5)*w*.3,y:h*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:6+Math.random()*6,c:mau[Math.random()*6|0],r:Math.random()*6}));
+  let khung=0;(function ve(){khung++;x.clearRect(0,0,w,h);p.forEach(q=>{q.vy+=.45;q.x+=q.vx;q.y+=q.vy;q.r+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore();});
+    if(khung<95)requestAnimationFrame(ve);else x.clearRect(0,0,w,h);})();}
+
+/* ================== HÌNH VẼ ================== */
+function mamSVG(){return `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="16" ry="4" fill="#000" opacity=".1"/><path d="M14 40q0-18 18-18t18 18v6q0 10-18 10T14 46z" fill="#a1774f"/><path d="M14 40q18 8 36 0" fill="none" stroke="#7a5434" stroke-width="2"/><circle cx="25" cy="38" r="3.2" fill="#fff"/><circle cx="39" cy="38" r="3.2" fill="#fff"/><circle cx="25.6" cy="38.4" r="1.7" fill="#1d2b1f"/><circle cx="39.6" cy="38.4" r="1.7" fill="#1d2b1f"/><path d="M27 46q5 4 10 0" stroke="#5d3a1f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 22V10" stroke="#388e3c" stroke-width="3" stroke-linecap="round"/><path d="M32 13q-12-8-16 2q10 4 16-2z" fill="url(#gLa)"/><path d="M32 11q10-10 16-1q-8 6-16 1z" fill="url(#gLa)"/></svg>`;}
+function cayThap(x,y,s,qua,hong,cls){ // cây ăn quả hằng năm (dạng bụi thấp)
+  let g=`<g class="${cls}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><ellipse cx="0" cy="2" rx="22" ry="5" fill="#000" opacity=".15"/>`;
+  [[-14,-8,-30],[14,-8,30],[0,-14,0],[-7,-16,-12],[8,-15,14]].forEach(a=>g+=`<ellipse cx="${a[0]}" cy="${a[1]}" rx="13" ry="6.5" transform="rotate(${a[2]} ${a[0]} ${a[1]})" fill="url(#gLa)"/>`);
+  if(qua)[[-10,-3],[9,-4],[1,-1]].forEach((q,i)=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="url(#${i<hong?"gHong":"gQua"})" stroke="#00000022"/>`);
+  return g+"</g>";}
+function cayCao(x,y,s,stage,hong,cls){ // cây ăn quả lâu năm: 0 cây con · 1 cây lớn · 2-3 có quả
+  let g=`<g class="${cls}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><ellipse cx="0" cy="2" rx="${stage?24:12}" ry="5" fill="#000" opacity=".15"/>`;
+  if(stage===0){g+=`<rect x="-1.6" y="-26" width="3.2" height="27" rx="1.5" fill="#6d4c41"/><ellipse cx="-7" cy="-22" rx="8" ry="4" transform="rotate(-25 -7 -22)" fill="url(#gLa)"/><ellipse cx="7" cy="-27" rx="8" ry="4" transform="rotate(25 7 -27)" fill="url(#gLa)"/><circle cx="0" cy="-31" r="5" fill="url(#gLa)"/>`;}
+  else{const r=stage===1?20:24;g+=`<rect x="-4" y="-${r+18}" width="8" height="${r+19}" rx="3" fill="url(#gThan)"/><circle cx="0" cy="-${r+22}" r="${r}" fill="url(#gLa)"/><circle cx="-${r*.6}" cy="-${r+14}" r="${r*.62}" fill="url(#gLa)"/><circle cx="${r*.62}" cy="-${r+16}" r="${r*.6}" fill="url(#gLa)"/>`;
+    if(stage>=2){const qs=stage===3?[[-12,-40],[10,-46],[-2,-54],[15,-34],[-16,-28],[3,-32]]:[[-12,-40],[10,-46],[-2,-54],[15,-34]];
+      qs.forEach((q,i)=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="url(#${i<hong*qs.length/3?"gHong":"gQua"})" stroke="#00000022"/>`);}}
+  return g+"</g>";}
+let vuonCu={key:"",n:0};
+function veVuon(el,o){ // o:{loai,n,stage,qua,hong(0..1),ten}
+  if(!el)return;const key=JSON.stringify(o);if(key===vuonCu.key&&el.firstChild)return;
+  const nCu=vuonCu.loai===o.loai?vuonCu.n:0;vuonCu={key,n:o.n,loai:o.loai};
+  const W=600,H=300,m=Math.min(o.n,48);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vườn của nhóm: ${o.n} cây"><rect width="${W}" height="${H}" fill="url(#gTroi)"/>
+  <circle cx="520" cy="52" r="26" fill="#ffe082"/><circle cx="520" cy="52" r="36" fill="#ffe082" opacity=".3"/>
+  <path d="M0 125Q120 70 250 110T600 100V140H0z" fill="url(#gCo)" opacity=".8"/>
+  <path d="M60 120H540L600 300H0z" fill="url(#gDat)"/>`;
+  for(let i=1;i<6;i++){const yy=120+i*30;const l=60-60*((yy-120)/180),r=540+60*((yy-120)/180);s+=`<path d="M${l} ${yy}H${r}" stroke="#00000014" stroke-width="2"/>`;}
+  s+=`<g fill="#8d6e63">${[...Array(13)].map((_,i)=>`<rect x="${8+i*46}" y="104" width="6" height="26" rx="2"/>`).join("")}<rect x="0" y="110" width="600" height="4"/></g>`;
+  if(m===0)s+=`<text x="300" y="215" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">Nhập số cây giống ở bảng chi phí để trồng vườn 🌱</text>`;
+  else{const cols=m<=6?m:Math.ceil(Math.sqrt(m*2.4)),rows=Math.ceil(m/cols);let k=0;
+    for(let r=0;r<rows;r++){const t=rows===1?.55:r/(rows-1),y=148+t*130,sc=(o.loai==="cao"?.62:.75)+.5*t;
+      const l=60-60*((y-120)/180)+30,rr=540+60*((y-120)/180)-30,soHang=Math.min(cols,m-r*cols);
+      for(let c=0;c<soHang;c++){const x=l+(rr-l)*((c+.5)/soHang);const cls=k>=nCu?"moc":"";
+        const hong=o.hong?Math.round(o.hong*3+((k*7)%10)/10-.5):0;
+        s+=o.loai==="thap"?cayThap(x,y,sc,o.qua,Math.max(0,Math.min(3,hong)),cls):cayCao(x,y,sc,o.stage,o.hong||0,cls);k++;}}}
+  s+=`<rect x="12" y="12" rx="12" width="${Math.min(330,40+String(o.ten).length*9)}" height="34" fill="#ffffffd9"/><text x="26" y="35" font-size="16" font-weight="700" fill="#24572a">${esc(o.ten)}</text>`;
+  if(o.n>0)s+=`<g transform="translate(${W-150} ${H-46})"><rect width="138" height="34" rx="17" fill="#ffffffe6"/><text x="69" y="23" text-anchor="middle" font-size="15" font-weight="700" fill="#33503a">🌳 ${o.n.toLocaleString("vi-VN")} cây${o.n>48?" (vẽ 48)":""}</text></g>`;
+  el.innerHTML=s+"</svg>";}
+function veBieuDo(cv,items,dong){ // items:[{lab,val,mau,mo}] ; dong: đường cộng dồn
+  if(!cv)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  x.font="600 13px Segoe UI,system-ui,Arial";
+  const vals=items.map(i=>i.val).filter(v=>v!==null&&v!==undefined&&!isNaN(v));
+  const max=Math.max(1,...vals.map(v=>Math.max(v,0))),min=Math.min(0,...vals);
+  const top=26,bot=h-34,y0=top+(bot-top)*(max/(max-min||1));const sy=(bot-top)/((max-min)||1);
+  x.strokeStyle="#cfd8cc";x.lineWidth=1.5;x.beginPath();x.moveTo(8,y0);x.lineTo(w-8,y0);x.stroke();
+  const n=items.length,bw=Math.min(78,(w-20)/n*.62),gap=(w-20)/n;
+  const diem=[];
+  items.forEach((it,i)=>{const cx=10+gap*(i+.5);x.textAlign="center";x.fillStyle="#33503a";
+    x.font="600 12.5px Segoe UI,system-ui,Arial";wrap(x,it.lab,cx,h-20,gap-4);
+    if(it.val===null||it.val===undefined||isNaN(it.val)){x.fillStyle="#9aa79b";x.font="800 20px Segoe UI";x.fillText("?",cx,y0-8);diem.push(null);return;}
+    const yv=y0-it.val*sy;const g=x.createLinearGradient(0,Math.min(yv,y0),0,Math.max(yv,y0));
+    g.addColorStop(0,it.mau);g.addColorStop(1,it.mau+"aa");x.globalAlpha=it.mo?.38:1;x.fillStyle=g;
+    rr(x,cx-bw/2,Math.min(yv,y0),bw,Math.max(2,Math.abs(yv-y0)),7);x.fill();x.globalAlpha=1;
+    const hep=gap<72;x.fillStyle=it.mo?"#7a867b":it.mau;x.font=(hep?"800 11px":"800 13px")+" Segoe UI,system-ui,Arial";
+    x.fillText(hep?(it.val/1e6).toLocaleString("vi-VN",{maximumFractionDigits:2}):fmtNgan(it.val),cx,it.val>=0?yv-6:yv+16);diem.push([cx,yv]);});
+  if(gap<72){x.textAlign="right";x.fillStyle="#7a867b";x.font="600 11px Segoe UI,system-ui,Arial";x.fillText("đơn vị: triệu đồng",w-8,12);}
+  if(dong){const p=diem.filter(Boolean);if(p.length>1){x.strokeStyle="#2e7d32";x.lineWidth=3;x.setLineDash([6,5]);x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.setLineDash([]);
+    p.forEach(q=>{x.fillStyle="#fff";x.beginPath();x.arc(q[0],q[1],5,0,7);x.fill();x.strokeStyle="#2e7d32";x.lineWidth=2.5;x.stroke();});}}}
+function rr(x,a,b,w,h,r){r=Math.min(r,h/2,w/2);x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function wrap(x,t,cx,y,maxW){const ws=t.split(" ");let line="",lines=[];ws.forEach(w=>{const th=line?line+" "+w:w;if(x.measureText(th).width>maxW&&line){lines.push(line);line=w;}else line=th;});lines.push(line);
+  lines.slice(0,2).forEach((l,i)=>x.fillText(l,cx,y+i*15-(lines.length>1?6:0)));}
+
+/* ================== GIAO DIỆN ================== */
+const man=document.getElementById("man");
+let HIEN={man:"start",p:{}};
+const GOI_Y={
+ th1:["Bảng 8.1: điền số lượng và đơn giá từng khoản. Thành tiền = Số lượng × Đơn giá, máy tự nhân. Ghi nguồn giá và bấm ✓ khi đã kiểm chứng.",
+      "Bảng 8.2: năng suất lấy từ tài liệu về giống cây nhóm chọn. Tổng sản lượng = Năng suất × số cây (hoặc × diện tích). Thành tiền B1 = Sản lượng × Đơn giá.",
+      "Nhóm tự tính lãi thuần C1 trước, rồi bấm Kiểm tra. Lãi âm nghĩa là dự án lỗ."],
+ th2:["Thời kì kiến thiết cơ bản: cây còn nhỏ, chưa cho quả, nên chỉ có chi, chưa có thu. Tổng là A2.",
+      "Bảng 8.4: chi phí cho cả 3 năm đầu thời kì kinh doanh — không còn khoản cây giống. Tổng là B2.",
+      "Bảng 8.5: sản lượng thường tăng dần khi cây lớn. Thành tiền từng năm = Sản lượng × Đơn giá. Tổng 3 năm là C2.",
+      "D = C2 − (A2 + B2): lấy tổng thu trừ CẢ HAI phần chi phí. Nhóm tự tính trước rồi bấm Kiểm tra."]};
+
+function oSo(k,v,ph){return `<input data-k="${k}" data-so inputmode="decimal" autocomplete="off" value="${esc(v)}" placeholder="${ph||""}">`;}
+function oChu(k,v,ph){return `<input type="text" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph||"")}" autocomplete="off">`;}
+function oOk(k,v){return `<label class="c-ok" title="Đã kiểm chứng số liệu"><input type="checkbox" data-k="${k}" ${v?"checked":""}><span>✓</span></label>`;}
+function bang(path,rows,ten,opt){opt=opt||{};const id=path.replace(/\./g,"-");
+  let h=`<div class="bang"><div class="dong dau ${opt.thu?"thu-dong":""}"><span>STT</span><span>${opt.cotTen||"Nội dung chi phí"}</span><span>${opt.khongDv?"":"Đơn vị tính"}</span><span>${opt.cotSl||"Số lượng"}</span><span>Đơn giá (đ)</span><span>Thành tiền (đ)</span><span>Nguồn số liệu</span><span>✓</span></div>`;
+  rows.forEach((r,i)=>{const coDinh=opt.khongDv||(KHOAN.find(k=>k[0]===ten[i])||[])[1];
+    h+=`<div class="dong ${opt.thu?"thu-dong":""} ${opt.khongDv?"khong-dv":""}" id="d-${id}-${i}"><span class="c-stt">${i+1}</span><span class="c-ten">${ten[i]}</span>
+    ${opt.khongDv?`<span class="c-dv an"></span>`:coDinh?`<span class="c-dv c-dv-chu" data-lab="Đơn vị">${esc(r.dv)}</span>`:`<label class="c-dv" data-lab="Đơn vị">${oChu(path+"."+i+".dv",r.dv,"…")}</label>`}
+    <label class="c-sl" data-lab="${opt.cotSl||"Số lượng"}">${oSo(path+"."+i+".sl",r.sl,"0")}</label>
+    <label class="c-dg" data-lab="Đơn giá (đ)">${oSo(path+"."+i+".dg",r.dg,"0")}</label>
+    <span class="c-tt" data-lab="Thành tiền" id="tt-${id}-${i}">—</span>
+    <label class="c-ng" data-lab="Nguồn số liệu">${oChu(path+"."+i+".nguon",r.nguon,"Lấy giá ở đâu?")}</label>${oOk(path+"."+i+".ok",r.ok)}</div>`;});
+  return h+"</div>";}
+function hopTong(id,ten,loai,ghi){return `<div class="tong-dong ${loai}"><span>${ten}${ghi?`<small>${ghi}</small>`:""}</span><b id="${id}">—</b></div>`;}
+
+function noiDung(n,b){
+  if(n===1){const t=S.th1;
+    if(b===1)return `<div class="thong-tin"><label>Cây ăn quả hằng năm nhóm chọn${oChu("th1.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th1.dt",t.dt,"0")}</label><label>Tên nhóm${oChu("nhom",S.nhom,"Chỉ ghi tên nhóm")}</label></div>
+      <h3>Bảng 8.1. Dự tính các chi phí cho dự án trồng cây ăn quả hằng năm</h3>${bang("th1.rows",t.rows,KHOAN.map(k=>k[0]))}${hopTong("tong-A1","Tổng chi phí (A1)","chi")}`;
+    if(b===2)return `<h3>Bảng 8.2. Dự tính nguồn thu của dự án trồng cây ăn quả hằng năm</h3>
+      <div class="phep"><div class="o"><label>Năng suất quả</label>${oSo("th1.ns",t.ns,"0")}<select data-k="th1.nsDv"><option value="cay" ${t.nsDv==="cay"?"selected":""}>kg/cây</option><option value="m2" ${t.nsDv==="m2"?"selected":""}>kg/m²</option></select></div>
+      <span class="dau-phep">×</span><div class="o"><label>${t.nsDv==="cay"?"Số cây (Bảng 8.1)":"Diện tích (m²)"}</label>${t.nsDv==="cay"?`<span class="gt" id="v-coSo">—</span>`:oSo("th1.dt",t.dt,"0")}</div>
+      <span class="dau-phep">=</span><div class="o"><label>Tổng sản lượng (kg)</label><span class="gt" id="v-sl1">—</span></div>
+      <span class="dau-phep">×</span><div class="o"><label>Đơn giá bán (đ/kg)</label>${oSo("th1.gia",t.gia,"0")}</div>
+      <span class="dau-phep">=</span><div class="o ket"><label>Thành tiền (B1)</label><span class="gt" id="v-B1">—</span></div></div>
+      <div class="nguon-dong"><label class="c-ng">${oChu("th1.thuNguon",t.thuNguon,"Nguồn năng suất và giá bán (ghi rõ)")}</label>${oOk("th1.thuOk",t.thuOk)}</div>
+      ${hopTong("tong-B1","Tổng nguồn thu (B1)","thu")}`;
+    return panelLai(1);}
+  const t=S.th2;
+  if(b===1)return `<div class="thong-tin"><label>Cây ăn quả lâu năm nhóm chọn${oChu("th2.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th2.dt",t.dt,"0")}</label><label>Kiến thiết cơ bản kéo dài (năm)${oSo("th2.namKT",t.namKT,"Tra tài liệu")}</label></div>
+    <h3>Bảng 8.3. Dự tính chi phí của thời kì kiến thiết cơ bản</h3>${bang("th2.kt",t.kt,KHOAN.map(k=>k[0]))}${hopTong("tong-A2","Tổng chi phí (A2)","chi")}`;
+  if(b===2)return `<h3>Bảng 8.4. Dự tính chi phí của 3 năm đầu ở thời kì kinh doanh</h3>${bang("th2.kd",t.kd,KHOAN.slice(1).map(k=>k[0]))}${hopTong("tong-B2","Tổng chi phí (B2)","chi","Số lượng tính cho cả 3 năm")}`;
+  if(b===3)return `<h3>Bảng 8.5. Dự tính nguồn thu của 3 năm đầu ở thời kì kinh doanh</h3>${bang("th2.thu",t.thu,NAM,{thu:true,khongDv:true,cotTen:"Năm",cotSl:"Sản lượng (kg)"})}${hopTong("tong-C2","Tổng thu trong 3 năm (C2)","thu")}`;
+  return panelLai(2);}
+function panelLai(n){const t=S["th"+n];
+  const ct=n===1?`<span class="chip lai">C1</span>=<span class="chip thu">B1<small id="v-B">—</small></span>−<span class="chip chi">A1<small id="v-A">—</small></span>`
+    :`<span class="chip lai">D</span>=<span class="chip thu">C2<small id="v-C2">—</small></span>−(<span class="chip chi">A2<small id="v-A2">—</small></span>+<span class="chip chi">B2<small id="v-B2">—</small></span>)`;
+  return `<h3>Bước ${n===1?3:4}. Tính hiệu quả kinh tế (lãi thuần)</h3><div class="cong-thuc">${ct}</div>
+  <p class="nho" style="text-align:center">${n===1?"C1: lãi thuần · A1: tổng chi phí · B1: tổng nguồn thu":"D: lãi thuần đến hết 3 năm đầu kinh doanh · A2: chi phí kiến thiết cơ bản · B2: chi phí 3 năm đầu kinh doanh · C2: tổng thu 3 năm"}</p>
+  <div class="tu-tinh"><label>Nhóm tự tính ${n===1?"C1":"D"} =${oSo("th"+n+".hs",t.hs,"Nhập số tiền nhóm tính được")}</label>
+  <button class="chinh-nut" data-kiem="${n}">✔ Kiểm tra</button><button class="phu" data-dap="${n}">Xem kết quả máy</button></div>
+  <div id="phanHoi" class="phan-hoi"></div><div id="kqLai" class="kq-lai"></div>`;}
+
+function renderStart(){
+  const hinh=`<svg class="hinh-dau" viewBox="0 0 600 230" role="img" aria-label="Mảnh vườn của lớp và quỹ 2.000.000 đồng">
+   <rect width="600" height="230" fill="url(#gTroi)"/><circle cx="540" cy="45" r="24" fill="#ffe082"/>
+   <path d="M0 120Q150 80 300 110T600 100V230H0z" fill="url(#gCo)"/><path d="M150 140H450L500 225H100z" fill="url(#gDat)"/>
+   <rect x="60" y="60" width="120" height="70" rx="6" fill="#fff8e1" stroke="#a1774f" stroke-width="4"/><rect x="114" y="130" width="8" height="40" fill="#8d6e63"/>
+   <text x="120" y="90" text-anchor="middle" font-size="16" font-weight="800" fill="#2e7d32">VƯỜN LỚP 9</text><text x="120" y="112" text-anchor="middle" font-size="13" fill="#6d4c41">Dự án cây ăn quả</text>
+   ${cayCao(230,200,.9,2,0,"")}${cayCao(300,205,1,3,0,"")}${cayCao(370,200,.9,1,0,"")}${cayThap(190,215,.9,true,0,"")}${cayThap(420,218,.9,true,0,"")}
+   <g transform="translate(470 120)"><ellipse cx="40" cy="70" rx="44" ry="10" fill="#000" opacity=".12"/>${[0,1,2,3].map(i=>`<ellipse cx="40" cy="${62-i*10}" rx="34" ry="10" fill="#ffca28" stroke="#f9a825" stroke-width="2"/>`).join("")}
+   <rect x="-6" y="-8" width="96" height="30" rx="15" fill="#fff"/><text x="42" y="12" text-anchor="middle" font-size="15" font-weight="800" fill="#e65100">2.000.000 đ</text></g></svg>`;
+  man.innerHTML=`<section class="dau mo-dan"><div class="the tinh-huong"><h2>🌱 Tình huống của lớp mình</h2>${hinh}
+    <p>Lớp được cấp <b>một mảnh đất nhỏ</b> ở trường và <b>quỹ ${esc(S.quy||"2.000.000")} đ</b>. Nhóm lên ý tưởng trồng một loại cây ăn quả để thu hoạch, bán lấy lãi cho quỹ lớp.</p>
+    <div class="cau-hoi"><div>❓ <b>1.</b> Để trồng được cây đó, nhóm phải chi tiền cho những khoản nào?</div><div>❓ <b>2.</b> Điều gì có thể khiến dự án bị lỗ vốn hoặc thất bại? <a href="#rui-ro">→ Thử rủi ro</a></div></div>
+    <div class="o-nhom"><label>Tên nhóm (không ghi tên học sinh)${oChu("nhom",S.nhom,"VD: Nhóm 1")}</label><label>Quỹ lớp (đ)${oSo("quy",S.quy,"2.000.000")}</label></div></div>
+   <div class="chon-th">
+    <button class="the the-th th1" data-go="th1&buoc=1"><svg viewBox="0 0 200 130"><rect width="200" height="130" fill="url(#gTroi)"/><path d="M20 60H180L200 130H0z" fill="url(#gDat)"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>cayThap(40+c*40+r*0,74+r*22,.55+r*.12,true,0,"")).join("")).join("")}</svg>
+     <div><h3>🌱 Trường hợp 1. Cây ăn quả hằng năm</h3><p class="nho">Trồng và thu hoạch trong một năm. Dự tính theo 3 bước.</p><div class="bang-nho"><span>Bảng 8.1 → A1</span><span>Bảng 8.2 → B1</span><span>C1 = B1 − A1</span></div><span class="chinh-nut" style="display:inline-block">Bắt đầu →</span></div></button>
+    <button class="the the-th th2" data-go="th2&buoc=1"><svg viewBox="0 0 200 130"><rect width="200" height="130" fill="url(#gTroi)"/><path d="M20 70H180L200 130H0z" fill="url(#gDat)"/>${cayCao(40,118,.65,0,0,"")}${cayCao(85,118,.7,1,0,"")}${cayCao(140,120,.8,3,0,"")}<path d="M30 20H170" stroke="#33503a" stroke-width="2" marker-end=""/><text x="100" y="16" text-anchor="middle" font-size="11" fill="#33503a">kiến thiết cơ bản → kinh doanh</text></svg>
+     <div><h3>🌳 Trường hợp 2. Cây ăn quả lâu năm</h3><p class="nho">Vài năm đầu chỉ có chi (kiến thiết cơ bản), sau đó mới thu. Dự tính theo 4 bước.</p><div class="bang-nho"><span>8.3 → A2</span><span>8.4 → B2</span><span>8.5 → C2</span><span>D = C2 − (A2 + B2)</span></div><span class="chinh-nut" style="display:inline-block">Bắt đầu →</span></div></button>
+    <div class="the"><h3>Sau khi tính xong</h3><div class="cong-cu-dau"><button class="nut-cam" data-go="rui-ro">⚠️ Thử rủi ro</button><button class="phu" data-go="kiem-chung">🔎 Kiểm chứng số liệu AI</button><button class="phu" data-mo-hop="1">📊 Xuất Excel</button></div></div>
+   </div></section>`;}
+
+function renderTH(n,b){
+  const st=n===1?[["Chi phí","8.1"],["Nguồn thu","8.2"],["Lãi thuần","C1"]]:[["Kiến thiết cơ bản","8.3"],["Chi phí kinh doanh","8.4"],["Nguồn thu 3 năm","8.5"],["Lãi thuần","D"]];
+  b=Math.max(1,Math.min(st.length,b||1));HIEN.p.buoc=b;
+  man.innerHTML=`<section class="luoi mo-dan">
+   <div class="the chinh"><div class="tieu-de-th"><span class="huy">${n===1?"🌱":"🌳"}</span><div><h2>Trường hợp ${n}. Cây ăn quả ${n===1?"hằng năm":"lâu năm"}</h2><p>${n===1?"Dự tính chi phí và hiệu quả kinh tế theo 3 bước (Bảng 8.1, 8.2)":"Dự tính chi phí và hiệu quả kinh tế theo 4 bước (Bảng 8.3, 8.4, 8.5)"}</p></div></div>
+    <nav class="buoc">${st.map((s,i)=>`<button data-go="th${n}&buoc=${i+1}" id="bt-${i+1}" class="${i+1===b?"dang":""}"><b>${i+1}</b><span>${s[0]}</span><i>${s[1]}</i></button>`).join("")}</nav>
+    <div class="noi-dung">${noiDung(n,b)}</div>
+    <div class="linh-vat">${mamSVG()}<p>${GOI_Y["th"+n][b-1]}</p></div>
+    <div class="dieu-huong">${b>1?`<button class="phu" data-go="th${n}&buoc=${b-1}">← Bước trước</button>`:`<button class="phu" data-go="start">← Trang đầu</button>`}${b<st.length?`<button class="chinh-nut" data-go="th${n}&buoc=${b+1}">Bước tiếp →</button>`:`<button class="nut-cam" data-go="rui-ro&th=${n}">Thử rủi ro ⚠️</button>`}</div></div>
+   <div class="the vis-tren"><div id="vuon" class="vuon"></div>${n===2?`<div class="dong-tg" id="dongTG"></div>`:""}<div id="quy" class="quy"></div></div>
+   <div class="the vis-duoi"><h3>📊 Chi – thu – lãi</h3><div class="khung-bd"><canvas id="bd"></canvas></div>
+    ${n===2&&b===4?`<h3 style="margin-top:12px">📈 Tiền của dự án qua từng giai đoạn</h3><div class="khung-bd"><canvas id="dong"></canvas></div><p class="nho">Đường gần đúng: chi phí 3 năm kinh doanh (B2) chia đều cho mỗi năm.</p>`:""}</div>
+  </section>`;}
+
+function renderRR(){
+  const r=S.rr;if(HIEN.p.th)r.th=+HIEN.p.th===2?2:1;
+  ["gia","sl","phan"].forEach(k=>{if(HIEN.p[k]!==undefined)r[k]=Math.max(0,Math.min(k==="phan"?100:80,+HIEN.p[k]||0));});
+  man.innerHTML=`<section class="rr mo-dan"><div class="the a"><div class="tieu-de-th"><span class="huy">⚠️</span><div><h2>Thử rủi ro — khi nào dự án bị lỗ?</h2><p>Câu hỏi 2 của tình huống: kéo thanh trượt, xem lãi thay đổi.</p></div></div>
+    <div class="chon2" style="margin-top:10px"><button data-rr-th="1" class="${r.th===1?"dang":""}">🌱 Trường hợp 1</button><button data-rr-th="2" class="${r.th===2?"dang":""}">🌳 Trường hợp 2</button></div>
+    ${thanh("gia","📉 Giá bán quả giảm",r.gia,80)}${thanh("sl","🐛 Sâu bệnh, thời tiết làm mất sản lượng",r.sl,80)}${thanh("phan","💸 Giá phân bón, thuốc tăng",r.phan,100)}</div>
+    <div class="the c"><label style="display:block;font-weight:600">📝 Nhóm ghi 3 nguyên nhân có thể làm lỗ và cách phòng tránh
+    <textarea data-k="rr.ghi" placeholder="1. … → cách phòng: …">${esc(r.ghi)}</textarea></label></div>
+   <div class="the b"><div id="vuon" class="vuon"></div><div id="rrKQ"></div><div class="khung-bd" style="margin-top:10px"><canvas id="bd"></canvas></div></div></section>`;}
+function thanh(k,ten,v,max){return `<div class="thanh-truot"><div class="nhan"><span>${ten}</span><output id="o-${k}">${v}%</output></div><input type="range" min="0" max="${max}" step="5" value="${v}" data-rr="${k}" aria-label="${ten}"></div>`;}
+
+function dsKiem(){const L=[];const t1=S.th1,t2=S.th2;
+  const them=(nhom,path,rows,ten)=>rows.forEach((r,i)=>{if(r.sl!==""||r.dg!=="")L.push({nhom,ten:ten[i],chi:`${r.sl||"?"} ${r.dv||""} × ${r.dg||"?"} đ`,k:path+"."+i});});
+  them("TH1 · Bảng 8.1","th1.rows",t1.rows,KHOAN.map(k=>k[0]));
+  if(t1.ns!==""||t1.gia!=="")L.push({nhom:"TH1 · Bảng 8.2",ten:"Năng suất và giá bán",chi:`${t1.ns||"?"} kg/${t1.nsDv==="cay"?"cây":"m²"} · ${t1.gia||"?"} đ/kg`,kNguon:"th1.thuNguon",kOk:"th1.thuOk"});
+  them("TH2 · Bảng 8.3","th2.kt",t2.kt,KHOAN.map(k=>k[0]));them("TH2 · Bảng 8.4","th2.kd",t2.kd,KHOAN.slice(1).map(k=>k[0]));them("TH2 · Bảng 8.5","th2.thu",t2.thu,NAM);
+  return L;}
+function layK(k){return k.split(".").reduce((o,p)=>o==null?o:o[p],S);}
+function renderKC(){const L=dsKiem();let nhom="";
+  const ds=L.length?L.map(e=>{const kn=e.kNguon||e.k+".nguon",ko=e.kOk||e.k+".ok";const h=(e.nhom!==nhom?`<div class="kc-nhom">${e.nhom}</div>`:"");nhom=e.nhom;
+    return h+`<div class="kc-dong"><div><b>${esc(e.ten)}</b><small>${esc(e.chi)}</small></div><label class="kc-ng">${oChu(kn,layK(kn),"Nguồn: trang web, cửa hàng, người bán…")}</label>${oOk(ko,layK(ko))}</div>`;}).join("")
+    :`<p class="nho">Chưa có số liệu nào. Điền bảng ở Trường hợp 1 hoặc 2 trước nhé.</p>`;
+  const CAU=[["📅","Giá này của năm nào, tháng nào? Giá cũ có thể đã thay đổi."],["📍","Giá ở đâu? Giá ở thành phố khác có thể khác giá ở địa phương mình."],
+   ["🔗","AI lấy số từ nguồn nào? Mở được trang đó không? Đó có phải cửa hàng, hợp tác xã, cơ quan nông nghiệp thật?"],["⚖️","Đơn vị tính có khớp không: kg hay bao, cây giống loại bầu hay cành chiết?"],
+   ["🔁","Có ít nhất 2 nguồn cho cùng một con số không? Lệch nhiều thì hỏi thêm người bán ở địa phương."],["📘","Lượng phân bón, năng suất có khớp với SGK hoặc tài liệu kĩ thuật của giống cây không?"],
+   ["🤔","Con số có hợp lí không? VD cây con mới trồng mà cho hàng trăm kg quả ngay năm đầu là đáng ngờ."],["🌿","Thuốc bảo vệ thực vật đó có được phép dùng không, thời gian cách li bao lâu? Có cách ít hoá chất hơn không (phân hữu cơ ủ, bẫy, bắt tay)?"]];
+  man.innerHTML=`<section class="kc mo-dan"><div class="the"><div class="tieu-de-th"><span class="huy">🔎</span><div><h2>Kiểm chứng số liệu</h2><p>Mỗi con số lấy từ AI hoặc Internet: ghi nguồn, đối chiếu, rồi mới bấm ✓.</p></div></div>
+    <div class="vong" style="margin-top:10px" id="vongKC"></div>${ds}</div>
+   <div class="the"><h3>❓ Bộ câu hỏi phản biện số liệu AI</h3><div class="cau-pb">${CAU.map((c,i)=>`<div class="${i===7?"mt":""}"><b>${c[0]}</b>${c[1]}</div>`).join("")}</div>
+   <p class="nho">Chatbot AI có thể đưa số sai hoặc cũ. Số liệu đưa vào bảng là trách nhiệm của nhóm.</p></div></section>`;}
+
+/* ================== CẬP NHẬT SỐ & HÌNH ================== */
+function datTT(id,x){const el=document.getElementById(id);if(!el)return;el.textContent=x.tt==="du"?fmt(x.v):x.tt==="thieu"?"thiếu số":"—";
+  const d=el.closest(".dong");if(d){d.classList.toggle("thieu",x.tt==="thieu");d.classList.toggle("du",x.tt==="du");}}
+function txt(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function tongTxt(T){return T.co===0?"—":T.thieu?fmt(T.v)+" (còn "+T.thieu+" dòng thiếu số)":fmt(T.v);}
+function capNhat(){
+  const K=tinh(),m=HIEN.man,b=HIEN.p.buoc||1;
+  document.getElementById("banMau").hidden=!S.mau;
+  if(m==="th1"||m==="th2"){
+    const n=m==="th1"?1:2;
+    if(n===1){S.th1.rows.forEach((r,i)=>datTT("tt-th1-rows-"+i,tt(r)));txt("tong-A1",tongTxt(K.A1));
+      txt("v-coSo",hop(K.soCay)?fmtSo(K.soCay)+" cây":"chưa nhập");txt("v-sl1",K.sl1!==null?fmtSo(K.sl1)+" kg":"—");txt("v-B1",fmt(K.B1));txt("tong-B1",fmt(K.B1));
+      txt("v-A",K.A1.du?fmt(K.A1.v):"chưa đủ");txt("v-B",K.B1!==null?fmt(K.B1):"chưa đủ");}
+    else{["kt","kd","thu"].forEach(p=>S.th2[p].forEach((r,i)=>datTT(`tt-th2-${p}-${i}`,tt(r))));
+      txt("tong-A2",tongTxt(K.A2));txt("tong-B2",tongTxt(K.B2));txt("tong-C2",tongTxt(K.C2));
+      txt("v-A2",K.A2.du?fmt(K.A2.v):"chưa đủ");txt("v-B2",K.B2.du?fmt(K.B2.v):"chưa đủ");txt("v-C2",K.C2.du&&K.C2.co===3?fmt(K.C2.v):"chưa đủ");}
+    // các bước đã xong
+    const xong=n===1?[K.A1.du,K.B1!==null,S.th1.da]:[K.A2.du,K.B2.du,K.C2.du&&K.C2.co===3,S.th2.da];
+    xong.forEach((x,i)=>{const e=document.getElementById("bt-"+(i+1));if(e)e.classList.toggle("xong",!!x&&i+1!==b);});
+    capNhatLai(n,K);
+    // vườn
+    const t=S["th"+n],soCay=num(n===1?t.rows[0].sl:t.kt[0].sl);
+    veVuon(document.getElementById("vuon"),n===1?{loai:"thap",n:hop(soCay)?Math.max(0,Math.round(soCay)):0,qua:b>=2&&K.B1!==null,ten:t.cay||"Vườn cây hằng năm"}
+      :{loai:"cao",n:hop(soCay)?Math.max(0,Math.round(soCay)):0,stage:[0,1,2,3][b-1],ten:t.cay||"Vườn cây lâu năm"});
+    const tg=document.getElementById("dongTG");
+    if(tg){const sang=[[1,0,0,0],[0,1,1,1],[0,1,1,1],[1,1,1,1]][b-1];tg.innerHTML=[`Kiến thiết cơ bản (${esc(t.namKT||"?")} năm)`,"Kinh doanh năm 1","Năm 2","Năm 3"].map((s,i)=>`<span class="${i?"":"kt"} ${sang[i]?"sang":""}">${s}</span>`).join("");}
+    // quỹ
+    veQuy(n===1?K.A1:K.A2,n===1?"Chi phí ban đầu A1":"Chi phí kiến thiết cơ bản A2");
+    // biểu đồ
+    const laiHien=S["th"+n].da;
+    veBieuDo(document.getElementById("bd"),n===1?[{lab:"Chi phí A1",val:K.A1.v,mau:"#ef6c00"},{lab:"Nguồn thu B1",val:K.B1,mau:"#1565c0"},{lab:"Lãi thuần C1",val:laiHien?K.C1:null,mau:(K.C1||0)<0?"#c62828":"#2e7d32"}]
+      :[{lab:"Kiến thiết A2",val:K.A2.v,mau:"#ef6c00"},{lab:"Kinh doanh B2",val:K.B2.v,mau:"#ff9800"},{lab:"Thu 3 năm C2",val:K.C2.v,mau:"#1565c0"},{lab:"Lãi thuần D",val:laiHien?K.D:null,mau:(K.D||0)<0?"#c62828":"#2e7d32"}]);
+    const cd=document.getElementById("dong");
+    if(cd){const A=K.A2.v||0,B3=(K.B2.v||0)/3;let c=-A;const pts=[{lab:"Bắt đầu",val:0,mau:"#90a4ae"},{lab:"Hết KTCB",val:K.A2.v!==null?-A:null,mau:"#ef6c00"}];
+      K.thuNam.forEach((v,i)=>{if(v!==null&&c!==null)c=c+v-B3;else c=null;pts.push({lab:"KD năm "+(i+1),val:laiHien?c:null,mau:c!==null&&c<0?"#c62828":"#2e7d32"});});
+      veBieuDo(cd,pts,true);}
+  }
+  if(m==="rui-ro")capNhatRR(K);
+  if(m==="kiem-chung"){const L=dsKiem(),ok=L.filter(e=>layK(e.kOk||e.k+".ok")).length,ng=L.filter(e=>String(layK(e.kNguon||e.k+".nguon")||"").trim()).length;
+    const p=L.length?ok/L.length:0,C=2*Math.PI*40;
+    const el=document.getElementById("vongKC");if(el)el.innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#e6ede4" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" stroke="${p===1?"#2e7d32":"#66bb6a"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="800" fill="#24572a">${Math.round(p*100)}%</text></svg>
+      <div><b>${ok}/${L.length}</b> dòng đã kiểm chứng ✓<br><span class="nho">${ng}/${L.length} dòng đã ghi nguồn${L.length&&ok===L.length?" · 🎉 Đủ cả!":""}</span></div>`;}
+}
+function veQuy(T,ten){const el=document.getElementById("quy");if(!el)return;const q=num(S.quy)||0;
+  if(T.v===null){el.innerHTML=`<div class="nhan"><span>💰 ${ten} so với quỹ lớp</span><span>${fmt(q)}</span></div><div class="thanh"><i style="width:0"></i></div><div class="loi-quy nho">Chưa có số.</div>`;return;}
+  const p=q?T.v/q:2,mau=p>1?"#c62828":p>.8?"#f9a825":"#43a047";
+  el.innerHTML=`<div class="nhan"><span>💰 ${ten}: <b>${fmt(T.v)}</b></span><span>Quỹ ${fmt(q)}</span></div><div class="thanh"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:${mau}"></i></div>
+   <div class="loi-quy" style="color:${mau}">${p>1?"⚠️ Vượt quỹ "+fmt(T.v-q)+" — cần bớt chi phí, giảm số cây hoặc tìm thêm vốn.":"✅ Trong quỹ, còn dư "+fmt(q-T.v)+"."}</div>`;}
+const gan=(a,b)=>a!==null&&b!==null&&Math.abs(a-b)<=Math.max(1,Math.abs(b)*.001);
+function capNhatLai(n,K){const el=document.getElementById("kqLai");if(!el)return;const t=S["th"+n],v=n===1?K.C1:K.D,ten=n===1?"C1":"D";
+  if(!t.da){el.className="kq-lai";el.innerHTML=v===null?"🔒 Điền đủ các bảng ở những bước trước để tính lãi thuần.":"🔒 Nhóm tự tính "+ten+" trước, rồi bấm <b>Kiểm tra</b>.";return;}
+  if(v===null){el.className="kq-lai";el.innerHTML="Các bảng còn thiếu số — lãi thuần chưa tính được.";return;}
+  const ch=n===1?K.A1.v:(K.A2.v+K.B2.v);
+  el.className="kq-lai co "+(v<0?"lo":"loi");
+  el.innerHTML=`${ten} = <span class="so">${fmt(v)}</span>${v>0?"🎉 Dự án <b>có lãi</b>.":v===0?"Dự án <b>hoà vốn</b>.":"⚠️ Dự án <b>bị lỗ</b> — xem lại chi phí, số cây hoặc giá bán."}
+   ${ch>0?`<div class="nho">Cứ 100 đ bỏ ra, dự án ${v>=0?"lãi":"lỗ"} khoảng ${Math.abs(Math.round(v/ch*100))} đ.</div>`:""}`;}
+function kiemLai(n){const K=tinh(),v=n===1?K.C1:K.D,ph=document.getElementById("phanHoi"),inp=document.querySelector(`[data-k="th${n}.hs"]`);
+  const hs=num(S["th"+n].hs);const bao=(loai,html)=>{ph.className="phan-hoi hien "+loai;ph.innerHTML=html;};
+  if(v===null){bao("cho","📋 Các bảng ở bước trước còn thiếu số. Điền đủ rồi mới kiểm tra được.");am("sai");return;}
+  if(!hop(hs)){bao("cho","✏️ Nhập kết quả nhóm tự tính vào ô trước đã.");inp&&inp.focus();return;}
+  if(gan(hs,v)){S["th"+n].da=true;luu();bao("dung","✅ <b>Chính xác!</b> Nhóm đã tính đúng lãi thuần.");am("dung");phaoGiay();capNhat();return;}
+  let ly="Chưa khớp. Soát lại: "+(n===1?"C1 = B1 − A1 (tổng thu trừ tổng chi).":"D = C2 − A2 − B2.");
+  if(n===1){const A=K.A1.v,B=K.B1;
+    if(gan(hs,B+A))ly="Nhóm đã <b>cộng</b> chi phí vào nguồn thu. Lãi thuần = thu <b>trừ</b> chi.";
+    else if(gan(hs,A-B))ly="Nhóm trừ <b>ngược</b>: phải lấy nguồn thu B1 trừ chi phí A1, không phải A1 − B1.";
+    else if(gan(hs,B))ly="Đó mới là nguồn thu B1 — nhóm <b>quên trừ chi phí A1</b>.";
+    else if(gan(hs,A))ly="Đó là tổng chi phí A1, chưa phải lãi.";}
+  else{const A=K.A2.v,B=K.B2.v,C=K.C2.v;
+    if(gan(hs,C-A))ly="Nhóm <b>quên trừ B2</b> — chi phí 3 năm đầu kinh doanh.";
+    else if(gan(hs,C-B))ly="Nhóm <b>quên trừ A2</b> — chi phí thời kì kiến thiết cơ bản.";
+    else if(gan(hs,C-A+B))ly="Nhóm <b>quên dấu ngoặc</b>: C2 − (A2 + B2) nghĩa là trừ cả A2 lẫn B2.";
+    else if(gan(hs,C+A+B))ly="Nhóm đã <b>cộng</b> chi phí. Lãi = thu <b>trừ</b> chi.";
+    else if(gan(hs,A+B-C))ly="Nhóm trừ <b>ngược</b>: lấy C2 trừ chi phí, không phải chi phí trừ C2.";
+    else if(gan(hs,C))ly="Đó mới là tổng thu C2 — chưa trừ chi phí.";}
+  bao("sai","❌ "+ly);am("sai");if(inp){inp.classList.remove("sai");void inp.offsetWidth;inp.classList.add("sai");}}
+
+function capNhatRR(K){const r=S.rr,n=r.th,el=document.getElementById("rrKQ");
+  ["gia","sl","phan"].forEach(k=>txt("o-"+k,r[k]+"%"));
+  const t=S["th"+n],soCay=num(n===1?t.rows[0].sl:t.kt[0].sl),N=hop(soCay)?Math.round(soCay):0;
+  veVuon(document.getElementById("vuon"),n===1?{loai:"thap",n:N,qua:true,hong:r.sl/100,ten:(t.cay||"Vườn cây hằng năm")+(r.sl?" · mất "+r.sl+"% quả":"")}
+    :{loai:"cao",n:N,stage:3,hong:r.sl/100,ten:(t.cay||"Vườn cây lâu năm")+(r.sl?" · mất "+r.sl+"% quả":"")});
+  const thu0=n===1?K.B1:(K.C2.du&&K.C2.co===3?K.C2.v:null),chi0=n===1?(K.A1.du?K.A1.v:null):(K.A2.du&&K.B2.du?K.A2.v+K.B2.v:null);
+  if(thu0===null||chi0===null){el.innerHTML=`<div class="hoa-von" style="margin-top:10px">📋 Trường hợp ${n} còn thiếu số. <a href="#th${n}&buoc=1">Điền các bảng</a> trước (hoặc 💾 → Điền số tập dượt).</div>`;veBieuDo(document.getElementById("bd"),[]);return;}
+  if(!t.da){el.innerHTML=`<div class="hoa-von" style="margin-top:10px">🔒 Nhóm tính lãi thuần ở <a href="#th${n}&buoc=${n===1?3:4}">bước cuối</a> trước, rồi quay lại thử rủi ro.</div>`;veBieuDo(document.getElementById("bd"),[]);return;}
+  const rows=n===1?t.rows.slice(1,6):t.kt.slice(1,6).concat(t.kd.slice(0,5));
+  const phan=rows.reduce((s,x)=>{const v=tt(x);return s+(v.tt==="du"?v.v:0);},0);
+  const chi1=chi0+phan*r.phan/100,thu1=thu0*(1-r.gia/100)*(1-r.sl/100),lai0=thu0-chi0,lai1=thu1-chi1;
+  const conLai=thu0*(1-r.sl/100);const g=conLai>0?(1-chi1/conLai)*100:-1;
+  const hv=g<=0?"⚠️ Với mức mất mùa và giá phân này, dự án <b>lỗ ngay cả khi giá bán không giảm</b>.":`📌 Với mức mất mùa và giá phân hiện tại, nếu giá bán giảm quá khoảng <b>${Math.floor(g)}%</b> thì dự án bắt đầu lỗ.`;
+  el.innerHTML=`<div class="so-sanh"><div>Lãi theo kế hoạch<b style="color:${lai0<0?"#c62828":"#2e7d32"}">${fmt(lai0)}</b></div><span class="mui" style="font-size:1.6em">➜</span><div style="border-color:${lai1<0?"#ef9a9a":"#a5d6a7"};background:${lai1<0?"#ffebee":"#e8f5e9"}">Lãi khi gặp rủi ro<b style="color:${lai1<0?"#c62828":"#2e7d32"}">${fmt(lai1)}</b></div></div>
+    <div class="hoa-von">${lai1<0?"🔴 Dự án <b>lỗ</b> "+fmt(-lai1)+". ":"🟢 Dự án vẫn còn lãi. "}${hv}</div>`;
+  veBieuDo(document.getElementById("bd"),[{lab:"Chi kế hoạch",val:chi0,mau:"#ef6c00",mo:true},{lab:"Chi khi rủi ro",val:chi1,mau:"#ef6c00"},{lab:"Thu kế hoạch",val:thu0,mau:"#1565c0",mo:true},{lab:"Thu khi rủi ro",val:thu1,mau:"#1565c0"},{lab:"Lãi kế hoạch",val:lai0,mau:lai0<0?"#c62828":"#2e7d32",mo:true},{lab:"Lãi khi rủi ro",val:lai1,mau:lai1<0?"#c62828":"#2e7d32"}]);}
+
+/* ================== ĐIỀU HƯỚNG ================== */
+function docHash(){const h=decodeURIComponent(location.hash.slice(1)||"start").split("&");const p={};h.slice(1).forEach(x=>{const [a,b]=x.split("=");p[a]=b===undefined?"1":b;});return {man:h[0]||"start",p};}
+function render(){HIEN=docHash();const p=HIEN.p;
+  if(p.ngay)document.body.classList.add("ngay");
+  if(p.mau&&!KHONG_LUU){KHONG_LUU=true;S=soMau();}
+  if(p.dap){S.th1.da=true;S.th2.da=true;}
+  vuonCu={key:"",n:0};
+  const m=HIEN.man;
+  if(m==="th1")renderTH(1,+p.buoc||1);else if(m==="th2")renderTH(2,+p.buoc||1);
+  else if(m==="rui-ro")renderRR();else if(m==="kiem-chung")renderKC();else{HIEN.man="start";renderStart();}
+  document.querySelectorAll(".chip-nav[data-man]").forEach(c=>c.classList.toggle("dang",c.dataset.man===HIEN.man));
+  const dang=document.querySelector(".chip-nav.dang");if(dang&&dang.scrollIntoView&&!p.ngay)dang.scrollIntoView({block:"nearest",inline:"center"});
+  capNhat();if(!p.ngay)window.scrollTo(0,0);}
+function di(h){if(location.hash.slice(1)===h)render();else location.hash=h;}
+addEventListener("hashchange",render);
+addEventListener("resize",()=>{clearTimeout(window._rs);window._rs=setTimeout(()=>{vuonCu.key="";capNhat();},150);});
+
+function setK(path,val){const ps=path.split(".");let o=S;for(let i=0;i<ps.length-1;i++)o=o[ps[i]];o[ps[ps.length-1]]=val;}
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.rr){S.rr[t.dataset.rr]=+t.value;luu();capNhat();return;}
+  const k=t.dataset.k;if(!k)return;
+  setK(k,t.type==="checkbox"?t.checked:t.value);
+  if(t.dataset.so!==undefined){const v=num(t.value);t.classList.toggle("sai",v!==null&&isNaN(v));}
+  if(/^th[12]\.hs$/.test(k)){const ph=document.getElementById("phanHoi");if(ph)ph.className="phan-hoi";}
+  if(t.type==="checkbox"&&t.checked)am("ting");
+  // đồng bộ các ô cùng khoá đang hiện
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==t){if(o.type==="checkbox")o.checked=t.checked;else o.value=t.value;}});
+  luu();
+  if(k==="th1.nsDv"){renderTH(1,HIEN.p.buoc);}
+  capNhat();});
+document.addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.so!==undefined&&t.dataset.k){const v=num(t.value);
+  if(hop(v)){const f=fmtSo(v);if(f!==t.value){t.value=f;setK(t.dataset.k,f);luu();}}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&/^th[12]\.hs$/.test(e.target.dataset.k||""))kiemLai(+e.target.dataset.k[2]);});
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-go]");if(!b)return;const d=b.dataset;
+  if(d.go){di(d.go);return;}
+  if(d.kiem){kiemLai(+d.kiem);return;}
+  if(d.dap){const n=+d.dap;S["th"+n].da=true;luu();capNhat();const ph=document.getElementById("phanHoi");if(ph){ph.className="phan-hoi hien cho";ph.innerHTML="👀 Đã hiện kết quả máy tính. Nhóm so sánh với cách tính của mình nhé.";}return;}
+  if(d.rrTh){S.rr.th=+d.rrTh;luu();document.querySelectorAll("[data-rr-th]").forEach(x=>x.classList.toggle("dang",x===b));vuonCu.key="";capNhat();return;}
+  if(d.moHop){document.getElementById("hop").classList.add("mo");return;}
+  if(d.dongHop){document.getElementById("hop").classList.remove("mo");return;}
+  if(d.lam)lam(d.lam,b);});
+document.getElementById("hop").addEventListener("click",e=>{if(e.target.id==="hop")e.currentTarget.classList.remove("mo");});
+
+/* ================== XUẤT · IN · SAO LƯU ================== */
+function taiVe(blob,ten){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=ten;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+function tenFile(){return (S.nhom||"nhom").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w-]+/g,"-").replace(/^-|-$/g,"")||"nhom";}
+let henXoa=0;
+function lam(viec,b){
+  if(viec==="excel"){taiVe(xlsx(),`Du-an-cay-an-qua-${tenFile()}.xlsx`);am("ting");}
+  else if(viec==="in"){inBan();setTimeout(()=>window.print(),60);}
+  else if(viec==="sao-luu"){taiVe(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),`Sao-luu-vuon-du-an-${tenFile()}.json`);am("ting");}
+  else if(viec==="nhap")document.getElementById("fileNhap").click();
+  else if(viec==="mau"){S=soMau();KHONG_LUU=false;luu();document.getElementById("hop").classList.remove("mo");render();am("ting");}
+  else if(viec==="xoa"){if(Date.now()-henXoa<3000){S=moi();KHONG_LUU=false;luu();henXoa=0;b.classList.remove("sap");b.textContent="🗑️ Xoá hết để làm lại";document.getElementById("hop").classList.remove("mo");di("start");}
+    else{henXoa=Date.now();b.classList.add("sap");b.textContent="Bấm lần nữa để xoá hết";setTimeout(()=>{b.classList.remove("sap");b.textContent="🗑️ Xoá hết để làm lại";},3000);}}}
+document.getElementById("fileNhap").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{S=hopNhat(moi(),JSON.parse(r.result));KHONG_LUU=false;luu();document.getElementById("hop").classList.remove("mo");render();am("dung");}catch(x){alert("File sao lưu không đọc được.");}};r.readAsText(f);e.target.value="";});
+
+function inBan(){const K=tinh(),t1=S.th1,t2=S.th2;
+  const bg=(rows,ten,coDv)=>`<table><tr><th>STT</th><th>${coDv?"Nội dung":"Năm"}</th>${coDv?"<th>Đơn vị tính</th>":""}<th>${coDv?"Số lượng":"Sản lượng (kg)"}</th><th>Đơn giá (đ)</th><th>Thành tiền (đ)</th><th>Nguồn</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${ten[i]}</td>${coDv?`<td>${esc(r.dv)}</td>`:""}<td class="p">${esc(r.sl)}</td><td class="p">${esc(r.dg)}</td><td class="p">${tt(r).tt==="du"?fmt(tt(r).v):""}</td><td>${esc(r.nguon)}${r.ok?" ✓":""}</td></tr>`).join("")}</table>`;
+  document.getElementById("inBan").innerHTML=`<h1>BÀI 8. DỰ ÁN TRỒNG CÂY ĂN QUẢ — DỰ TÍNH CHI PHÍ VÀ HIỆU QUẢ KINH TẾ</h1><p style="text-align:center">${esc(S.nhom||"Nhóm: ……")} · Quỹ lớp: ${esc(S.quy)} đ${S.mau?" · DỮ LIỆU THỬ (số giả định)":""}</p>
+  <h2>Trường hợp 1. Cây ăn quả hằng năm: ${esc(t1.cay)}</h2>${bg(t1.rows,KHOAN.map(k=>k[0]),true)}<p><b>Tổng chi phí (A1):</b> ${fmt(K.A1.v)}</p>
+  <p><b>Bảng 8.2.</b> Năng suất: ${esc(t1.ns)} kg/${t1.nsDv==="cay"?"cây":"m²"} · Tổng sản lượng: ${fmtSo(K.sl1)} kg · Đơn giá: ${esc(t1.gia)} đ · <b>Thành tiền (B1):</b> ${fmt(K.B1)}</p>
+  <p><b>Lãi thuần C1 = B1 − A1 =</b> ${t1.da?fmt(K.C1):"……………"}</p>
+  <h2>Trường hợp 2. Cây ăn quả lâu năm: ${esc(t2.cay)} (kiến thiết cơ bản ${esc(t2.namKT||"…")} năm)</h2>
+  <p><b>Bảng 8.3. Chi phí thời kì kiến thiết cơ bản</b></p>${bg(t2.kt,KHOAN.map(k=>k[0]),true)}<p><b>Tổng chi phí (A2):</b> ${fmt(K.A2.v)}</p>
+  <p><b>Bảng 8.4. Chi phí 3 năm đầu thời kì kinh doanh</b></p>${bg(t2.kd,KHOAN.slice(1).map(k=>k[0]),true)}<p><b>Tổng chi phí (B2):</b> ${fmt(K.B2.v)}</p>
+  <p><b>Bảng 8.5. Nguồn thu 3 năm đầu thời kì kinh doanh</b></p>${bg(t2.thu,NAM,false)}<p><b>Tổng thu trong 3 năm (C2):</b> ${fmt(K.C2.v)}</p>
+  <p><b>Lãi thuần D = C2 − (A2 + B2) =</b> ${t2.da?fmt(K.D):"……………"}</p>
+  ${S.rr.ghi?`<h2>Rủi ro và cách phòng tránh</h2><p style="white-space:pre-wrap">${esc(S.rr.ghi)}</p>`:""}
+  <p style="margin-top:14px;font-style:italic">✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng. Số liệu do nhóm tự tra cứu và kiểm chứng.</p>`;}
+
+/* --- XLSX tự viết (không thư viện, không mạng): bảng có sẵn công thức --- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  files.forEach(f=>{const name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,33,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,33,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;});
+  const cdLen=cd.reduce((s,p)=>s+p.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+function xEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function trang(rongCot){const o={};const api={
+  o(ref,v,s){if(v===null||v===undefined||v==="")v={b:1};o[ref]={v,s:s||0};},
+  xml(){const rows={};Object.keys(o).forEach(r=>{const m=r.match(/^([A-Z]+)(\d+)$/);(rows[m[2]]=rows[m[2]]||[]).push([m[1],r]);});
+    const ci=c=>c.split("").reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
+    const body=Object.keys(rows).sort((a,b)=>a-b).map(rn=>`<row r="${rn}">`+rows[rn].sort((a,b)=>ci(a[0])-ci(b[0])).map(([,ref])=>{const {v,s}=o[ref];
+      if(v&&v.f)return `<c r="${ref}" s="${s}"><f>${xEsc(v.f)}</f></c>`;
+      if(v&&v.b)return `<c r="${ref}" s="${s}"/>`;
+      if(typeof v==="number")return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;}).join("")+"</row>").join("");
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${rongCot.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData></worksheet>`;}};return api;}
+function soX(s){const v=num(s);return hop(v)?v:null;}
+function xlsx(){const t1=S.th1,t2=S.th2;
+  // kiểu ô: 1 tiêu đề · 2 đầu bảng · 3 chữ có viền · 4 số có viền · 5 tiền có viền · 6 tiền tổng · 7 chữ tổng · 8 nghiêng
+  const bangChi=(sh,r0,rows,ten)=>{["STT","Nội dung chi phí","Đơn vị tính","Số lượng","Đơn giá (đồng)","Thành tiền (đồng)","Nguồn số liệu","Đã kiểm chứng"].forEach((h,i)=>sh.o("ABCDEFGH"[i]+r0,h,2));
+    rows.forEach((r,i)=>{const n=r0+1+i;sh.o("A"+n,i+1,4);sh.o("B"+n,ten[i],3);sh.o("C"+n,r.dv,3);sh.o("D"+n,soX(r.sl),4);sh.o("E"+n,soX(r.dg),5);sh.o("F"+n,{f:`D${n}*E${n}`},5);sh.o("G"+n,r.nguon,3);sh.o("H"+n,r.ok?"✓":"",3);});
+    return r0+rows.length;};
+  const s1=trang([6,26,12,12,16,18,30,12]);
+  s1.o("A1","BÀI 8. DỰ ÁN TRỒNG CÂY ĂN QUẢ — TRƯỜNG HỢP 1: CÂY ĂN QUẢ HẰNG NĂM",1);
+  s1.o("A2",`${S.nhom||"Nhóm: ……"} · Cây: ${t1.cay||"……"} · Diện tích: ${t1.dt||"…"} m² · Quỹ lớp: ${S.quy} đ${S.mau?" · DỮ LIỆU THỬ (số giả định)":""}`,8);
+  s1.o("A3","Bước 1. Bảng 8.1. Dự tính các chi phí cho dự án trồng cây ăn quả hằng năm",1);
+  let e=bangChi(s1,4,t1.rows,KHOAN.map(k=>k[0]));
+  s1.o("B"+(e+1),"Tổng chi phí (A1)",7);s1.o("F"+(e+1),{f:`SUM(F5:F${e})`},6);const rA1=e+1;
+  s1.o("A"+(e+3),"Bước 2. Bảng 8.2. Dự tính nguồn thu của dự án trồng cây ăn quả hằng năm",1);
+  const h=e+4;[`Năng suất quả (kg/${t1.nsDv==="cay"?"cây":"m²"})`,t1.nsDv==="cay"?"Số cây":"Diện tích (m²)","Tổng sản lượng (kg)","Đơn giá (đồng/kg)","Thành tiền (đồng)"].forEach((x,i)=>s1.o("ABCDE"[i]+h,x,2));
+  s1.o("A"+(h+1),soX(t1.ns),4);s1.o("B"+(h+1),t1.nsDv==="cay"?{f:"D5"}:soX(t1.dt),4);s1.o("C"+(h+1),{f:`A${h+1}*B${h+1}`},4);s1.o("D"+(h+1),soX(t1.gia),5);s1.o("E"+(h+1),{f:`C${h+1}*D${h+1}`},6);
+  s1.o("F"+h,"Nguồn số liệu",2);s1.o("F"+(h+1),(t1.thuNguon||"")+(t1.thuOk?" ✓":""),3);s1.o("E"+(h+2),"(B1)",8);
+  s1.o("A"+(h+4),"Bước 3. Lãi thuần C1 = B1 − A1",1);s1.o("B"+(h+5),"Lãi thuần (C1)",7);s1.o("C"+(h+5),{f:`E${h+1}-F${rA1}`},6);
+  s1.o("A"+(h+7),"✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng. Đổi một ô đơn giá, số lượng: thành tiền, tổng và lãi tự tính lại.",8);
+
+  const s2=trang([6,26,12,14,16,18,30,12]);
+  s2.o("A1","BÀI 8. DỰ ÁN TRỒNG CÂY ĂN QUẢ — TRƯỜNG HỢP 2: CÂY ĂN QUẢ LÂU NĂM",1);
+  s2.o("A2",`${S.nhom||"Nhóm: ……"} · Cây: ${t2.cay||"……"} · Diện tích: ${t2.dt||"…"} m² · Kiến thiết cơ bản: ${t2.namKT||"…"} năm${S.mau?" · DỮ LIỆU THỬ (số giả định)":""}`,8);
+  s2.o("A3","Bước 1. Bảng 8.3. Dự tính chi phí của thời kì kiến thiết cơ bản",1);
+  e=bangChi(s2,4,t2.kt,KHOAN.map(k=>k[0]));const rA2=e+1;s2.o("B"+rA2,"Tổng chi phí (A2)",7);s2.o("F"+rA2,{f:`SUM(F5:F${e})`},6);
+  s2.o("A"+(e+3),"Bước 2. Bảng 8.4. Dự tính chi phí của 3 năm đầu ở thời kì kinh doanh",1);
+  const k0=e+4;e=bangChi(s2,k0,t2.kd,KHOAN.slice(1).map(k=>k[0]));const rB2=e+1;s2.o("B"+rB2,"Tổng chi phí (B2)",7);s2.o("F"+rB2,{f:`SUM(F${k0+1}:F${e})`},6);
+  s2.o("A"+(e+3),"Bước 3. Bảng 8.5. Dự tính nguồn thu của 3 năm đầu ở thời kì kinh doanh",1);
+  const t0=e+4;["STT","Năm","Sản lượng (kg)","Đơn giá (đồng/kg)","Thành tiền (đồng)","Nguồn số liệu","Đã kiểm chứng"].forEach((x,i)=>s2.o("ABCDEFG"[i]+t0,x,2));
+  t2.thu.forEach((r,i)=>{const n=t0+1+i;s2.o("A"+n,i+1,4);s2.o("B"+n,NAM[i],3);s2.o("C"+n,soX(r.sl),4);s2.o("D"+n,soX(r.dg),5);s2.o("E"+n,{f:`C${n}*D${n}`},5);s2.o("F"+n,r.nguon,3);s2.o("G"+n,r.ok?"✓":"",3);});
+  const rC2=t0+4;s2.o("B"+rC2,"Tổng thu trong 3 năm (C2)",7);s2.o("E"+rC2,{f:`SUM(E${t0+1}:E${t0+3})`},6);
+  s2.o("A"+(rC2+2),"Bước 4. Lãi thuần D = C2 − (A2 + B2)",1);s2.o("B"+(rC2+3),"Lãi thuần (D)",7);s2.o("C"+(rC2+3),{f:`E${rC2}-(F${rA2}+F${rB2})`},6);
+  s2.o("A"+(rC2+5),"✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng. Đổi một ô đơn giá, số lượng: thành tiền, tổng và lãi tự tính lại.",8);
+
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const font=(b,sz,col,it)=>`<font>${b?"<b/>":""}${it?"<i/>":""}<sz val="${sz}"/>${col?`<color rgb="${col}"/>`:""}<name val="Times New Roman"/></font>`;
+  const xf=(f,fi,bo,nf,al)=>`<xf numFmtId="${nf||0}" fontId="${f}" fillId="${fi}" borderId="${bo}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"${al?` applyAlignment="1"><alignment ${al}/></xf>`:"/>"}`;
+  const styles=`${X}<styleSheet ${NS}><fonts count="5">${font(0,12)}${font(1,13,"FF1B5E20")}${font(1,12)}${font(1,12,"FFB34700")}${font(0,11,"FF555555",1)}</fonts>
+  <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDFF1DA"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF0DC"/><bgColor indexed="64"/></patternFill></fill></fills>
+  <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="9">${xf(0,0,0)}${xf(1,0,0)}${xf(2,2,1,0,'horizontal="center" vertical="center" wrapText="1"')}${xf(0,0,1,0,'vertical="center" wrapText="1"')}${xf(0,0,1,0,'horizontal="center" vertical="center"')}${xf(0,0,1,3,'vertical="center"')}${xf(3,3,1,3,'vertical="center"')}${xf(2,3,1,0,'vertical="center"')}${xf(4,0,0)}</cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zip([
+    {name:"[Content_Types].xml",data:`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name:"_rels/.rels",data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:"xl/workbook.xml",data:`${X}<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="TH1 Cây hằng năm" sheetId="1" r:id="rId1"/><sheet name="TH2 Cây lâu năm" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`},
+    {name:"xl/_rels/workbook.xml.rels",data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:"xl/styles.xml",data:styles},
+    {name:"xl/worksheets/sheet1.xml",data:s1.xml()},
+    {name:"xl/worksheets/sheet2.xml",data:s2.xml()}]);}
+
+render();
+</script>
+</body>
+</html>
