@@ -113,6 +113,16 @@ input.sai{border-color:var(--lo)!important;background:var(--lo-nhat);animation:r
 .tong-dong b{font-size:1.25em;font-variant-numeric:tabular-nums}
 .tong-dong small{font-weight:500;font-size:.75em;display:block;color:#7a5a3a}
 
+/* Gợi ý cây + giá điền sẵn */
+.goi-y{background:linear-gradient(135deg,#f1faee,#fffbea);border:1.5px solid #d6e9cf;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.goi-y-dau{font-size:.95em;margin-bottom:8px}
+.chip-cay{display:flex;flex-wrap:wrap;gap:8px}
+.chip-cay button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:999px;border:1.5px solid #cfe0cb;background:#fff;font-weight:600;transition:.15s}
+.chip-cay button span{font-size:1.2em}
+.chip-cay button:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.chip-cay button.dang{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(46,125,50,.3)}
+.c-dg.san input{background:#eaf6e4;border-color:#a5d6a7}
+.o-san{background:#eaf6e4;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px}
 /* Bảng 8.2 dạng phép tính */
 .phep{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
 .phep .o{flex:1 1 150px;background:#fff;border-radius:14px;padding:10px;border:1.5px solid #d6e6d2;display:flex;flex-direction:column;gap:6px}
@@ -246,6 +256,8 @@ textarea{min-height:90px;resize:vertical}
   .dong.khong-dv{grid-template-areas:"stt ten ten ten ten ten" "sl sl sl dg dg dg" "tt tt tt tt tt tt" "ng ng ng ng ng ok"}
   .dong input{min-height:46px;font-size:16px}
   .tong-dong{font-size:1em;flex-wrap:wrap}
+  .chip-cay{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .chip-cay button{border-radius:12px;padding:8px 10px;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start}
   .tu-tinh{grid-template-columns:1fr 1fr}
   .tu-tinh label{grid-column:1/-1}
   .cong-thuc{font-size:1.1em}
@@ -326,10 +338,10 @@ textarea{min-height:90px;resize:vertical}
 const KHOAN=[["Cây giống","Cây"],["Phân hữu cơ","kg"],["Phân đạm","kg"],["Phân lân","kg"],["Phân kali","kg"],["Thuốc bảo vệ thực vật",""],["Công lao động",""],["Chi phí khác",""]];
 const NAM=["Năm thứ nhất","Năm thứ hai","Năm thứ ba"];
 const KEY="vuon-du-an-cn9-v1";
-function hang(dv){return {dv:dv,sl:"",dg:"",nguon:"",ok:false};}
+function hang(dv){return {dv:dv,sl:"",dg:"",nguon:"",ok:false,san:false};}
 function moi(){return {nhom:"",quy:"2.000.000",mau:false,
-  th1:{cay:"",dt:"",rows:KHOAN.map(k=>hang(k[1])),ns:"",nsDv:"cay",gia:"",thuNguon:"",thuOk:false,hs:"",da:false},
-  th2:{cay:"",dt:"",namKT:"",kt:KHOAN.map(k=>hang(k[1])),kd:KHOAN.slice(1).map(k=>hang(k[1])),thu:NAM.map(()=>hang("kg")),hs:"",da:false},
+  th1:{goiY:-1,cay:"",dt:"",rows:KHOAN.map(k=>hang(k[1])),ns:"",nsDv:"cay",gia:"",thuNguon:"",thuOk:false,hs:"",da:false},
+  th2:{goiY:-1,cay:"",dt:"",namKT:"",kt:KHOAN.map(k=>hang(k[1])),kd:KHOAN.slice(1).map(k=>hang(k[1])),thu:NAM.map(()=>hang("kg")),hs:"",da:false},
   rr:{th:1,gia:0,sl:0,phan:0,ghi:""}};}
 function ganSo(rows,arr){arr.forEach((a,i)=>{rows[i].sl=a[0];rows[i].dg=a[1];if(a[2]!==undefined)rows[i].dv=a[2];rows[i].nguon="(số tập dượt)";});}
 function soMau(){ // SỐ GIẢ ĐỊNH để giáo viên làm mẫu — không phải giá thị trường
@@ -371,7 +383,7 @@ function fmtNgan(n){if(n===null||n===undefined||isNaN(n))return "?";const a=Math
   if(a>=1e6)return (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tr";
   if(a>=1e3)return Math.round(n/1e3).toLocaleString("vi-VN")+" nghìn";return Math.round(n)+" đ";}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function tt(r){const a=num(r.sl),b=num(r.dg);if(a===null&&b===null)return {v:null,tt:"trong"};
+function tt(r){const a=num(r.sl),b=num(r.dg);if(a===null&&(b===null||r.san))return {v:null,tt:"trong"}; // giá điền sẵn mà chưa nhập số lượng = chưa dùng
   if(!hop(a)||!hop(b))return {v:null,tt:"thieu"};return {v:a*b,tt:"du"};}
 function tong(rows){let v=0,co=0,thieu=0;rows.forEach(r=>{const x=tt(r);if(x.tt==="du"){v+=x.v;co++;}else if(x.tt==="thieu")thieu++;});
   return {v:co?v:null,co:co,thieu:thieu,du:co>0&&thieu===0};}
@@ -458,6 +470,50 @@ function rr(x,a,b,w,h,r){r=Math.min(r,h/2,w/2);x.beginPath();x.moveTo(a+r,b);x.a
 function wrap(x,t,cx,y,maxW){const ws=t.split(" ");let line="",lines=[];ws.forEach(w=>{const th=line?line+" "+w:w;if(x.measureText(th).width>maxW&&line){lines.push(line);line=w;}else line=th;});lines.push(line);
   lines.slice(0,2).forEach((l,i)=>x.fillText(l,cx,y+i*15-(lines.length>1?6:0)));}
 
+
+/* ===== GỢI Ý CÂY + GIÁ THAM KHẢO (tra web ngày 29/11/2026 — giá niêm yết, HS vẫn phải kiểm chứng) ===== */
+const NGAY_GIA="29/11/2026";
+const VT={ // khoản dùng chung: Phân hữu cơ · Phân đạm · Phân lân · Phân kali · Thuốc BVTV · Công lao động
+  huuCo:{dv:"kg",dg:"",nguon:"Chưa tìm được giá niêm yết trên mạng — hỏi giá phân chuồng ủ / hữu cơ vi sinh ở địa phương"},
+  dam:{dv:"kg",dg:"13.500",nguon:"Urê Cà Mau 675.000 đ/bao 50 kg — nongdanviet.vn/gia-phan-bon (công bố 28/11/2026)"},
+  lan:{dv:"kg",dg:"6.100",nguon:"Lân Lâm Thao 305.000 đ/bao 50 kg — nongdanviet.vn/gia-phan-bon (28/11/2026)"},
+  kali:{dv:"kg",dg:"11.200",nguon:"Kali Cà Mau 560.000 đ/bao 50 kg — nongdanviet.vn/gia-phan-bon (28/11/2026)"},
+  thuoc:{dv:"gói 100 g",dg:"45.000",nguon:"Thuốc trừ nấm Kinkinbul gói 100 g, giá niêm yết giongcaytrong.org/thuoc-tru-sau-benh (xem 29/11/2026) — nên ưu tiên thuốc sinh học, ít độc"},
+  cong:{dv:"công",dg:"0",nguon:"Nhóm học sinh tự làm nên không thuê công (nếu thuê thì hỏi giá công ở địa phương)"}};
+const CAY={
+ hn:[ // cây ăn quả hằng năm (ngắn ngày)
+  {ten:"Dưa hấu",bieu:"🍉",dv:"hạt",dg:"1.250",nguon:"Hạt dưa hấu F1 quả tròn 25.000 đ/gói 20 hạt — hatgiongtot.net (xem 29/11/2026)"},
+  {ten:"Dưa lưới",bieu:"🍈",dv:"hạt",dg:"3.000",nguon:"Hạt dưa lưới ruột xanh F1 30.000 đ/gói 10 hạt — hatgiongtot.net (xem 29/11/2026)"},
+  {ten:"Dưa lê",bieu:"🍈",dv:"hạt",dg:"1.250",nguon:"Hạt dưa lê lục ngọc 25.000 đ/gói 20 hạt — hatgiongtot.net (xem 29/11/2026)"},
+  {ten:"Dưa vàng Kim Hoàng Hậu",bieu:"🟡",dv:"hạt",dg:"3.000",nguon:"Hạt dưa Kim Hoàng Hậu 30.000 đ/gói 10 hạt — hatgiongtot.net (xem 29/11/2026)"},
+  {ten:"Dưa gang",bieu:"🥒",dv:"gói 1 g",dg:"15.000",nguon:"Hạt dưa gang xanh F1 15.000 đ/gói 1 g — hatgiongtot.net (xem 29/11/2026)"},
+  {ten:"Dâu tây",bieu:"🍓",dv:"cây",dg:"150.000",nguon:"Cây giống dâu tây 150.000 đ — hocviennongnghiep.com (trang không ghi đơn vị, xem 29/11/2026)"},
+  {ten:"Chuối",bieu:"🍌",dv:"cây",dg:"15.000",nguon:"Chuối già Nam Mỹ cấy mô 15.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Đu đủ",bieu:"🟠",dv:"cây",dg:"15.000",nguon:"Đu đủ Đài Loan Hồng Phi 15.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Chanh dây",bieu:"🟣",dv:"cây",dg:"35.000",nguon:"Chanh dây tím Đài Loan F1 35.000 đ (khuyến mãi, giá gốc 50.000) — muabancaygiong.net; nơi khác 60.000 đ (xem 29/11/2026)"},
+  {ten:"Dứa (khóm)",bieu:"🍍",dv:"chồi",dg:"",nguon:"Chưa tìm được giá chồi dứa niêm yết trên mạng — hỏi hợp tác xã / nhà vườn trồng khóm ở địa phương"}],
+ ln:[ // cây ăn quả lâu năm
+  {ten:"Xoài",bieu:"🥭",dv:"cây",dg:"50.000",nguon:"Xoài Đài Loan 50.000 đ/cây — giongcaytrong.org (nơi khác 80.000 đ, xem 29/11/2026)"},
+  {ten:"Bưởi da xanh",bieu:"🟢",dv:"cây",dg:"50.000",nguon:"Bưởi da xanh 50.000 đ/cây mua lẻ (mua 31–50 cây: 15.000 đ) — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Cam sành",bieu:"🍊",dv:"cây",dg:"35.000",nguon:"Cam sành 35.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Quýt đường",bieu:"🍊",dv:"cây",dg:"35.000",nguon:"Quýt đường 35.000 đ (khuyến mãi, giá gốc 40.000) — muabancaygiong.net (xem 29/11/2026)"},
+  {ten:"Sầu riêng Ri6",bieu:"🌰",dv:"cây",dg:"150.000",nguon:"Sầu riêng Ri6 150.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Nhãn",bieu:"🟤",dv:"cây",dg:"40.000",nguon:"Nhãn ghép 40.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Mít Thái",bieu:"🍈",dv:"cây",dg:"80.000",nguon:"Mít Thái siêu sớm 80.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Ổi",bieu:"🍐",dv:"cây",dg:"40.000",nguon:"Ổi Đài Loan cây ghép 40.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
+  {ten:"Thanh long ruột đỏ",bieu:"🐉",dv:"hom",dg:"25.000",nguon:"Thanh long ruột đỏ 25.000 đ — giongcaytrong.org (trang không ghi đơn vị cây/hom, xem 29/11/2026)"},
+  {ten:"Dừa xiêm",bieu:"🥥",dv:"cây",dg:"55.000",nguon:"Dừa xiêm đỏ 55.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"}]};
+const KHOA_VT=["huuCo","dam","lan","kali","thuoc","cong"];
+function datO(r,o){if(o.dv)r.dv=o.dv;r.dg=o.dg;r.nguon=o.nguon;r.ok=false;r.san=true;}
+function chonCay(n,i){const t=S["th"+n],c=CAY[n===1?"hn":"ln"][i];t.cay=c.ten;t.goiY=i;
+  const R=n===1?t.rows:t.kt;datO(R[0],c);KHOA_VT.forEach((k,j)=>datO(R[1+j],VT[k]));
+  if(n===2)KHOA_VT.forEach((k,j)=>datO(t.kd[j],VT[k]));
+  luu();renderTH(n,HIEN.p.buoc||1);capNhat();am("ting");
+  const g=document.getElementById("goiYcay");if(g&&g.scrollIntoView)g.scrollIntoView({block:"nearest"});}
+function khungGoiY(n){const t=S["th"+n],ds=CAY[n===1?"hn":"ln"];
+  return `<div class="goi-y" id="goiYcay"><div class="goi-y-dau">🌱 <b>Chọn cây ${n===1?"hằng năm":"lâu năm"}</b> — giá giống, phân bón, thuốc được điền sẵn, nhóm chỉ cần điền <b>Số lượng</b></div>
+  <div class="chip-cay">${ds.map((c,i)=>`<button type="button" data-cay="${n}:${i}" class="${t.goiY===i&&t.cay===c.ten?"dang":""}"><span>${c.bieu}</span>${c.ten}</button>`).join("")}</div>
+  <p class="nho">💡 Giá tham khảo tra trên mạng ngày ${NGAY_GIA} (giá niêm yết, có thể khác ở địa phương). Ô <span class="o-san">tô xanh</span> là giá điền sẵn, vẫn sửa được. Nhóm đối chiếu lại rồi bấm ✓.</p></div>`;}
 /* ================== GIAO DIỆN ================== */
 const man=document.getElementById("man");
 let HIEN={man:"start",p:{}};
@@ -478,8 +534,8 @@ function bang(path,rows,ten,opt){opt=opt||{};const id=path.replace(/\./g,"-");
   rows.forEach((r,i)=>{const coDinh=opt.khongDv||(KHOAN.find(k=>k[0]===ten[i])||[])[1];
     h+=`<div class="dong ${opt.thu?"thu-dong":""} ${opt.khongDv?"khong-dv":""}" id="d-${id}-${i}"><span class="c-stt">${i+1}</span><span class="c-ten">${ten[i]}</span>
     ${opt.khongDv?`<span class="c-dv an"></span>`:coDinh?`<span class="c-dv c-dv-chu" data-lab="Đơn vị">${esc(r.dv)}</span>`:`<label class="c-dv" data-lab="Đơn vị">${oChu(path+"."+i+".dv",r.dv,"…")}</label>`}
-    <label class="c-sl" data-lab="${opt.cotSl||"Số lượng"}">${oSo(path+"."+i+".sl",r.sl,"0")}</label>
-    <label class="c-dg" data-lab="Đơn giá (đ)">${oSo(path+"."+i+".dg",r.dg,"0")}</label>
+    <label class="c-sl" data-lab="${opt.cotSl||"Số lượng"}">${oSo(path+"."+i+".sl",r.sl,r.san?"Nhập số lượng":"0")}</label>
+    <label class="c-dg ${r.san?"san":""}" data-lab="Đơn giá (đ)">${oSo(path+"."+i+".dg",r.dg,r.san&&r.dg===""?"Hỏi giá":"0")}</label>
     <span class="c-tt" data-lab="Thành tiền" id="tt-${id}-${i}">—</span>
     <label class="c-ng" data-lab="Nguồn số liệu">${oChu(path+"."+i+".nguon",r.nguon,"Lấy giá ở đâu?")}</label>${oOk(path+"."+i+".ok",r.ok)}</div>`;});
   return h+"</div>";}
@@ -487,7 +543,7 @@ function hopTong(id,ten,loai,ghi){return `<div class="tong-dong ${loai}"><span>$
 
 function noiDung(n,b){
   if(n===1){const t=S.th1;
-    if(b===1)return `<div class="thong-tin"><label>Cây ăn quả hằng năm nhóm chọn${oChu("th1.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th1.dt",t.dt,"0")}</label><label>Tên nhóm${oChu("nhom",S.nhom,"Chỉ ghi tên nhóm")}</label></div>
+    if(b===1)return `${khungGoiY(1)}<div class="thong-tin"><label>Cây ăn quả hằng năm nhóm chọn${oChu("th1.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th1.dt",t.dt,"0")}</label><label>Tên nhóm${oChu("nhom",S.nhom,"Chỉ ghi tên nhóm")}</label></div>
       <h3>Bảng 8.1. Dự tính các chi phí cho dự án trồng cây ăn quả hằng năm</h3>${bang("th1.rows",t.rows,KHOAN.map(k=>k[0]))}${hopTong("tong-A1","Tổng chi phí (A1)","chi")}`;
     if(b===2)return `<h3>Bảng 8.2. Dự tính nguồn thu của dự án trồng cây ăn quả hằng năm</h3>
       <div class="phep"><div class="o"><label>Năng suất quả</label>${oSo("th1.ns",t.ns,"0")}<select data-k="th1.nsDv"><option value="cay" ${t.nsDv==="cay"?"selected":""}>kg/cây</option><option value="m2" ${t.nsDv==="m2"?"selected":""}>kg/m²</option></select></div>
@@ -499,7 +555,7 @@ function noiDung(n,b){
       ${hopTong("tong-B1","Tổng nguồn thu (B1)","thu")}`;
     return panelLai(1);}
   const t=S.th2;
-  if(b===1)return `<div class="thong-tin"><label>Cây ăn quả lâu năm nhóm chọn${oChu("th2.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th2.dt",t.dt,"0")}</label><label>Kiến thiết cơ bản kéo dài (năm)${oSo("th2.namKT",t.namKT,"Tra tài liệu")}</label></div>
+  if(b===1)return `${khungGoiY(2)}<div class="thong-tin"><label>Cây ăn quả lâu năm nhóm chọn${oChu("th2.cay",t.cay,"VD: tên cây nhóm chọn")}</label><label>Diện tích (m²)${oSo("th2.dt",t.dt,"0")}</label><label>Kiến thiết cơ bản kéo dài (năm)${oSo("th2.namKT",t.namKT,"Tra tài liệu")}</label></div>
     <h3>Bảng 8.3. Dự tính chi phí của thời kì kiến thiết cơ bản</h3>${bang("th2.kt",t.kt,KHOAN.map(k=>k[0]))}${hopTong("tong-A2","Tổng chi phí (A2)","chi")}`;
   if(b===2)return `<h3>Bảng 8.4. Dự tính chi phí của 3 năm đầu ở thời kì kinh doanh</h3>${bang("th2.kd",t.kd,KHOAN.slice(1).map(k=>k[0]))}${hopTong("tong-B2","Tổng chi phí (B2)","chi","Số lượng tính cho cả 3 năm")}`;
   if(b===3)return `<h3>Bảng 8.5. Dự tính nguồn thu của 3 năm đầu ở thời kì kinh doanh</h3>${bang("th2.thu",t.thu,NAM,{thu:true,khongDv:true,cotTen:"Năm",cotSl:"Sản lượng (kg)"})}${hopTong("tong-C2","Tổng thu trong 3 năm (C2)","thu")}`;
@@ -708,6 +764,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&/^
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-go]");if(!b)return;const d=b.dataset;
   if(d.go){di(d.go);return;}
   if(d.kiem){kiemLai(+d.kiem);return;}
+  if(d.cay){const [n,i]=d.cay.split(":").map(Number);chonCay(n,i);return;}
   if(d.dap){const n=+d.dap;S["th"+n].da=true;luu();capNhat();const ph=document.getElementById("phanHoi");if(ph){ph.className="phan-hoi hien cho";ph.innerHTML="👀 Đã hiện kết quả máy tính. Nhóm so sánh với cách tính của mình nhé.";}return;}
   if(d.rrTh){S.rr.th=+d.rrTh;luu();document.querySelectorAll("[data-rr-th]").forEach(x=>x.classList.toggle("dang",x===b));vuonCu.key="";capNhat();return;}
   if(d.moHop){document.getElementById("hop").classList.add("mo");return;}
