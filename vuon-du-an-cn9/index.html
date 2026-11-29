@@ -121,7 +121,7 @@ input.sai{border-color:var(--lo)!important;background:var(--lo-nhat);animation:r
 .chip-cay button span{font-size:1.2em}
 .chip-cay button:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .chip-cay button.dang{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(46,125,50,.3)}
-.c-dg.san input{background:#eaf6e4;border-color:#a5d6a7}
+.c-dg.san input,.phep .o.san input{background:#eaf6e4;border-color:#a5d6a7}
 .o-san{background:#eaf6e4;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px}
 /* Bảng 8.2 dạng phép tính */
 .phep{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
@@ -340,7 +340,7 @@ const NAM=["Năm thứ nhất","Năm thứ hai","Năm thứ ba"];
 const KEY="vuon-du-an-cn9-v1";
 function hang(dv){return {dv:dv,sl:"",dg:"",nguon:"",ok:false,san:false};}
 function moi(){return {nhom:"",quy:"2.000.000",mau:false,
-  th1:{goiY:-1,cay:"",dt:"",rows:KHOAN.map(k=>hang(k[1])),ns:"",nsDv:"cay",gia:"",thuNguon:"",thuOk:false,hs:"",da:false},
+  th1:{goiY:-1,giaSan:false,cay:"",dt:"",rows:KHOAN.map(k=>hang(k[1])),ns:"",nsDv:"cay",gia:"",thuNguon:"",thuOk:false,hs:"",da:false},
   th2:{goiY:-1,cay:"",dt:"",namKT:"",kt:KHOAN.map(k=>hang(k[1])),kd:KHOAN.slice(1).map(k=>hang(k[1])),thu:NAM.map(()=>hang("kg")),hs:"",da:false},
   rr:{th:1,gia:0,sl:0,phan:0,ghi:""}};}
 function ganSo(rows,arr){arr.forEach((a,i)=>{rows[i].sl=a[0];rows[i].dg=a[1];if(a[2]!==undefined)rows[i].dv=a[2];rows[i].nguon="(số tập dượt)";});}
@@ -503,15 +503,43 @@ const CAY={
   {ten:"Ổi",bieu:"🍐",dv:"cây",dg:"40.000",nguon:"Ổi Đài Loan cây ghép 40.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"},
   {ten:"Thanh long ruột đỏ",bieu:"🐉",dv:"hom",dg:"25.000",nguon:"Thanh long ruột đỏ 25.000 đ — giongcaytrong.org (trang không ghi đơn vị cây/hom, xem 29/11/2026)"},
   {ten:"Dừa xiêm",bieu:"🥥",dv:"cây",dg:"55.000",nguon:"Dừa xiêm đỏ 55.000 đ/cây — giongcaytrong.org (xem 29/11/2026)"}]};
+
+/* ===== GIÁ BÁN QUẢ THAM KHẢO (tra web 29/11/2026) — theo thứ tự CAY.hn / CAY.ln ===== */
+const BAN={
+ hn:[
+  {dg:"6.500",nguon:"Dưa hấu thu mua tại vườn ĐBSCL 5.000–8.500 đ/kg — banggianongsan.com/bang-gia-dua-hau (cập nhật 29/11/2026)"},
+  {dg:"",nguon:"Chưa tìm được giá dưa lưới có ngày tháng 11/2026 — hỏi giá ở chợ, vựa trái cây địa phương"},
+  {dg:"",nguon:"Chưa tìm được giá dưa lê có ngày tháng 11/2026 — hỏi giá ở chợ, vựa trái cây địa phương"},
+  {dg:"",nguon:"Chưa tìm được giá dưa Kim Hoàng Hậu có ngày tháng 11/2026 — hỏi giá ở chợ, vựa trái cây địa phương"},
+  {dg:"",nguon:"Chưa tìm được giá dưa gang có ngày tháng 11/2026 — hỏi giá ở chợ địa phương"},
+  {dg:"",nguon:"Giá dâu tây tại vườn Đà Lạt các trang ghi 80.000–250.000 đ/kg nhưng không rõ ngày — hỏi giá trước khi điền"},
+  {dg:"10.000",nguon:"Chuối già giá sỉ 10.000 đ/kg (chuối xiêm 14.000) — banggianongsan.com/gia-chuoi (28/11/2026)"},
+  {dg:"",nguon:"Chưa tìm được giá đu đủ có ngày tháng 11/2026 — hỏi giá ở chợ, vựa trái cây địa phương"},
+  {dg:"26.000",nguon:"Chanh dây tại vườn Đắk Lắk 20.000–32.000 đ/kg — vnfoodpharmco.com/gia-chanh-day-hom-nay (trang ghi 10/11/2026, nên đối chiếu thêm)"},
+  {dg:"10.000",nguon:"Khóm thương lái mua tại ruộng Đồng Tháp: loại 1 ~11.000, loại 2 ~9.500 đ/kg — danviet.vn (21/10/2026)"}],
+ ln:[
+  {dg:"85.000",nguon:"Xoài cát Hòa Lộc loại 1 thương lái mua 80.000–90.000 đ/kg — baotintuc.vn (13/11/2026). Xoài Đài Loan thường rẻ hơn nhiều, nên hỏi lại"},
+  {dg:"",nguon:"Chưa tìm được giá bưởi da xanh tại vườn có ngày tháng 11/2026 — hỏi thương lái, HTX địa phương"},
+  {dg:"",nguon:"Chưa tìm được giá cam sành tại vườn có ngày tháng 11/2026 — hỏi thương lái, HTX địa phương"},
+  {dg:"",nguon:"Chưa tìm được giá quýt đường có ngày (quýt hồng Lai Vung bán tại vườn 50.000 đ/kg — tuoitre.vn 23/11/2026) — hỏi giá địa phương"},
+  {dg:"71.000",nguon:"Sầu riêng Ri6 ĐBSCL loại A 71.000 đ/kg (loại B 56.000–59.000) — banggianongsan.com/bang-gia-sau-rieng (29/11/2026)"},
+  {dg:"",nguon:"Nhãn Ido thương lái mua 15.000–20.000 đ/kg — baocantho.com.vn (bài khoảng giữa năm 2026, không phải tháng 11) — hỏi giá trước khi điền"},
+  {dg:"16.000",nguon:"Mít Thái loại kem lớn thương lái mua ~16.000 đ/kg ở Đồng Tháp, An Giang — tuoitre.vn (23/11/2026)"},
+  {dg:"",nguon:"Chưa tìm được giá ổi tại vườn có ngày tháng 11/2026 — hỏi giá ở chợ, vựa trái cây địa phương"},
+  {dg:"24.000",nguon:"Thanh long ruột đỏ loại 2 24.000 đ/kg (tại vườn 20.000–30.000) — banggianongsan.com/gia-thanh-long (28/11/2026)"},
+  {dg:"7.000",nguon:"Dừa xiêm 85.000 đ/chục 12 trái ≈ 7.000 đ/TRÁI — banggianongsan.com/bang-gia-dua (29/11/2026). Lưu ý: tính sản lượng bằng SỐ TRÁI, không phải kg"}]};
 const KHOA_VT=["huuCo","dam","lan","kali","thuoc","cong"];
 function datO(r,o){if(o.dv)r.dv=o.dv;r.dg=o.dg;r.nguon=o.nguon;r.ok=false;r.san=true;}
 function chonCay(n,i){const t=S["th"+n],c=CAY[n===1?"hn":"ln"][i];t.cay=c.ten;t.goiY=i;
   const R=n===1?t.rows:t.kt;datO(R[0],c);KHOA_VT.forEach((k,j)=>datO(R[1+j],VT[k]));
   if(n===2)KHOA_VT.forEach((k,j)=>datO(t.kd[j],VT[k]));
+  const b=BAN[n===1?"hn":"ln"][i];
+  if(n===1){t.gia=b.dg;t.thuNguon=b.nguon;t.thuOk=false;t.giaSan=true;}
+  else t.thu.forEach(r=>{r.dg=b.dg;r.nguon=b.nguon;r.ok=false;r.san=true;});
   luu();renderTH(n,HIEN.p.buoc||1);capNhat();am("ting");
   const g=document.getElementById("goiYcay");if(g&&g.scrollIntoView)g.scrollIntoView({block:"nearest"});}
 function khungGoiY(n){const t=S["th"+n],ds=CAY[n===1?"hn":"ln"];
-  return `<div class="goi-y" id="goiYcay"><div class="goi-y-dau">🌱 <b>Chọn cây ${n===1?"hằng năm":"lâu năm"}</b> — giá giống, phân bón, thuốc được điền sẵn, nhóm chỉ cần điền <b>Số lượng</b></div>
+  return `<div class="goi-y" id="goiYcay"><div class="goi-y-dau">🌱 <b>Chọn cây ${n===1?"hằng năm":"lâu năm"}</b> — giá giống, phân bón, thuốc và <b>giá bán quả</b> được điền sẵn, nhóm chỉ cần điền <b>Số lượng</b></div>
   <div class="chip-cay">${ds.map((c,i)=>`<button type="button" data-cay="${n}:${i}" class="${t.goiY===i&&t.cay===c.ten?"dang":""}"><span>${c.bieu}</span>${c.ten}</button>`).join("")}</div>
   <p class="nho">💡 Giá tham khảo tra trên mạng ngày ${NGAY_GIA} (giá niêm yết, có thể khác ở địa phương). Ô <span class="o-san">tô xanh</span> là giá điền sẵn, vẫn sửa được. Nhóm đối chiếu lại rồi bấm ✓.</p></div>`;}
 /* ================== GIAO DIỆN ================== */
@@ -549,7 +577,7 @@ function noiDung(n,b){
       <div class="phep"><div class="o"><label>Năng suất quả</label>${oSo("th1.ns",t.ns,"0")}<select data-k="th1.nsDv"><option value="cay" ${t.nsDv==="cay"?"selected":""}>kg/cây</option><option value="m2" ${t.nsDv==="m2"?"selected":""}>kg/m²</option></select></div>
       <span class="dau-phep">×</span><div class="o"><label>${t.nsDv==="cay"?"Số cây (Bảng 8.1)":"Diện tích (m²)"}</label>${t.nsDv==="cay"?`<span class="gt" id="v-coSo">—</span>`:oSo("th1.dt",t.dt,"0")}</div>
       <span class="dau-phep">=</span><div class="o"><label>Tổng sản lượng (kg)</label><span class="gt" id="v-sl1">—</span></div>
-      <span class="dau-phep">×</span><div class="o"><label>Đơn giá bán (đ/kg)</label>${oSo("th1.gia",t.gia,"0")}</div>
+      <span class="dau-phep">×</span><div class="o ${t.giaSan?"san":""}"><label>Đơn giá bán (đ/kg)</label>${oSo("th1.gia",t.gia,t.giaSan&&t.gia===""?"Hỏi giá":"0")}</div>
       <span class="dau-phep">=</span><div class="o ket"><label>Thành tiền (B1)</label><span class="gt" id="v-B1">—</span></div></div>
       <div class="nguon-dong"><label class="c-ng">${oChu("th1.thuNguon",t.thuNguon,"Nguồn năng suất và giá bán (ghi rõ)")}</label>${oOk("th1.thuOk",t.thuOk)}</div>
       ${hopTong("tong-B1","Tổng nguồn thu (B1)","thu")}`;
