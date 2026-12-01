@@ -536,6 +536,33 @@ window.KHBD5512 = (() => {
   const nlMon = mon => (NL_MON.find(x => x[0].test(mon || '')) || [null, 'Năng lực đặc thù của môn', 'các thành phần năng lực đặc thù của môn theo CT GDPT 2018'])
   const laMonCT = mon => /toán|khoa học tự nhiên|khtn|vật lí|vật lý|hoá|hóa|sinh học|công nghệ|tin học/i.test(mon || '');
 
+  /* ---------- tích hợp NLS / NLAI ---------- */
+  // o.tichHop = { nls: {bat, cach:'ai'|'tay', ma, noiDung, hd:'ai'|'1'..'4'}, nlai: {...} } ; null = không tích hợp
+  const TEN_HD = { 1: 'Hoạt động 1: Khởi động', 2: 'Hoạt động 2: Hình thành kiến thức mới', 3: 'Hoạt động 3: Luyện tập', 4: 'Hoạt động 4: Vận dụng' };
+  const bacNls = lop => Number(lop) <= 7 ? 'TC1' : Number(lop) <= 9 ? 'TC2' : 'NC1';
+  function lenhTichHop(o) {
+    const th = o.tichHop;
+    const bat = th && ((th.nls && th.nls.bat) || (th.nlai && th.nlai.bat));
+    if (!bat) return 'KHÔNG tích hợp năng lực số, năng lực AI: bỏ trống mục #NLS và #NLAI; không ghi (NLS …), (NLAI …) ở đâu cả.';
+    const mot = (k, t) => {
+      const ten = k === 'nls' ? 'NĂNG LỰC SỐ (NLS)' : 'NĂNG LỰC TRÍ TUỆ NHÂN TẠO (NLAI)';
+      if (!t || !t.bat) return `- ${ten}: KHÔNG tích hợp (bỏ trống mục #${k === 'nls' ? 'NLS' : 'NLAI'}).`;
+      let s = `- ${ten}: CÓ tích hợp, đúng MỘT nội dung, chỉ ở MỘT hoạt động.\n`;
+      if (t.cach === 'tay') {
+        s += `  + Mã: ${t.ma && t.ma.trim() ? t.ma.trim() + ' (chép đúng mã này)' : '[mã theo PPCT] (thầy cô chưa ghi mã — KHÔNG tự đặt mã)'}.\n`;
+        s += `  + Nội dung cần tích hợp: ${t.noiDung && t.noiDung.trim() ? '"' + t.noiDung.trim() + '" — giữ đúng ý này, cụ thể hoá thành việc HS làm trong bài.' : 'thầy cô chưa ghi → tự đề xuất nội dung phù hợp bài và lứa tuổi.'}\n`;
+      } else if (k === 'nls') {
+        s += `  + AI TỰ ĐỀ XUẤT: chọn MỘT năng lực thành phần phù hợp nhất với bài trong Khung năng lực số người học (Thông tư 02/2025/TT-BGDĐT, 6 miền); bậc theo khối: lớp ${o.lop} là ${bacNls(o.lop)}. Ghi mã dạng "miền.năng lực thành phần.${bacNls(o.lop)} (đề xuất)", VD (NLS 1.1.${bacNls(o.lop)} (đề xuất)) — thầy cô đối chiếu PPCT của tổ.\n`;
+      } else {
+        s += `  + AI TỰ ĐỀ XUẤT nội dung NLAI phù hợp lứa tuổi lớp ${o.lop} (dùng công cụ AI có GV hướng dẫn, kiểm chứng kết quả AI với SGK, không nhập thông tin cá nhân). Mã ghi "[mã NLAI theo PPCT]" (không tự đặt mã).\n`;
+      }
+      s += `  + Vị trí: ${t.hd && t.hd !== 'ai' ? 'đặt ở ' + TEN_HD[t.hd] + ' (nếu hoạt động này có nhiều hoạt động con thì chọn hoạt động con phù hợp nhất).' : 'AI tự chọn MỘT hoạt động phù hợp nhất và nêu rõ "Ở Hoạt động …" trong mục #' + (k === 'nls' ? 'NLS' : 'NLAI') + '.'}`;
+      return s;
+    };
+    return `TÍCH HỢP (theo cách của tổ):\n${mot('nls', th.nls)}\n${mot('nlai', th.nlai)}
+Cách ghi: trong mục #NLS/#NLAI viết "- mã – tên năng lực thành phần: Ở Hoạt động …, HS …" và "- **Mục tiêu tích hợp:** …". Thiết bị GV/HS thêm học liệu số, công cụ/câu lệnh gợi ý AI kèm (NLS mã)/(NLAI mã). Trong hoạt động được chọn: nối vào a. Mục tiêu, b. Nội dung và từng bước Chuyển giao – Thực hiện – Báo cáo – Kết luận; CUỐI mỗi câu tích hợp ghi (NLS mã) hoặc (NLAI mã) — câu đó được tô đỏ (NLS) / xanh (NLAI). Các hoạt động khác KHÔNG ghi (NLS …)/(NLAI …).`;
+  }
+
   /* ---------- câu lệnh cho AI ---------- */
   function lenhAI(o) {
     const [, tenNL, thanhPhan] = nlMon(o.mon);
@@ -543,9 +570,7 @@ window.KHBD5512 = (() => {
     return `Soạn KẾ HOẠCH BÀI DẠY theo Phụ lục IV Công văn 5512/BGDĐT-GDTrH, ĐÚNG MẪU GIÁO ÁN CỦA TỔ (mẫu dưới đây).
 Môn: ${o.mon}. Lớp: ${o.lop}. Tên bài: "${o.tenBai}". Thời lượng: ${o.soTiet} tiết (${phut} phút).
 ${o.coTep ? 'BÁM ĐÚNG nội dung, mục, hình, bảng, câu hỏi (Khám phá, Luyện tập, Vận dụng…) và số liệu trong tài liệu SGK/SGV thầy cô gửi kèm; ghi số trang, số hình, số bảng đúng như sách; đáp án lấy từ sách.' : 'Thầy cô CHƯA gửi trang SGK: viết theo yêu cầu cần đạt của CT GDPT 2018; chỗ cần đối chiếu sách (hình, bảng, số liệu, số trang, bài tập) ghi [GV kiểm tra lại theo SGK]. Không bịa số trang, số hình.'}
-${o.nls ? `CÓ tích hợp năng lực số (NLS) và năng lực trí tuệ nhân tạo (NLAI) — mỗi nội dung tích hợp chỉ ở MỘT hoạt động phù hợp.
-Mã theo PPCT của tổ: ${o.maNls ? o.maNls : '(thầy cô chưa ghi mã) → KHÔNG tự đặt mã, viết "[mã theo PPCT]" ở chỗ mã'}.
-Câu nào thuộc phần tích hợp thì CUỐI CÂU ghi (NLS mã) hoặc (NLAI mã) — câu đó sẽ được tô đỏ (NLS) / xanh (NLAI). Lồng vào: mục tiêu (mục #NLS, #NLAI), thiết bị (học liệu số, câu lệnh gợi ý AI), và trong hoạt động: a. Mục tiêu, b. Nội dung, từng bước tổ chức.` : 'KHÔNG tích hợp năng lực số, năng lực AI: bỏ trống mục #NLS và #NLAI.'}
+${lenhTichHop(o)}
 Yêu cầu riêng của thầy cô: ${o.yeuCau || '(không có)'}
 
 NĂNG LỰC ĐẶC THÙ môn ${o.mon}: dùng tên "${tenNL}", các thành phần: ${thanhPhan}. Chỉ chọn thành phần bài này thực sự hình thành, mỗi dòng nêu việc HS làm được cụ thể gắn với nội dung bài.
@@ -883,7 +908,12 @@ Dòng "Hoạt động 2: Hình thành kiến thức mới" chỉ là tiêu đề
   }
   if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
 
-  return { lenhAI, doc, coNoiDung, html, xuatDocx, taoDocx, documentXml, loiCT, laMonCT, dsDau, luuDs, daoDau, inPdf, Xem, CSS, MAU_BAI };
+  const DS_MON = ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lí', 'Giáo dục công dân', 'Công nghệ', 'Tin học',
+    'Giáo dục thể chất', 'Âm nhạc', 'Mĩ thuật', 'Hoạt động trải nghiệm, hướng nghiệp', 'Nội dung giáo dục địa phương'];
+  const DS_MON_THEM = ['Vật lí', 'Hoá học', 'Sinh học', 'Lịch sử', 'Địa lí', 'Giáo dục kinh tế và pháp luật', 'Giáo dục quốc phòng và an ninh'];
+  const TH_MAC_DINH = () => ({ nls: { bat: true, cach: 'ai', ma: '', noiDung: '', hd: 'ai' }, nlai: { bat: true, cach: 'ai', ma: '', noiDung: '', hd: 'ai' } });
+
+  return { DS_MON, DS_MON_THEM, TH_MAC_DINH, TEN_HD, lenhAI, doc, coNoiDung, html, xuatDocx, taoDocx, documentXml, loiCT, laMonCT, dsDau, luuDs, daoDau, inPdf, Xem, CSS, MAU_BAI };
 })();
 if (typeof window !== 'undefined' && window.KHBD5512) window.KhbdXem = window.KHBD5512.Xem;
 if (typeof module !== 'undefined') module.exports = window.KHBD5512;
@@ -4361,7 +4391,8 @@ if (typeof module !== 'undefined') module.exports = window.KHBD5512;
       const [khbdNls, setKhbdNls] = useState(true);
       const [khbdDau, setKhbdDau] = useState(() => { try { return Object.assign({ truong: '', to: '', gv: '' }, JSON.parse(localStorage.getItem('khbd5512_dau') || '{}')); } catch (e) { return { truong: '', to: '', gv: '' }; } });
       const datKhbdDau = (k, v) => setKhbdDau(p => { const n = Object.assign({}, p, { [k]: v }); try { localStorage.setItem('khbd5512_dau', JSON.stringify(n)); } catch (e) {} return n; });
-      const [khbdMaNls, setKhbdMaNls] = useState('');
+      const [khbdTH, setKhbdTH] = useState(() => KHBD5512.TH_MAC_DINH());
+      const datTH = (k, truong, gt) => setKhbdTH(p => Object.assign({}, p, { [k]: Object.assign({}, p[k], { [truong]: gt }) }));
       const [khbdDangXuat, setKhbdDangXuat] = useState(false);
       const [khbdLoi, setKhbdLoi] = useState('');
       // HĐTN: tệp gửi kèm cho AI đọc
@@ -6265,7 +6296,7 @@ Mỗi câu: question (câu hỏi), options (4 chuỗi, có tiền tố "A. ", "B
           if (tong > 18 * 1024 * 1024) throw new Error('Các tệp gửi kèm cộng lại lớn hơn 18 MB. Thầy cô chỉ giữ các trang của bài cần soạn (hoặc chụp ảnh nhỏ hơn) rồi gửi lại.');
           const parts = [];
           for (const f of dsTep) parts.push(...await window.AI.docTep(f));
-          const prompt = KHBD5512.lenhAI({ mon: subjectSelect, lop: gradeSelect, tenBai: topicInput, soTiet: periodsSelect, coTep: parts.length > 0, nls: khbdNls, maNls: khbdMaNls.trim(), yeuCau: khbdYeuCau });
+          const prompt = KHBD5512.lenhAI({ mon: subjectSelect, lop: gradeSelect, tenBai: topicInput, soTiet: periodsSelect, coTep: parts.length > 0, tichHop: khbdNls ? khbdTH : null, yeuCau: khbdYeuCau });
           const { text, cut, model } = await window.AI.goi({ prompt, parts, onChunk: setGeneratedStreamText, temperature: 0.5, maxTokens: 32768 });
           if (!KHBD5512.coNoiDung(KHBD5512.doc(text))) throw new Error('AI trả về chưa đúng mẫu giáo án của tổ. Thầy cô bấm tạo lại giúp em.');
           const newLesson = {
@@ -8192,12 +8223,16 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">Phân môn học</label>
-                        <input
-                          value={subjectSelect}
-                          onChange={(e) => setSubjectSelect(e.target.value)}
-                          list="ds-mon-hoc"
+                        <select
+                          value={KHBD5512.DS_MON.concat(KHBD5512.DS_MON_THEM).includes(subjectSelect) ? subjectSelect : '__khac'}
+                          onChange={(e) => setSubjectSelect(e.target.value === '__khac' ? '' : e.target.value)}
                           className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                        />
+                        >
+                          <optgroup label="Môn học THCS">{KHBD5512.DS_MON.map(m => <option key={m} value={m}>{m}</option>)}</optgroup>
+                          <optgroup label="Phân môn / THPT">{KHBD5512.DS_MON_THEM.map(m => <option key={m} value={m}>{m}</option>)}</optgroup>
+                          <option value="__khac">✍️ Môn khác (tự gõ)…</option>
+                        </select>
+                        {!KHBD5512.DS_MON.concat(KHBD5512.DS_MON_THEM).includes(subjectSelect) && <input autoFocus value={subjectSelect} onChange={(e) => setSubjectSelect(e.target.value)} placeholder="Gõ tên môn…" className="mt-1 w-full px-3 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />}
                         <datalist id="ds-mon-hoc">
                           {['Công nghệ', 'Hoạt động trải nghiệm, hướng nghiệp', 'Toán', 'Ngữ văn', 'Tiếng Anh', 'Khoa học tự nhiên', 'Vật lí', 'Hoá học', 'Sinh học', 'Lịch sử và Địa lí', 'Lịch sử', 'Địa lí', 'Giáo dục công dân', 'Giáo dục kinh tế và pháp luật', 'Tin học', 'Giáo dục thể chất', 'Âm nhạc', 'Mĩ thuật', 'Giáo dục địa phương', 'Giáo dục quốc phòng và an ninh'].map(m => <option key={m} value={m} />)}
                         </datalist>
@@ -8244,17 +8279,54 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <span>Tích hợp <span className="text-rose-600">NLS (đỏ)</span> &amp; <span className="text-blue-600">NL AI (xanh)</span></span>
                       </label>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div><label className="block text-xs font-semibold text-slate-700 mb-1">Trường (in đầu giáo án)</label>
                         <input value={khbdDau.truong} onChange={(e) => datKhbdDau('truong', e.target.value)} placeholder="VD: THCS …" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
                       <div><label className="block text-xs font-semibold text-slate-700 mb-1">Tổ</label>
                         <input value={khbdDau.to} onChange={(e) => datKhbdDau('to', e.target.value)} placeholder="VD: KHTN – CÔNG NGHỆ" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
                       <div><label className="block text-xs font-semibold text-slate-700 mb-1">Họ và tên GV</label>
                         <input value={khbdDau.gv} onChange={(e) => datKhbdDau('gv', e.target.value)} placeholder="Họ tên thầy cô" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
-                      {khbdNls ? <div><label className="block text-xs font-semibold text-slate-700 mb-1">Mã NLS / NLAI theo PPCT của tổ</label>
-                        <input value={khbdMaNls} onChange={(e) => setKhbdMaNls(e.target.value)} placeholder="VD: NLS 1.1.TC2c; NLAI …" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
-                        <p className="text-[10px] text-slate-500 mt-0.5">Để trống: AI ghi [mã theo PPCT], không tự đặt mã.</p></div> : <div />}
                     </div>
+                    {khbdNls && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {[['nls', 'Năng lực số (NLS)', true], ['nlai', 'Năng lực trí tuệ nhân tạo (NLAI)', false]].map(([k, ten, laDo]) => {
+                          const t = khbdTH[k];
+                          const nutCach = (gt, chu) => (
+                            <button type="button" onClick={() => datTH(k, 'cach', gt)} className={'flex-1 text-xs font-semibold px-2 py-1.5 rounded-md border ' + (t.cach === gt ? (laDo ? 'bg-rose-600 text-white border-rose-600' : 'bg-blue-600 text-white border-blue-600') : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50')}>{chu}</button>
+                          );
+                          return (
+                            <div key={k} className={'rounded-xl border p-3 space-y-2 ' + (laDo ? 'border-rose-200 bg-rose-50/50' : 'border-blue-200 bg-blue-50/50') + (t.bat ? '' : ' opacity-60')}>
+                              <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" checked={t.bat} onChange={(e) => datTH(k, 'bat', e.target.checked)} className={'w-4 h-4 ' + (laDo ? 'accent-rose-600' : 'accent-blue-600')} />
+                                <span className={'text-sm font-bold ' + (laDo ? 'text-rose-700' : 'text-blue-700')}>Tích hợp {ten}</span>
+                              </label>
+                              {t.bat && (<>
+                                <div className="flex gap-1.5">
+                                  {nutCach('ai', '🤖 AI tự động tích hợp')}
+                                  {nutCach('tay', '✍️ Tôi nhập mã & nội dung')}
+                                </div>
+                                {t.cach === 'tay' ? (
+                                  <div className="space-y-1.5">
+                                    <input value={t.ma} onChange={(e) => datTH(k, 'ma', e.target.value)} placeholder={laDo ? 'Mã theo PPCT, VD: 1.1.TC2c' : 'Mã theo PPCT, VD: 9.D1.1'} className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                                    <textarea value={t.noiDung} onChange={(e) => datTH(k, 'noiDung', e.target.value)} rows={2} placeholder={laDo ? 'Nội dung cần tích hợp (chép từ PPCT), VD: HS quan sát video, tranh ảnh số về… để…' : 'Nội dung cần tích hợp (chép từ PPCT), VD: HS dùng Gemini/Canva tạo sơ đồ… có GV hướng dẫn'} className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                                    <p className="text-[10px] text-slate-500">Để trống mã: AI ghi [mã theo PPCT]. Để trống nội dung: AI tự đề xuất.</p>
+                                  </div>
+                                ) : (
+                                  <p className="text-[11px] text-slate-600">{laDo ? 'AI chọn năng lực thành phần hợp bài nhất theo Khung NLS (TT 02/2025), bậc theo khối (lớp 6–7: TC1, lớp 8–9: TC2), mã ghi kèm «(đề xuất)» để thầy cô đối chiếu PPCT.' : 'AI đề xuất nội dung dùng AI hợp lứa tuổi, có GV hướng dẫn; mã ghi [mã NLAI theo PPCT] để thầy cô điền theo PPCT của tổ.'}</p>
+                                )}
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">Vị trí tích hợp (hoạt động)</label>
+                                  <select value={t.hd} onChange={(e) => datTH(k, 'hd', e.target.value)} className="w-full px-2 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="ai">🤖 AI tự chọn hoạt động phù hợp nhất</option>
+                                    {['1', '2', '3', '4'].map(h => <option key={h} value={h}>{KHBD5512.TEN_HD[h]}</option>)}
+                                  </select>
+                                </div>
+                              </>)}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                     <AiTrangThai coAI={coAI} onMo={moAiKetNoi} chuKhiChuaCo="Cần kết nối AI (miễn phí) để soạn bài của thầy cô. Bấm vào «MẪU CỦA TỔ» ở danh sách bên dưới để xem giáo án sẽ ra như thế nào." />
                     {khbdLoi && <div className="text-sm px-3 py-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-800">❌ {khbdLoi}</div>}
 
