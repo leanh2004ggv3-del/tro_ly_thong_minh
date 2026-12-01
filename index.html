@@ -279,6 +279,616 @@
   })();
   </script>
   <!-- React & Babel CDN -->
+  <!-- KHBD 5512 theo mẫu tổ + công thức Equation (01/12/2026) -->
+  <script>
+/* Công thức Toán, Lí, Hoá: chữ kiểu LaTeX trong $…$ → công thức Word thật (OMML/Equation) + HTML xem trước.
+   Hỗ trợ: \frac \sqrt[n]{} ^ _ \left( \right) \begin{cases}/array/aligned \widehat \vec \overline \xrightarrow{t^\circ}
+   \sum \int \lim, hàm sin cos log ln…, chữ Hi Lạp, kí hiệu (≤ ≥ ≠ ≈ ± · × ∈ ⇒ ⇔ → ⇌ °…), \text{}, \mathrm{}, \mathbb{R}. */
+const CT = (() => {
+  const SYM = {
+    cdot: "·", times: "×", div: ":", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", equiv: "≡", sim: "∼", simeq: "≃",
+    infty: "∞", in: "∈", notin: "∉", ni: "∋", subset: "⊂", subseteq: "⊆", supset: "⊃", cup: "∪", cap: "∩", setminus: "∖", emptyset: "∅", varnothing: "∅", forall: "∀", exists: "∃",
+    Rightarrow: "⇒", Leftarrow: "⇐", Leftrightarrow: "⇔", rightarrow: "→", to: "→", leftarrow: "←", leftrightarrow: "↔", rightleftharpoons: "⇌", leftrightarrows: "⇄", uparrow: "↑", downarrow: "↓", longrightarrow: "⟶", implies: "⇒", iff: "⇔",
+    perp: "⊥", parallel: "∥", angle: "∠", triangle: "△", circ: "∘", degree: "°", prime: "′", ldots: "…", cdots: "⋯", dots: "…", vdots: "⋮", star: "⋆", bullet: "•", mid: "∣", nmid: "∤", propto: "∝", ell: "ℓ", hbar: "ℏ", partial: "∂", nabla: "∇", backslash: "\\",
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", upsilon: "υ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+    Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π", Sigma: "Σ", Upsilon: "Υ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+    "%": "%", "$": "$", "#": "#", "&": "&", "_": "_", "{": "{", "}": "}", ",": " ", ";": " ", ":": " ", "!": "", " ": " ", quad: " ", qquad: "  ", "|": "‖", lbrace: "{", rbrace: "}", langle: "⟨", rangle: "⟩", lfloor: "⌊", rfloor: "⌋", lceil: "⌈", rceil: "⌉"
+  };
+  const HAM = new Set(["sin", "cos", "tan", "cot", "tg", "cotg", "log", "ln", "lg", "exp", "max", "min", "det", "arcsin", "arccos", "arctan", "sinh", "cosh"]);
+  const NARY = { sum: "∑", prod: "∏", int: "∫", iint: "∬", iiint: "∭", oint: "∮" };
+  const ACC = { widehat: "̂", hat: "̂", vec: "⃗", overrightarrow: "⃗", tilde: "̃", widetilde: "̃", dot: "̇" };
+  const BB = { R: "ℝ", N: "ℕ", Z: "ℤ", Q: "ℚ", C: "ℂ" };
+  const BO_QUA = new Set(["displaystyle", "textstyle", "limits", "nolimits", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "nonumber", "notag"]);
+  const CHU = new Set(["text", "textrm", "mbox", "mathrm", "operatorname", "textit", "textbf", "textnormal", "rm"]);
+  const xe = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  /* ---------- đọc LaTeX thành cây ---------- */
+  function phanTich(src, loi) {
+    let i = 0;
+    const khop = d => src.startsWith(d, i) && !(d[0] === "\\" && /[a-zA-Z]/.test(src[i + d.length] || ""));
+    const boTrang = () => { while (i < src.length && /\s/.test(src[i])) i++; };
+    const ten = () => { const m = src.slice(i).match(/^\\([a-zA-Z]+|.)/); if (!m) { i++; return ""; } i += m[0].length; return m[1]; };
+    function tho() {
+      boTrang(); if (src[i] !== "{") return src[i++] || "";
+      let d = 0, j = i; for (; j < src.length; j++) { if (src[j] === "{") d++; else if (src[j] === "}") { d--; if (!d) break; } }
+      if (j >= src.length) loi.push("thiếu dấu }");
+      const s = src.slice(i + 1, j); i = j + 1; return s;
+    }
+    function doiSo() {
+      boTrang();
+      if (src[i] === "{") { i++; const g = nhom("}"); if (src[i] === "}") i++; return g; }
+      if (src[i] === "\\") { const ds = []; lenh(ds); return ds; }
+      if (i < src.length) return [{ t: "x", s: src[i++] }];
+      loi.push("thiếu phần sau ^ / _ / \\frac"); return [];
+    }
+    function ngoac() {
+      boTrang();
+      if (src[i] === "\\") { const n = ten(); return { "{": "{", "}": "}", lbrace: "{", rbrace: "}", "|": "‖", langle: "⟨", rangle: "⟩", lfloor: "⌊", rfloor: "⌋", lceil: "⌈", rceil: "⌉" }[n] || ""; }
+      const c = src[i++]; return c === "." || c == null ? "" : c;
+    }
+    function lenh(ds) {
+      const n = ten();
+      if (n === "frac" || n === "dfrac" || n === "tfrac" || n === "cfrac") { const a = doiSo(), b = doiSo(); ds.push({ t: "frac", a, b }); return; }
+      if (n === "sqrt") { boTrang(); let k = null; if (src[i] === "[") { i++; k = nhom("]"); if (src[i] === "]") i++; } ds.push({ t: "sqrt", k, a: doiSo() }); return; }
+      if (n === "left") { const l = ngoac(); const a = nhom("\\right"); let r = ""; if (khop("\\right")) { i += 6; r = ngoac(); } else loi.push("thiếu \\right"); ds.push({ t: "d", l, r, a }); return; }
+      if (n === "right") { ngoac(); loi.push("thừa \\right"); return; }
+      if (n === "begin") {
+        const env = tho(); if (/array|tabular/.test(env)) { boTrang(); if (src[i] === "{") tho(); }
+        const a = nhom("\\end"); if (khop("\\end")) { i += 4; tho(); } else loi.push("thiếu \\end{" + env + "}");
+        const rows = [[]]; a.forEach(x => { if (x.t === "nl") rows.push([]); else if (x.t !== "amp") rows[rows.length - 1].push(x); });
+        const r = rows.filter(x => x.length);
+        if (/matrix/.test(env)) ds.push({ t: "d", l: env[0] === "b" ? "[" : env[0] === "v" ? "|" : "(", r: env[0] === "b" ? "]" : env[0] === "v" ? "|" : ")", a: [{ t: "arr", rows: r }] });
+        else ds.push({ t: "arr", cases: env === "cases", rows: r });
+        return;
+      }
+      if (n === "end") { tho(); loi.push("thừa \\end"); return; }
+      if (n === "\\") { boTrang(); if (src[i] === "[") { while (i < src.length && src[i] !== "]") i++; i++; } ds.push({ t: "nl" }); return; }
+      if (CHU.has(n)) { ds.push({ t: "x", s: tho().replace(/\\([%$#&_{}])/g, "$1").replace(/~/g, " "), up: true }); return; }
+      if (n === "mathbb" || n === "Bbb") { const s = tho(); ds.push({ t: "x", s: [...s].map(c => BB[c] || c).join(""), up: true }); return; }
+      if (n === "mathbf" || n === "boldsymbol" || n === "mathit" || n === "mathcal" || n === "bm") { ds.push({ t: "g", a: doiSo() }); return; }
+      if (ACC[n]) { ds.push({ t: "acc", c: ACC[n], a: doiSo() }); return; }
+      if (n === "overline" || n === "bar") { ds.push({ t: "bar", a: doiSo() }); return; }
+      if (/^x(right|left)/.test(n)) {
+        boTrang(); if (src[i] === "[") { i++; nhom("]"); if (src[i] === "]") i++; }
+        ds.push({ t: "mui", c: /harpoons/.test(n) ? "⇌" : /^xleftrightarrow/.test(n) ? "⟷" : /^xleft/.test(n) ? "⟵" : "⟶", a: doiSo() }); return;
+      }
+      if (n === "overset" || n === "stackrel") { const tren = doiSo(), duoi = doiSo(); ds.push({ t: "mui", c: duoi.map(x => x.s || "").join("") || "→", a: tren }); return; }
+      if (NARY[n]) { ds.push({ t: "nary", c: NARY[n] }); return; }
+      if (n === "lim") { ds.push({ t: "x", s: "lim", up: true, lim: true }); return; }
+      if (HAM.has(n)) { ds.push({ t: "x", s: n, up: true }); return; }
+      if (BO_QUA.has(n)) return;
+      if (n in SYM) { if (SYM[n]) ds.push({ t: "x", s: SYM[n] }); return; }
+      loi.push("lệnh lạ \\" + n); ds.push({ t: "x", s: n, up: true });
+    }
+    function nhom(dung) {
+      const ds = [];
+      while (i < src.length) {
+        if (dung && khop(dung)) return ds;
+        const c = src[i];
+        if (c === "{") { i++; ds.push({ t: "g", a: nhom("}") }); if (src[i] === "}") i++; continue; }
+        if (c === "}") { i++; loi.push("thừa dấu }"); continue; }
+        if (c === "^" || c === "_") {
+          i++; const a = doiSo(); let b = ds.pop() || { t: "x", s: "" };
+          if (b.t !== "sc") b = { t: "sc", e: b };
+          if (c === "^") { if (b.sup) loi.push("hai số mũ liền nhau (dùng ngoặc {})"); b.sup = a; } else { if (b.sub) loi.push("hai chỉ số dưới liền nhau"); b.sub = a; }
+          ds.push(b); continue;
+        }
+        if (c === "\\") { lenh(ds); continue; }
+        if (c === "&") { i++; ds.push({ t: "amp" }); continue; }
+        if (c === "~") { i++; ds.push({ t: "x", s: " " }); continue; }
+        if (/\s/.test(c)) { i++; continue; }
+        if (c === "'") { i++; ds.push({ t: "x", s: "′" }); continue; }
+        // nhiều chữ số / số thập phân đi liền: một khối
+        const m = src.slice(i).match(/^\d+(?:[.,]\d+)*/);
+        if (m) { ds.push({ t: "x", s: m[0] }); i += m[0].length; continue; }
+        ds.push({ t: "x", s: c }); i++;
+      }
+      if (dung === "}") loi.push("thiếu dấu }");
+      else if (dung === "]") loi.push("thiếu dấu ]");
+      return ds;
+    }
+    return nhom(null);
+  }
+  /* công thức hoá học (H_2SO_4, Fe^{3+}, phương trình có mũi tên) → chữ đứng, không nghiêng */
+  function laHoa(src) {
+    const s = src.replace(/\\x(right|left)[a-z]*(\[[^\]]*\])?\{[^}]*\}/g, " ").replace(/\\(text|mathrm)\{[^}]*\}/g, " ").replace(/\^\\circ/g, " ").replace(/\\[a-zA-Z]+/g, " ");
+    if (!/[A-Z]/.test(s) || /[a-z]/.test(s.replace(/[A-Z][a-z]?/g, ""))) return false;
+    return /_\{?\d|\\x?(right|left)|→|⇌|⟶|\^\{?\d*[+-]\}?/.test(src);
+  }
+
+  /* ---------- cây → OMML (Word) ---------- */
+  function rO(s, up) {
+    return `<m:r>${up ? '<m:rPr><m:sty m:val="p"/></m:rPr>' : ""}<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><m:t xml:space="preserve">${xe(s)}</m:t></m:r>`;
+  }
+  const doDo = n => n.sup && n.sup.length === 1 && n.sup[0].t === "x" && /^[∘°]$/.test(n.sup[0].s) && !n.sub;
+  function om(ds, hoa) {
+    let s = "", buf = "", up = null;
+    const xa = () => { if (buf) s += rO(buf, up); buf = ""; };
+    for (let k = 0; k < ds.length; k++) {
+      const n = ds[k];
+      if (n.t === "x") {   // chữ biến (x, y, α) nghiêng; số, dấu, chữ Hi Lạp hoa, đơn vị: đứng
+        for (const c of (n.up || hoa ? [n.s] : n.s.match(/[A-Za-zα-ω]+|[^A-Za-zα-ω]+/g) || [])) {
+          const u = !!(n.up || hoa || !/^[A-Za-zα-ω]/.test(c)); if (buf && u !== up) xa(); up = u; buf += c;
+        }
+        continue;
+      }
+      xa();
+      if (n.t === "nl" || n.t === "amp") continue;
+      if (n.t === "g") s += om(n.a, hoa);
+      else if (n.t === "frac") s += `<m:f><m:num>${om(n.a, hoa)}</m:num><m:den>${om(n.b, hoa)}</m:den></m:f>`;
+      else if (n.t === "sqrt") s += n.k && n.k.length ? `<m:rad><m:deg>${om(n.k, hoa)}</m:deg><m:e>${om(n.a, hoa)}</m:e></m:rad>` : `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${om(n.a, hoa)}</m:e></m:rad>`;
+      else if (n.t === "d") s += `<m:d><m:dPr><m:begChr m:val="${xe(n.l)}"/><m:endChr m:val="${xe(n.r)}"/></m:dPr><m:e>${om(n.a, hoa)}</m:e></m:d>`;
+      else if (n.t === "arr") { const a = `<m:eqArr>${n.rows.map(r => `<m:e>${om(r, hoa)}</m:e>`).join("") || "<m:e/>"}</m:eqArr>`; s += n.cases ? `<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e>${a}</m:e></m:d>` : a; }
+      else if (n.t === "acc") s += `<m:acc><m:accPr><m:chr m:val="${n.c}"/></m:accPr><m:e>${om(n.a, hoa)}</m:e></m:acc>`;
+      else if (n.t === "bar") s += `<m:bar><m:barPr><m:pos m:val="top"/></m:barPr><m:e>${om(n.a, hoa)}</m:e></m:bar>`;
+      else if (n.t === "mui") s += `<m:limUpp><m:e>${rO(n.c, true)}</m:e><m:lim>${om(n.a, hoa)}</m:lim></m:limUpp>`;
+      else if (n.t === "nary") { s += nary(n.c, null, null, ds.slice(k + 1), hoa); k = ds.length; }
+      else if (n.t === "sc") {
+        const e = n.e;
+        if (e.t === "nary") { s += nary(e.c, n.sub, n.sup, ds.slice(k + 1), hoa); k = ds.length; continue; }
+        if (e.lim && n.sub && !n.sup) { s += `<m:limLow><m:e>${om([e], hoa)}</m:e><m:lim>${om(n.sub, hoa)}</m:lim></m:limLow>`; continue; }
+        if (doDo(n)) { s += om([e, { t: "x", s: "°", up: true }], hoa); continue; }
+        const E = `<m:e>${om([e], hoa)}</m:e>`;
+        if (n.sub && n.sup) s += `<m:sSubSup>${E}<m:sub>${om(n.sub, hoa)}</m:sub><m:sup>${om(n.sup, hoa)}</m:sup></m:sSubSup>`;
+        else if (n.sup) s += `<m:sSup>${E}<m:sup>${om(n.sup, hoa)}</m:sup></m:sSup>`;
+        else s += `<m:sSub>${E}<m:sub>${om(n.sub || [], hoa)}</m:sub></m:sSub>`;
+      }
+    }
+    xa(); return s;
+  }
+  function nary(c, sub, sup, con, hoa) {
+    return `<m:nary><m:naryPr><m:chr m:val="${c}"/>${sub ? "" : '<m:subHide m:val="1"/>'}${sup ? "" : '<m:supHide m:val="1"/>'}</m:naryPr><m:sub>${sub ? om(sub, hoa) : ""}</m:sub><m:sup>${sup ? om(sup, hoa) : ""}</m:sup><m:e>${om(con, hoa)}</m:e></m:nary>`;
+  }
+
+  /* ---------- cây → HTML (xem trước) ---------- */
+  function ht(ds, hoa) {
+    let s = "";
+    for (let k = 0; k < ds.length; k++) {
+      const n = ds[k];
+      if (n.t === "x") { s += !n.up && !hoa && /^[A-Za-zα-ω]+$/.test(n.s) ? `<i>${xe(n.s)}</i>` : xe(n.s).replace(/^ $/, "&nbsp;"); continue; }
+      if (n.t === "nl" || n.t === "amp") continue;
+      if (n.t === "g") s += ht(n.a, hoa);
+      else if (n.t === "frac") s += `<span class="ct-f"><span>${ht(n.a, hoa)}</span><span>${ht(n.b, hoa)}</span></span>`;
+      else if (n.t === "sqrt") s += `<span class="ct-r">${n.k && n.k.length ? `<sup>${ht(n.k, hoa)}</sup>` : ""}√<span class="ct-rr">${ht(n.a, hoa)}</span></span>`;
+      else if (n.t === "d") s += `${xe(n.l)}${ht(n.a, hoa)}${xe(n.r)}`;
+      else if (n.t === "arr") s += `<span class="ct-he">${n.cases ? '<span class="ct-ng">{</span>' : ""}<span class="ct-dong">${n.rows.map(r => `<span>${ht(r, hoa)}</span>`).join("")}</span></span>`;
+      else if (n.t === "acc") s += `<span class="ct-acc" data-c="${n.c === "⃗" ? "→" : n.c === "̃" ? "~" : "^"}">${ht(n.a, hoa)}</span>`;
+      else if (n.t === "bar") s += `<span style="text-decoration:overline">${ht(n.a, hoa)}</span>`;
+      else if (n.t === "mui") s += `<span class="ct-mui"><small>${ht(n.a, hoa)}</small><span>${xe(n.c)}</span></span>`;
+      else if (n.t === "nary") s += `<span class="ct-n">${n.c}</span>`;
+      else if (n.t === "sc") {
+        const e = n.e;
+        if (e.lim && n.sub && !n.sup) { s += `<span class="ct-mui"><span>lim</span><small>${ht(n.sub, hoa)}</small></span>`; continue; }
+        if (doDo(n)) { s += ht([e], hoa) + "°"; continue; }
+        s += (e.t === "nary" ? `<span class="ct-n">${e.c}</span>` : ht([e], hoa)) + (n.sup ? `<sup>${ht(n.sup, hoa)}</sup>` : "") + (n.sub ? `<sub>${ht(n.sub, hoa)}</sub>` : "");
+      }
+    }
+    return s;
+  }
+
+  /* ---------- dùng ngoài ---------- */
+  function tach(s) {   // chữ thường / công thức $…$ ; \$ là dấu đô la thật
+    s = String(s == null ? "" : s); const out = []; let i = 0, chu = "";
+    while (i < s.length) {
+      if (s[i] === "\\" && s[i + 1] === "$") { chu += "$"; i += 2; continue; }
+      if (s[i] === "$") {
+        let j = i + 1; while (j < s.length && !(s[j] === "$" && s[j - 1] !== "\\")) j++;
+        if (j >= s.length) { chu += s.slice(i); break; }
+        if (chu) out.push({ t: "chu", s: chu }); chu = "";
+        out.push({ t: "ct", src: s.slice(i + 1, j) }); i = j + 1; continue;
+      }
+      chu += s[i++];
+    }
+    if (chu) out.push({ t: "chu", s: chu });
+    return out;
+  }
+  const cache = new Map();
+  function cay(src) { if (!cache.has(src)) { const loi = []; const c = phanTich(src, loi); cache.set(src, { c, loi: [...new Set(loi)], hoa: laHoa(src) }); if (cache.size > 3000) cache.clear(); } return cache.get(src); }
+  const omml = src => { const k = cay(src); return om(k.c, k.hoa); };
+  const html = src => { const k = cay(src); return `<span class="ct">${ht(k.c, k.hoa)}</span>`; };
+  function kiem(s) {   // lỗi công thức trong một đoạn chữ
+    const loi = [];
+    String(s == null ? "" : s).split("\n").forEach(d => {
+      const so$ = (d.replace(/\\\$/g, "").match(/\$/g) || []).length;
+      if (so$ % 2) loi.push("thiếu một dấu $ (công thức phải nằm giữa hai dấu $)");
+      tach(d).forEach(p => { if (p.t === "ct") cay(p.src).loi.forEach(l => loi.push(l + " trong $" + p.src.slice(0, 40) + (p.src.length > 40 ? "…" : "") + "$")); });
+      // LaTeX viết ngoài $…$
+      tach(d).forEach(p => { if (p.t === "chu" && /\\(frac|sqrt|left|begin|cdot|times|le|ge|ne|pi|alpha|Delta|widehat|xrightarrow|circ)\b/.test(p.s)) loi.push("có lệnh công thức nằm ngoài $…$"); });
+    });
+    return [...new Set(loi)];
+  }
+  const coCT = s => /\$[^$]+\$/.test(String(s || ""));
+  const htmlChu = s => tach(s).map(p => p.t === "ct" ? html(p.src) : xe(p.s).replace(/([\^_])(\{([^{}]*)\}|[+\-−]?[0-9]+|[A-Za-z])/g, (m, a, b, c) => `<${a === "^" ? "sup" : "sub"}>${c != null ? c : b}</${a === "^" ? "sup" : "sub"}>`)).join("");
+  const thuan = s => htmlChu(s).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+  return { tach, omml, html, htmlChu, kiem, thuan, coCT, laHoa };
+})();
+window.CT = window.CT || CT;
+
+  </script>
+  <script>
+/* ===== KHBD 5512 THEO MẪU TỔ (mẫu Bài 7 CN9 Cây chuối) — thêm 01/12/2026 =====
+   KHBD5512.lenhAI(o)       → câu lệnh cho Gemini (định dạng thẻ #…, công thức LaTeX trong $…$)
+   KHBD5512.doc(text)       → mô hình giáo án (đọc được cả khi chữ đang chạy dở)
+   KHBD5512.html(m, dau)    → HTML xem trước giống bản Word
+   KHBD5512.xuatDocx(m,dau) → tải .docx thật (công thức = Equation Word)
+   Cần CT (cong_thuc.js) nạp trước. */
+window.KHBD5512 = (() => {
+  const XANH_DAM = '1F4E79', DO = 'DC0000', XANH = '0066CC', XAM = '7F7F7F';
+  const xe = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  /* ---------- năng lực đặc thù theo môn (CT GDPT 2018) ---------- */
+  const NL_MON = [
+    [/hoạt động trải nghiệm|hđtn/i, 'Năng lực đặc thù (HĐTN, HN)', 'Thích ứng với cuộc sống; Thiết kế và tổ chức hoạt động; Định hướng nghề nghiệp'],
+    [/công nghệ/i, 'Năng lực công nghệ', 'Nhận thức công nghệ; Giao tiếp công nghệ; Sử dụng công nghệ; Đánh giá công nghệ; Thiết kế kĩ thuật'],
+    [/toán/i, 'Năng lực toán học', 'Tư duy và lập luận toán học; Mô hình hoá toán học; Giải quyết vấn đề toán học; Giao tiếp toán học; Sử dụng công cụ, phương tiện học toán'],
+    [/khoa học tự nhiên|khtn|vật lí|vật lý|hoá học|hóa học|sinh học/i, 'Năng lực khoa học tự nhiên', 'Nhận thức khoa học tự nhiên; Tìm hiểu tự nhiên; Vận dụng kiến thức, kĩ năng đã học'],
+    [/ngữ văn|văn/i, 'Năng lực đặc thù (ngôn ngữ, văn học)', 'Năng lực ngôn ngữ (đọc, viết, nói và nghe); Năng lực văn học'],
+    [/tiếng anh|ngoại ngữ|anh văn/i, 'Năng lực ngoại ngữ', 'Năng lực giao tiếp bằng tiếng Anh qua 4 kĩ năng Nghe, Nói, Đọc, Viết; kiến thức ngôn ngữ (ngữ âm, từ vựng, ngữ pháp)'],
+    [/lịch sử và địa lí|lịch sử và địa lý/i, 'Năng lực lịch sử và địa lí', 'Phân môn Lịch sử: Tìm hiểu lịch sử; Nhận thức và tư duy lịch sử; Vận dụng kiến thức, kĩ năng đã học. Phân môn Địa lí: Nhận thức khoa học địa lí; Tìm hiểu địa lí; Vận dụng kiến thức, kĩ năng đã học'],
+    [/lịch sử/i, 'Năng lực lịch sử', 'Tìm hiểu lịch sử; Nhận thức và tư duy lịch sử; Vận dụng kiến thức, kĩ năng đã học'],
+    [/địa lí|địa lý/i, 'Năng lực địa lí', 'Nhận thức khoa học địa lí; Tìm hiểu địa lí; Vận dụng kiến thức, kĩ năng đã học'],
+    [/công dân|kinh tế và pháp luật|gdcd/i, 'Năng lực đặc thù (GDCD)', 'Điều chỉnh hành vi; Phát triển bản thân; Tìm hiểu và tham gia hoạt động kinh tế – xã hội'],
+    [/tin học/i, 'Năng lực tin học', 'NLa: Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông; NLb: Ứng xử phù hợp trong môi trường số; NLc: Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông; NLd: Ứng dụng công nghệ thông tin và truyền thông trong học và tự học; NLe: Hợp tác trong môi trường số'],
+    [/thể chất|thể dục/i, 'Năng lực thể chất', 'Chăm sóc sức khoẻ; Vận động cơ bản; Hoạt động thể dục thể thao'],
+    [/âm nhạc/i, 'Năng lực âm nhạc', 'Thể hiện âm nhạc; Cảm thụ và hiểu biết âm nhạc; Ứng dụng và sáng tạo âm nhạc'],
+    [/mĩ thuật|mỹ thuật/i, 'Năng lực mĩ thuật', 'Quan sát và nhận thức thẩm mĩ; Sáng tạo và ứng dụng thẩm mĩ; Phân tích và đánh giá thẩm mĩ'],
+  ];
+  const nlMon = mon => (NL_MON.find(x => x[0].test(mon || '')) || [null, 'Năng lực đặc thù của môn', 'các thành phần năng lực đặc thù của môn theo CT GDPT 2018'])
+  const laMonCT = mon => /toán|khoa học tự nhiên|khtn|vật lí|vật lý|hoá|hóa|sinh học|công nghệ|tin học/i.test(mon || '');
+
+  /* ---------- câu lệnh cho AI ---------- */
+  function lenhAI(o) {
+    const [, tenNL, thanhPhan] = nlMon(o.mon);
+    const phut = Number(o.soTiet || 1) * 45;
+    return `Soạn KẾ HOẠCH BÀI DẠY theo Phụ lục IV Công văn 5512/BGDĐT-GDTrH, ĐÚNG MẪU GIÁO ÁN CỦA TỔ (mẫu dưới đây).
+Môn: ${o.mon}. Lớp: ${o.lop}. Tên bài: "${o.tenBai}". Thời lượng: ${o.soTiet} tiết (${phut} phút).
+${o.coTep ? 'BÁM ĐÚNG nội dung, mục, hình, bảng, câu hỏi (Khám phá, Luyện tập, Vận dụng…) và số liệu trong tài liệu SGK/SGV thầy cô gửi kèm; ghi số trang, số hình, số bảng đúng như sách; đáp án lấy từ sách.' : 'Thầy cô CHƯA gửi trang SGK: viết theo yêu cầu cần đạt của CT GDPT 2018; chỗ cần đối chiếu sách (hình, bảng, số liệu, số trang, bài tập) ghi [GV kiểm tra lại theo SGK]. Không bịa số trang, số hình.'}
+${o.nls ? `CÓ tích hợp năng lực số (NLS) và năng lực trí tuệ nhân tạo (NLAI) — mỗi nội dung tích hợp chỉ ở MỘT hoạt động phù hợp.
+Mã theo PPCT của tổ: ${o.maNls ? o.maNls : '(thầy cô chưa ghi mã) → KHÔNG tự đặt mã, viết "[mã theo PPCT]" ở chỗ mã'}.
+Câu nào thuộc phần tích hợp thì CUỐI CÂU ghi (NLS mã) hoặc (NLAI mã) — câu đó sẽ được tô đỏ (NLS) / xanh (NLAI). Lồng vào: mục tiêu (mục #NLS, #NLAI), thiết bị (học liệu số, câu lệnh gợi ý AI), và trong hoạt động: a. Mục tiêu, b. Nội dung, từng bước tổ chức.` : 'KHÔNG tích hợp năng lực số, năng lực AI: bỏ trống mục #NLS và #NLAI.'}
+Yêu cầu riêng của thầy cô: ${o.yeuCau || '(không có)'}
+
+NĂNG LỰC ĐẶC THÙ môn ${o.mon}: dùng tên "${tenNL}", các thành phần: ${thanhPhan}. Chỉ chọn thành phần bài này thực sự hình thành, mỗi dòng nêu việc HS làm được cụ thể gắn với nội dung bài.
+NĂNG LỰC CHUNG: Năng lực tự chủ và tự học; Năng lực giao tiếp và hợp tác; Năng lực giải quyết vấn đề và sáng tạo. PHẨM CHẤT: chọn 2–3 trong yêu nước, nhân ái, chăm chỉ, trung thực, trách nhiệm.
+
+CÔNG THỨC: ${laMonCT(o.mon) ? 'BẮT BUỘC' : 'Nếu có'} viết mọi công thức, biểu thức, phân số, căn, lũy thừa, chỉ số, đơn vị có mũ, công thức hoá học và phương trình hoá học bằng LaTeX đặt giữa hai dấu $ (một dấu $ mỗi bên), ví dụ: $\\frac{3}{4}$, $x^2 + 2x - 3 = 0$, $\\sqrt{16} = 4$, $\\widehat{ABC} = 90^\\circ$, $S = \\frac{1}{2}ah$, $v = \\frac{s}{t}$, $H_2SO_4$, $Fe^{3+}$, $2H_2 + O_2 \\xrightarrow{t^\\circ} 2H_2O$, $m^2$. Đơn vị đo viết NGOÀI dấu $ (VD: $v = \\frac{120}{20} = 6$ m/s; nhiệt độ 25 °C; diện tích 24 m², thể tích 2 cm³). Không dùng $$…$$, không dùng \\( \\), không viết công thức kiểu chữ thường như x^2, H2O.
+
+ĐỊNH DẠNG TRẢ VỀ: chỉ các dòng thẻ dưới đây, đúng thứ tự, KHÔNG dùng Markdown tiêu đề (#, ##), KHÔNG lời dẫn. Mỗi thẻ đứng đầu dòng. Nội dung nhiều dòng thì mỗi ý một dòng bắt đầu bằng "- ". Chữ đậm viết **…**, chữ nghiêng *…*.
+
+#TEN_BAI: BÀI … (tên bài IN HOA đúng như SGK, có số bài)
+#KIEN_THUC
+- (2–4 dòng, động từ đo được theo yêu cầu cần đạt)
+#NANG_LUC_MON: ${tenNL}
+- **Tên thành phần:** việc HS làm được…
+#NANG_LUC_CHUNG
+- **Năng lực tự chủ, tự học:** …
+- **Năng lực giao tiếp và hợp tác:** …
+- **Năng lực giải quyết vấn đề:** …
+#NLS
+- mã – tên năng lực thành phần: Ở Hoạt động …, HS … (chỉ khi có tích hợp)
+- **Mục tiêu tích hợp:** …
+#NLAI
+- (giống #NLS, chỉ khi có tích hợp AI phù hợp lứa tuổi)
+#PHAM_CHAT
+- **Chăm chỉ:** …
+- **Trách nhiệm:** …
+#THIET_BI_GV
+- (phiếu học tập, máy chiếu/tivi, tranh ảnh Hình …, mẫu vật/dụng cụ thí nghiệm…; học liệu số nếu tích hợp)
+#THIET_BI_HS
+- …
+#HD: Hoạt động 1: Khởi động
+#MUC_TIEU: …
+#NOI_DUNG: …
+#SAN_PHAM: …
+#CHUYEN_GIAO
+- (GV giao nhiệm vụ cụ thể, câu hỏi nguyên văn trong ngoặc kép)
+#THUC_HIEN
+- …
+#BAO_CAO
+- …
+#KET_LUAN
+- …
+#CAN_DAT
+- (cột "Nội dung cần đạt": kết quả, đáp án mong đợi — viết đầy đủ để GV dạy được ngay)
+#HD: Hoạt động 2: Hình thành kiến thức mới
+#HD: Hoạt động 2.1. Tìm hiểu … (mỗi mục lớn của bài một hoạt động 2.1, 2.2, 2.3…; mỗi hoạt động có đủ #MUC_TIEU … #CAN_DAT như trên)
+…
+#HD: Hoạt động 3: Luyện tập
+(đủ #MUC_TIEU … #CAN_DAT; #CHUYEN_GIAO ghi rõ từng bài tập đánh số 1., 2., 3.; #CAN_DAT ghi "Đáp án:" và lời giải từng bài)
+#HD: Hoạt động 4: Vận dụng
+(đủ #MUC_TIEU … #CAN_DAT; có tiêu chí đánh giá sản phẩm)
+#PHU_LUC: PHIẾU HỌC TẬP SỐ 1 – TÊN PHIẾU
+Nhóm: ……… Lớp: ………
+| Tiêu đề cột 1 | Tiêu đề cột 2 |
+| - ý 1: ……………<br>- ý 2: …………… | - ý 1: ……………<br>- ý 2: …………… |
+#PHU_LUC: PHIẾU HỌC TẬP SỐ 2 – …
+(mỗi phiếu học tập đã nhắc trong bài phải có ở đây; bảng dùng dòng | … | …, xuống dòng trong ô bằng <br>; ô để HS điền ghi dấu chấm ……)
+
+QUY ƯỚC TRONG #CAN_DAT: tên mục lớn của bài viết **I. Tên mục** (in đậm); mục nhỏ **1. Tên mục nhỏ**; ý nội dung bắt đầu "- ". Gợi ý trả lời câu hỏi Khám phá có thể viết nghiêng: *💡 Khám phá: …*.
+Dòng "Hoạt động 2: Hình thành kiến thức mới" chỉ là tiêu đề nhóm (không có mục a–d). Tổng thời lượng khớp ${o.soTiet} tiết; phân bổ hoạt động hợp lí; nội dung chính xác, đúng chương trình lớp ${o.lop}. Không dùng tên thật học sinh.` +
+      (MAU ? `\n\n===== GIÁO ÁN MẪU CỦA TỔ (bài khác: Công nghệ 9, Bài 7) — CHỈ học cách trình bày, độ chi tiết, cách viết từng ô; KHÔNG chép nội dung =====\n${MAU}\n===== HẾT MẪU =====\nBây giờ soạn bài "${o.tenBai}" (môn ${o.mon}, lớp ${o.lop}) theo đúng định dạng thẻ trên.` : '');
+  }
+  const MAU = "#TEN_BAI: BÀI 7. KĨ THUẬT TRỒNG VÀ CHĂM SÓC CÂY CHUỐI\n#KIEN_THUC\n- Phân tích được đặc điểm thực vật học, yêu cầu ngoại cảnh của cây chuối.\n- Nêu được quy trình trồng, chăm sóc, điều khiển ra hoa, đậu quả cho cây chuối.\n#NANG_LUC_MON: Năng lực công nghệ\n- **Nhận thức công nghệ:** Nhận biết được đặc điểm thực vật học, yêu cầu ngoại cảnh; quy trình trồng, chăm sóc (bón phân, tưới nước, phòng trừ sâu bệnh, cắt tỉa lá, chằng chống đổ ngã), điều khiển ra hoa, đậu quả cây chuối.\n- **Giao tiếp công nghệ:** Đọc được Bảng 7.1, Hình 7.4 (các cách bón phân cho chuối).\n- **Đánh giá công nghệ:** Đề xuất được quy trình trồng và chăm sóc một giống chuối phù hợp với địa phương.\n#NANG_LUC_CHUNG\n- **Năng lực tự chủ, tự học:** Tự tìm hiểu các kiến thức có liên quan đến kĩ thuật trồng và chăm sóc cây chuối.\n- **Năng lực giao tiếp và hợp tác:** Biết sử dụng thông tin để trình bày, thảo luận các vấn đề liên quan đến kĩ thuật trồng và chăm sóc cây chuối, lắng nghe và phản hồi tích cực trong quá trình hoạt động nhóm.\n- **Năng lực giải quyết vấn đề:** Giải quyết được các tình huống đặt ra có liên quan đến kĩ thuật trồng và chăm sóc cây chuối (đổ ngã, sâu bệnh…).\n#NLS\n- 1.1.TC2c – Duyệt, tìm kiếm và lọc dữ liệu, thông tin và nội dung số: Ở Hoạt động 2.2, HS quan sát video, tranh ảnh do GV trình chiếu về các bước trồng chuối (đào hố, bón lót, đặt cây, chèn đất, phủ nylon) và các công việc chăm sóc chính (bón phân, tưới, cắt tỉa lá, chằng chống); ghi lại các bước, thông số kĩ thuật và đối chiếu với SGK.\n- **Mục tiêu tích hợp:** Thông qua tranh ảnh, video số, HS nêu được kĩ thuật trồng và chăm sóc cây chuối; biết khai thác video học tập có chọn lọc, đối chiếu với SGK.\n#PHAM_CHAT\n- **Chăm chỉ:** Có ý thức vận dụng kiến thức về kĩ thuật trồng và chăm sóc cây chuối vào thực tiễn cuộc sống.\n- **Trách nhiệm:** Tích cực trong các hoạt động học tập; có ý thức tiết kiệm nước, sử dụng thuốc bảo vệ thực vật an toàn.\n#THIET_BI_GV\n- Giấy A4, Phiếu học tập số 1, số 2, máy tính, tivi/máy chiếu; tranh ảnh Hình 7.1 – 7.7, Bảng 7.1 SGK.\n- Mẫu vật (nếu có): nải chuối tiêu, chuối tây (chuối xiêm, chuối sứ), bắp chuối.\n- Học liệu số: Tranh ảnh, video ngắn về quy trình trồng, bón phân, tưới nước, cắt tỉa lá, chằng chống đổ ngã cho cây chuối. **(NLS 1.1.TC2c)**\n#THIET_BI_HS\n- Dụng cụ học tập phục vụ cho quá trình hoạt động nhóm.\n- Tìm hiểu giống chuối và cách trồng chuối ở gia đình, địa phương.\n- Ôn bài cũ, đọc trước Bài 7 SGK tr.53 – 60.\n#HD: Hoạt động 1: Khởi động\n#MUC_TIEU: Khơi gợi hứng thú, huy động hiểu biết thực tế của HS về cây chuối.\n#NOI_DUNG: HS quan sát Hình 7.1 SGK và mẫu vật, trả lời câu hỏi khởi động qua trò chơi \"Nhìn hình đoán giống\".\n#SAN_PHAM: Câu trả lời của học sinh.\n#CHUYEN_GIAO\n- GV chiếu Hình 7.1 và một số ảnh/mẫu vật nải chuối tiêu, chuối tây; nêu câu hỏi SGK: \"Quan sát Hình 7.1 và nêu đặc điểm thực vật học của cây chuối. Theo em, hình này là chuối tiêu hay chuối tây?\"\n- Các đội thi đoán tên giống chuối qua từng ảnh/mẫu vật.\n#THUC_HIEN\n- HS quan sát, thảo luận, trả lời.\n#BAO_CAO\n- HS các đội trả lời; HS khác nhận xét, bổ sung.\n#KET_LUAN\n- GV nhận xét, khen đội đoán đúng nhiều; giới thiệu các giống chuối phổ biến thuộc 2 nhóm chuối tiêu và chuối tây → vào bài.\n#CAN_DAT\n*HS nêu được: cây thân thảo lớn, lá to dài, quả mọc thành nải, nhiều nải tạo thành buồng; phân biệt chuối tiêu (quả dài, cong) và chuối tây (quả ngắn, mập).*\n#HD: Hoạt động 2: Hình thành kiến thức mới\n#HD: Hoạt động 2.1. Tìm hiểu đặc điểm thực vật học và yêu cầu ngoại cảnh của cây chuối\n#MUC_TIEU: Phân tích được đặc điểm thực vật học, yêu cầu ngoại cảnh của cây chuối.\n#NOI_DUNG: Đặc điểm rễ, thân, lá, hoa, quả (Hình 7.2); yêu cầu về nhiệt độ, lượng mưa – độ ẩm, ánh sáng, đất trồng, gió (SGK tr.53 – 55).\n#SAN_PHAM: Phiếu học tập số 1; câu trả lời câu hỏi Khám phá.\n#CHUYEN_GIAO\n- GV chia 6 nhóm, phát Phiếu học tập số 1 (đặc điểm thực vật học – yêu cầu ngoại cảnh), thời gian 7 phút.\n- Câu hỏi gợi mở: Vì sao cây chuối cần rất nhiều nước? Vì sao chuối không chịu được ngập úng?\n- Câu hỏi Khám phá: Mô tả đặc điểm thực vật học của một số giống chuối đang được trồng phổ biến ở gia đình, địa phương em.\n#THUC_HIEN\n- HS đọc SGK, quan sát Hình 7.2 và mẫu vật, thảo luận.\n#BAO_CAO\n- Đại diện 2 nhóm trình bày; các nhóm khác nhận xét, bổ sung; HS chia sẻ về giống chuối ở địa phương.\n#KET_LUAN\n- GV chốt kiến thức mục I.\n#CAN_DAT\n**I. Đặc điểm thực vật học và yêu cầu ngoại cảnh**\n**1. Đặc điểm thực vật học**\n- Rễ: rễ chùm gồm rễ ngang (ở lớp đất mặt, hút nước, dinh dưỡng) và rễ thẳng (dưới củ, giúp cây đứng vững).\n- Thân: thân thật là thân củ dưới mặt đất; thân giả do các bẹ lá xếp chồng, cao 3 – 4 m, chứa đến 90% là nước → cần nhiều nước.\n- Lá: 10 – 15 lá/cây, phiến lá rộng tới 0,6 m, dài tới 3 m → dễ thoát hơi nước.\n- Hoa: hoa chùm, gồm hoa cái, hoa lưỡng tính, hoa đực; chỉ hoa cái phát triển thành quả.\n- Quả: mọc thành nải trên trục hoa tạo thành buồng; chín màu vàng, thịt mềm, ngọt.\n**2. Yêu cầu ngoại cảnh**\n- Nhiệt độ 25 – 35 °C; dưới 16 °C sinh trưởng chậm, dưới 12 °C ngừng sinh trưởng.\n- Lượng mưa 1 200 – 2 400 mm/năm, phân bố đều; cần nhiều nước nhưng không chịu ngập úng.\n- Ánh sáng: thích hợp 1 000 – 10 000 Lux; khi ra hoa, mang quả cần nhiều ánh sáng.\n- Đất: nhiều loại đất (thịt nhẹ, pha cát, phù sa…), tốt nhất nơi thoát nước tốt, pH 6,0 – 7,4.\n- Gió: gió mạnh làm thoát hơi nước bất thường, rách lá, gãy đổ cây.\n#HD: Hoạt động 2.2. Tìm hiểu kĩ thuật trồng cây chuối\n#MUC_TIEU: Nêu được kĩ thuật trồng cây chuối. (Tích hợp NLS 1.1.TC2c: Sử dụng tranh ảnh/video để tìm hiểu quy trình trồng và chăm sóc chuối).\n#NOI_DUNG: HS quan sát tranh ảnh/video về quy trình trồng và chăm sóc chuối do GV trình chiếu, đọc mục II.1 SGK tr.55 để tìm hiểu thời vụ, khoảng cách, chuẩn bị hố, trồng cây.\n#SAN_PHAM: Sơ đồ quy trình trồng chuối của nhóm.\n#CHUYEN_GIAO\n- GV trình chiếu video/tranh ảnh về các bước trồng chuối (đào hố, bón lót, đặt cây, chèn đất, phủ nylon) và các công việc chăm sóc chính (bón phân theo vùng rải phân, tưới, cắt tỉa lá, chằng chống); yêu cầu HS quan sát, ghi lại các bước và thông số. (NLS 1.1.TC2c)\n- Nhóm 4 HS vẽ sơ đồ quy trình trồng chuối (thời vụ → khoảng cách → chuẩn bị hố → trồng cây) trong 6 phút.\n#THUC_HIEN\n- HS quan sát tranh ảnh/video, đối chiếu với SGK, ghi chép thông số kĩ thuật. (NLS 1.1.TC2c)\n- HS thảo luận, vẽ sơ đồ.\n#BAO_CAO\n- 2 nhóm trình bày sơ đồ; nhóm khác nhận xét, bổ sung.\n#KET_LUAN\n- GV chốt kiến thức; giới thiệu hộp i+ về một số giống chuối phổ biến (chuối tiêu: Tiêu hồng, Tiêu vừa Phú Thọ, Già Nam Mĩ, Già Cao Nguyên, Laba…; chuối tây/chuối xiêm/chuối sứ: Tây phấn vàng, Tây Quảng Trị, GL3-2…).\n#CAN_DAT\n**II. Quy trình kĩ thuật trồng và chăm sóc**\n**1. Kĩ thuật trồng**\n- Thời vụ: phía Nam đầu đến giữa mùa mưa (tháng 5 – 8); phía Bắc vụ xuân (tháng 2 – 4), vụ thu (tháng 8 – 10).\n- Khoảng cách: chuối tiêu 2 m × (2 – 2,5) m (2 000 – 2 500 cây/ha); chuối tây 2 m × (2 – 2,8) m (1 800 – 2 000 cây/ha).\n- Hố 40 × 40 × 40 cm; bón lót 15 kg phân hữu cơ + 380 – 410 g supe lân/hố, trộn đều với đất rồi lấp hố.\n- Trồng: đặt cây, lấp đất, chèn chặt đến khi đất cao hơn mặt bầu khoảng 5 cm; có thể phủ nylon giữ ẩm, ngăn cỏ dại.\n#HD: Hoạt động 2.3. Tìm hiểu kĩ thuật chăm sóc cây chuối\n#MUC_TIEU: Nêu được kĩ thuật chăm sóc cây chuối: làm cỏ, bón phân thúc, tưới nước, phòng trừ sâu bệnh, cắt tỉa lá, chằng chống đổ ngã.\n#NOI_DUNG: Mục II.2 SGK tr.56 – 60 (Bảng 7.1, Hình 7.4 – 7.7).\n#SAN_PHAM: Phiếu học tập số 2; câu trả lời câu hỏi Khám phá.\n#CHUYEN_GIAO\n- Phát Phiếu học tập số 2 cho 6 nhóm (10 phút): nhóm 1, 2 – bón phân thúc (Bảng 7.1, thời điểm, cách bón theo Hình 7.4); nhóm 3, 4 – tưới nước và sâu, bệnh hại (Hình 7.5, 7.6); nhóm 5, 6 – cắt tỉa lá, chằng chống đổ ngã (Hình 7.7).\n- Câu hỏi Khám phá: (1) Giải thích tại sao đối với chuối vụ 1 thì không bón phân hữu cơ. (2) Theo em, vì sao cây chuối lại dễ bị đổ ngã? Nêu một số biện pháp chống đổ ngã cho cây chuối thường được sử dụng ở địa phương em.\n#THUC_HIEN\n- HS đọc SGK, quan sát hình, thảo luận, hoàn thành phiếu.\n#BAO_CAO\n- Đại diện nhóm 1, 3, 5 trình bày; nhóm 2, 4, 6 nhận xét, bổ sung. HS trả lời câu hỏi Khám phá.\n#KET_LUAN\n- GV chốt kiến thức; nhấn mạnh tưới tiết kiệm, ưu tiên thuốc có nguồn gốc sinh học; thu gom lá bệnh ra khỏi vườn để hạn chế lây nhiễm.\n#CAN_DAT\n**2. Kĩ thuật chăm sóc**\n- Làm cỏ, vun xới quanh gốc.\n- Bón phân thúc (Bảng 7.1): chuối vụ 1 không bón phân hữu cơ, bón chia 7 lần (lần 1 sau trồng 1 tháng, các lần cách nhau 1,5 tháng); vụ 2 chia 5 lần (lần 1 sau thu hoạch vụ 1, các lần cách nhau 1 tháng). Cây nhỏ bón cách gốc 25 – 30 cm, cây lớn 30 – 60 cm; đất dốc xới rãnh phía trên cây.\n- Tưới nước: sau trồng đến 1 tháng 2 ngày/lần, 4 – 5 lít/cây; 1 tháng đến trổ hoa 7 ngày/lần, 5 – 10 lít/cây; trổ hoa, nuôi quả 3 ngày/lần, 20 – 25 lít/cây; 30 ngày trước thu hoạch hạn chế tưới.\n- Sâu hại: sâu đục thân, bọ nẹt, bọ trĩ. Bệnh hại: đốm lá Sigatoka, héo vàng lá, chùn đọt BBTV, thán thư trên quả. Phòng trừ: vệ sinh đồng ruộng, bắt tay/bẫy, giống chống chịu, tiêu thoát nước, bón phân cân đối, bao buồng quả, thuốc trong danh mục (ưu tiên sinh học).\n- Cắt tỉa lá: cắt lá già, lá sâu bệnh có diện tích quang hợp dưới 50%; lá bệnh mang ra khỏi vườn.\n- Chằng chống đổ ngã: dựng lại cây nghiêng, vun gốc; dùng cọc đỡ cổ buồng; dùng dây nylon buộc thân giả sát cổ buồng với gốc cây ở hàng ngược hướng buồng.\n*💡 Khám phá (1): khi trồng đã bón lót 15 kg phân hữu cơ/hố nên vụ 1 không cần bón thêm phân hữu cơ. (2): thân giả chứa nhiều nước, rễ chùm phân bố ở lớp đất mặt, lá to dễ cản gió, buồng quả nặng.*\n#HD: Hoạt động 2.4. Tìm hiểu kĩ thuật điều khiển ra hoa, đậu quả cho cây chuối\n#MUC_TIEU: Nêu được kĩ thuật điều khiển ra hoa, đậu quả cho cây chuối.\n#NOI_DUNG: Mục III SGK tr.60.\n#SAN_PHAM: Câu trả lời của HS.\n#CHUYEN_GIAO\n- GV yêu cầu HS đọc mục III và trả lời: Khi nào bón bổ sung NPK để kích thích chuối trổ buồng? Liều lượng bao nhiêu? Khi chuối đã trổ buồng dùng chất gì, nhằm mục đích gì?\n#THUC_HIEN\n- HS đọc SGK, trao đổi cặp đôi 3 phút.\n#BAO_CAO\n- HS trả lời; HS khác nhận xét.\n#KET_LUAN\n- GV chốt kiến thức; lưu ý chất điều hoà sinh trưởng dùng đúng liều lượng, do người lớn có kĩ thuật thực hiện.\n#CAN_DAT\n**III. Kĩ thuật điều khiển ra hoa, đậu quả**\n- Chăm sóc đúng kĩ thuật để cây sinh trưởng tốt.\n- Khi cây đạt kích thước tối đa (10 – 12 tháng sau trồng tuỳ giống), bón bổ sung NPK (18-10-14) 250 – 300 kg/ha để kích thích trổ buồng.\n- Khi đã trổ buồng, dùng cytokinin liều lượng thích hợp để kích thích quả lớn, đồng đều, tránh dị tật.\n#HD: Hoạt động 3: Luyện tập\n#MUC_TIEU: Củng cố kiến thức kĩ thuật trồng và chăm sóc cây chuối.\n#NOI_DUNG: HS trả lời câu hỏi Luyện tập SGK tr.60 và bài tập tính toán.\n#SAN_PHAM: Đáp án bài tập của học sinh.\n#CHUYEN_GIAO\n- GV giao bài tập:\n1. Phân tích đặc điểm thực vật học và yêu cầu ngoại cảnh của cây chuối.\n2. Trình bày kĩ thuật trồng và chăm sóc cây chuối. Liên hệ với thực tiễn ở địa phương em.\n3. Một gia đình chuẩn bị trồng 20 cây chuối. Dựa vào SGK, hãy tính lượng phân hữu cơ cần để bón lót.\n#THUC_HIEN\n- HS thảo luận nhóm cặp bàn trong 6 phút, hoàn thành bài tập vào vở.\n#BAO_CAO\n- Đại diện nhóm trình bày kết quả, các nhóm khác nhận xét.\n#KET_LUAN\n- GV nhận xét, chốt đáp án.\n#CAN_DAT\nĐáp án bài tập củng cố:\n1. Như nội dung mục I.\n2. Như nội dung mục II, III; liên hệ giống, thời vụ, cách chống đổ ngã ở địa phương.\n3. Mỗi hố bón lót 15 kg phân hữu cơ → 20 cây cần 20 × 15 = 300 kg phân hữu cơ.\n#HD: Hoạt động 4: Vận dụng\n#MUC_TIEU: Vận dụng kiến thức đề xuất quy trình trồng và chăm sóc một giống chuối phổ biến ở địa phương.\n#NOI_DUNG: HS đề xuất quy trình trồng và chăm sóc một giống chuối phổ biến ở địa phương em (Vận dụng SGK tr.60).\n#SAN_PHAM: Bản quy trình (sơ đồ hoặc bảng) trồng và chăm sóc một giống chuối ở địa phương.\n#CHUYEN_GIAO\n- GV giao nhiệm vụ về nhà (nhóm, nộp sau 1 tuần): chọn một giống chuối phổ biến ở địa phương; đề xuất quy trình gồm: thời vụ, khoảng cách, chuẩn bị hố, trồng, bón phân, tưới nước, phòng trừ sâu bệnh, chống đổ ngã.\n- Tiêu chí: đúng SGK, phù hợp điều kiện địa phương (mùa mưa, đất, gió), trình bày rõ ràng.\n#THUC_HIEN\n- HS tìm hiểu thực tế (hỏi người trồng chuối, quan sát vườn), lập quy trình.\n#BAO_CAO\n- Tiết sau, 2 nhóm trình bày; lớp nhận xét theo tiêu chí.\n#KET_LUAN\n- GV nhận xét, động viên HS áp dụng tại gia đình.\n#CAN_DAT\nSản phẩm vận dụng thực tế của học sinh:\n1. Quy trình trồng và chăm sóc một giống chuối (VD: chuối xiêm/chuối sứ, chuối già) phù hợp với địa phương, số liệu đúng SGK.\n2. Liên hệ biện pháp chống đổ ngã, tưới tiêu phù hợp mùa mưa – mùa khô ở địa phương.\n#PHU_LUC: PHIẾU HỌC TẬP SỐ 1 – ĐẶC ĐIỂM THỰC VẬT HỌC VÀ YÊU CẦU NGOẠI CẢNH CỦA CÂY CHUỐI\nNhóm: ……… Lớp: ………\n| Đặc điểm thực vật học | Yêu cầu ngoại cảnh |\n| - Rễ: ……………………………………………<br>- Thân: …………………………………………<br>- Lá: ……………………………………………<br>- Hoa: …………………………………………<br>- Quả: ………………………………………… | - Nhiệt độ: …………………<br>- Lượng mưa, độ ẩm: ………<br>- Ánh sáng: …………………<br>- Đất trồng: …………………<br>- Gió: ……………………… |\n#PHU_LUC: PHIẾU HỌC TẬP SỐ 2 – KĨ THUẬT CHĂM SÓC CÂY CHUỐI\n| Nội dung | Kết quả tìm hiểu |\n| Nhóm 1, 2: Bón phân thúc (lượng bón, thời điểm, cách bón) | ……………………………………… |\n| Nhóm 3, 4: Tưới nước; sâu, bệnh hại và biện pháp phòng, trừ | ……………………………………… |\n| Nhóm 5, 6: Cắt tỉa lá; chằng chống đổ ngã | ……………………………………… |";
+
+  /* ---------- đọc kết quả AI ---------- */
+  const THE = {
+    TEN_BAI: 'tenBai', KIEN_THUC: 'kienThuc', NANG_LUC_MON: 'nlMon', NANG_LUC_CHUNG: 'nlChung', NLS: 'nls', NLAI: 'nlai', PHAM_CHAT: 'phamChat',
+    THIET_BI_GV: 'tbGv', THIET_BI_HS: 'tbHs', HD: 'hd', HOAT_DONG: 'hd', MUC_TIEU: 'mucTieu', NOI_DUNG: 'noiDung', SAN_PHAM: 'sanPham',
+    CHUYEN_GIAO: 'chuyenGiao', THUC_HIEN: 'thucHien', BAO_CAO: 'baoCao', KET_LUAN: 'ketLuan', CAN_DAT: 'canDat', PHU_LUC: 'phuLuc'
+  };
+  const MUC_HD = ['mucTieu', 'noiDung', 'sanPham', 'chuyenGiao', 'thucHien', 'baoCao', 'ketLuan', 'canDat'];
+  function doc(text) {
+    const m = { tenBai: '', kienThuc: [], nlMonTen: '', nlMon: [], nlChung: [], nls: [], nlai: [], phamChat: [], tbGv: [], tbHs: [], hd: [], phuLuc: [] };
+    let dich = null, hd = null, pl = null;
+    String(text || '').replace(/\r/g, '').replace(/^```[a-z]*\s*$/gim, '').split('\n').forEach(dong => {
+      const t = dong.match(/^\s*#{1,3}\s*([A-Z_]+)\s*:?\s*(.*)$/);
+      if (t && THE[t[1]]) {
+        const k = THE[t[1]], gt = t[2].trim();
+        if (k === 'hd') { hd = { ten: gt }; MUC_HD.forEach(x => hd[x] = []); m.hd.push(hd); pl = null; dich = null; return; }
+        if (k === 'phuLuc') { pl = { ten: gt, dong: [] }; m.phuLuc.push(pl); hd = null; dich = pl.dong; return; }
+        if (k === 'tenBai') { m.tenBai = gt; dich = null; return; }
+        if (MUC_HD.includes(k)) { if (!hd) { hd = { ten: '' }; MUC_HD.forEach(x => hd[x] = []); m.hd.push(hd); } dich = hd[k]; }
+        else { hd = null; pl = null; dich = m[k]; if (k === 'nlMon' && gt) m.nlMonTen = gt; }
+        if (gt && k !== 'nlMon') dich.push(gt);
+        return;
+      }
+      if (!dich) return;
+      if (!dong.trim()) { if (pl) dich.push(''); return; }
+      dich.push(pl ? dong.replace(/\s+$/, '') : dong.trim());
+    });
+    if (pl) {} // phiếu cuối giữ nguyên
+    m.phuLuc.forEach(p => { while (p.dong.length && !p.dong[p.dong.length - 1].trim()) p.dong.pop(); });
+    return m;
+  }
+  const coNoiDung = m => !!(m && (m.tenBai || m.hd.length));
+
+  /* ---------- chữ có định dạng → đoạn run ---------- */
+  // trả [{t, b, i, math}] ; **đậm**, *nghiêng*, $công thức$
+  function runs(s, goc) {
+    goc = goc || {};
+    const out = [];
+    const phan = CT.tach(String(s == null ? '' : s));
+    let b = false, i = false;
+    phan.forEach(p => {
+      if (p.t === 'ct') { out.push(Object.assign({}, goc, { math: p.src, b: goc.b || b, i: goc.i || i })); return; }
+      const re = /\*\*|\*(?=\S)|(?<=\S)\*/g; let j = 0, x;
+      const day = (u) => { if (u) out.push(Object.assign({}, goc, { t: u, b: goc.b || b, i: goc.i || i })); };
+      while ((x = re.exec(p.s))) {
+        day(p.s.slice(j, x.index)); j = re.lastIndex;
+        if (x[0] === '**') b = !b; else i = !i;
+      }
+      day(p.s.slice(j));
+    });
+    return out;
+  }
+  const mauDong = s => /\(\s*(Tích hợp\s+)?NLAI\b|\bNLAI\s+[\d\[]/.test(s) ? XANH : /\(\s*(Tích hợp\s+)?NLS\b|\bNLS\s+[\d\[]/.test(s) ? DO : null;
+  const boDauDong = s => String(s).replace(/^\s*[-•]\s*/, '');
+
+  /* ---------- mô hình → danh sách khối (dùng chung cho HTML và Word) ---------- */
+  // khối: {k:'p', r:[run], jc, co, truoc, sau, ngat} | {k:'bang', cot:[twip], dau:[ô], hang:[[ô]], nen:[mau]} ; ô = [khối p]
+  function khoi(m, dau) {
+    const K = [];
+    const P = (r, o) => K.push(Object.assign({ k: 'p', r }, o || {}));
+    const nhan = (ten, gt, o) => [{ t: ten, b: true }, ...runs(gt ? ' ' + gt : '', o)];
+    const dongY = (s, mauMd) => {   // "- **Nhãn:** nội dung" → giữ "- " như mẫu
+      const mau = mauMd || mauDong(s);
+      return runs(/^\s*[-+•]\s/.test(s) ? s.replace(/^\s*[-+•]\s*/, '- ') : s, mau ? { mau } : {});
+    };
+    const TD = (s, co, o) => P([{ t: s, b: true, mau: XANH_DAM, co }], Object.assign({ sau: 120 }, o || {}));
+
+    P([{ t: 'Trường: ' + (dau.truong || '……………………………'), b: true, mau: XANH_DAM, co: 13 }], { sau: 120, dong: 240 });
+    P([{ t: 'Tổ: ' + (dau.to || '……………………………'), b: true, mau: XANH_DAM, co: 13 }], { sau: 120, dong: 240 });
+    P([{ t: 'Họ và tên GV: ' + (dau.gv || '……………………………'), b: true, mau: XANH_DAM, co: 13 }], { sau: 120, dong: 240 });
+    P(runs(m.tenBai || ('BÀI: ' + (dau.tenBai || '').toUpperCase()), { b: true, mau: XANH_DAM, co: 16 }), { jc: 'center', truoc: 200, sau: 80 });
+    P([{ t: `Thời gian thực hiện: (${dau.soTiet || 1} tiết)` }], { jc: 'center', sau: 200 });
+
+    TD('I. MỤC TIÊU BÀI HỌC', 14, { truoc: 200 });
+    P([{ t: 'Sau bài học này học sinh đạt được:', i: true }]);
+    P([{ t: '1. Kiến thức', b: true }]);
+    m.kienThuc.forEach(s => P(dongY(s)));
+    P([{ t: '2. Năng lực', b: true }]);
+    let so = 1;
+    P([{ t: `2.${so++}. ${m.nlMonTen || nlMon(dau.mon)[1]}`, b: true }]);
+    m.nlMon.forEach(s => P(dongY(s)));
+    P([{ t: `2.${so++}. Năng lực chung`, b: true }]);
+    m.nlChung.forEach(s => P(dongY(s)));
+    if (m.nls.some(s => s.trim())) { P([{ t: `2.${so++}. Năng lực số (NLS)`, b: true, mau: DO }]); m.nls.forEach(s => P(dongY(s, DO))); }
+    if (m.nlai.some(s => s.trim())) { P([{ t: `2.${so++}. Năng lực trí tuệ nhân tạo (NLAI)`, b: true, mau: XANH }]); m.nlai.forEach(s => P(dongY(s, XANH))); }
+    P([{ t: '3. Phẩm chất', b: true }]);
+    m.phamChat.forEach(s => P(dongY(s)));
+
+    TD('II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU', 14, { truoc: 200 });
+    P([{ t: '1. Chuẩn bị của giáo viên', b: true }]);
+    m.tbGv.forEach(s => P(dongY(s)));
+    P([{ t: '2. Chuẩn bị của học sinh', b: true }]);
+    m.tbHs.forEach(s => P(dongY(s)));
+
+    TD('III. TIẾN TRÌNH DẠY HỌC', 14, { truoc: 200 });
+    m.hd.forEach(h => {
+      const coAD = MUC_HD.some(k => h[k].length);
+      if (h.ten) TD(h.ten, 12, { truoc: /^Hoạt động \d+\s*[:.]/.test(h.ten) && !/^Hoạt động \d+\.\d/.test(h.ten) ? 160 : 80, giu: true });
+      if (!coAD) return;
+      const dongNhan = (ten, ds) => {
+        const noi = ds.join(' ').trim(); const mau = mauDong(noi);
+        P(nhan(ten, noi, mau ? { mau } : {}));
+      };
+      dongNhan('a. Mục tiêu:', h.mucTieu);
+      dongNhan('b. Nội dung:', h.noiDung);
+      dongNhan('c. Sản phẩm:', h.sanPham);
+      P([{ t: /^Hoạt động [12]\b/.test(h.ten) ? 'd. Tổ chức hoạt động:' : 'd. Tổ chức thực hiện:', b: true }], { giu: true });
+      const o1 = [];
+      const oP = (r, o) => o1.push(Object.assign({ k: 'p', r, sau: 80 }, o || {}));
+      [['Chuyển giao nhiệm vụ:', h.chuyenGiao], ['Thực hiện nhiệm vụ:', h.thucHien], ['Báo cáo, thảo luận:', h.baoCao], ['Kết luận và nhận định:', h.ketLuan]].forEach(([ten, ds]) => {
+        oP([{ t: ten, b: true }]);
+        ds.forEach(s => oP(dongY(s)));
+      });
+      const o2 = h.canDat.map(s => {
+        const tron = s.replace(/^\s*[-•]\s*/, '');
+        const dam = /^\*\*[^*]+\*\*\s*$/.test(tron);
+        const laMa = /^\*\*\s*[IVX]+\.\s/.test(tron);
+        return { k: 'p', r: dongY(s, laMa && dam ? XANH_DAM : null), sau: 80 };
+      });
+      K.push({ k: 'bang', cot: [6019, 3686], dau: ['Hoạt động của GV và HS', 'Nội dung cần đạt'], hang: [[o1, o2.length ? o2 : [{ k: 'p', r: [] }]]], nen: ['F9FBFD', 'FFFFFF'] });
+      P([]);
+    });
+
+    if (m.phuLuc.length) {
+      P([], { ngat: true });
+      P([{ t: 'PHỤ LỤC', b: true }], { jc: 'center' });
+      m.phuLuc.forEach(pl => {
+        P(runs(pl.ten, { b: true }), { jc: 'center', giu: true });
+        let bang = null;
+        const dongBang = d => /^\s*\|.*\|\s*$/.test(d);
+        const xaBang = () => {
+          if (!bang) return;
+          const hang = bang.filter(h => !/^\s*\|[\s:|-]+\|\s*$/.test(h)).map(h => h.trim().slice(1, -1).split('|').map(c => c.trim()));
+          bang = null;
+          if (!hang.length) return;
+          const n = Math.max(...hang.map(h => h.length));
+          const cot = Array.from({ length: n }, () => Math.floor(9705 / n));
+          const o = c => String(c || '').split(/<br\s*\/?>/i).map(s => ({ k: 'p', r: dongY(s), sau: 60 }));
+          K.push({ k: 'bang', cot, dau: hang[0].concat(Array(n - hang[0].length).fill('')).map(c => c.replace(/\*\*/g, '')), hang: hang.slice(1).map(h => Array.from({ length: n }, (_, j) => o(h[j]))), nen: [] });
+        };
+        pl.dong.forEach(d => {
+          if (dongBang(d)) { (bang = bang || []).push(d); return; }
+          xaBang();
+          if (d.trim()) P(dongY(d)); else P([]);
+        });
+        xaBang();
+        P([]);
+      });
+    }
+    P([{ t: '✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng.', i: true, mau: XAM, co: 10 }]);
+    return K;
+  }
+
+  /* ---------- HTML xem trước ---------- */
+  function rHtml(r) {
+    let s = r.math != null ? CT.html(r.math) : xe(r.t || '');
+    if (r.b) s = '<b>' + s + '</b>';
+    if (r.i) s = '<i>' + s + '</i>';
+    const st = (r.mau ? 'color:#' + r.mau + ';' : '') + (r.co ? 'font-size:' + (r.co / 12).toFixed(3) + 'em;' : '');
+    return st ? `<span style="${st}">${s}</span>` : s;
+  }
+  function pHtml(p) {
+    const st = `margin:${(p.truoc || 0) / 20}pt 0 ${(p.sau == null ? 120 : p.sau) / 20}pt;text-align:${p.jc || 'left'};` + (p.ngat ? 'border-top:1px dashed #94a3b8;padding-top:8pt;' : '');
+    return `<p style="${st}">${p.r.map(rHtml).join('') || '&nbsp;'}</p>`;
+  }
+  function html(m, dau) {
+    const K = khoi(m, dau || {});
+    const tong = 9705;
+    return `<div class="khbd5512" style="font-family:'Times New Roman',serif;font-size:12pt;line-height:1.35;color:#000">` + K.map(k => {
+      if (k.k === 'p') return pHtml(k);
+      const w = k.cot.map(c => (c / tong * 100).toFixed(1) + '%');
+      return `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:0 auto"><colgroup>${w.map(x => `<col style="width:${x}">`).join('')}</colgroup>` +
+        `<tr>${k.dau.map(c => `<th style="background:#${XANH_DAM};color:#fff;border:1px solid #000;padding:3pt 5pt;text-align:center">${runs(c, { b: true }).map(rHtml).join('')}</th>`).join('')}</tr>` +
+        k.hang.map(h => `<tr>${h.map((o, j) => `<td style="border:1px solid #000;padding:3pt 5pt;vertical-align:top;background:#${k.nen[j] || 'FFFFFF'}">${o.map(p => pHtml(Object.assign({}, p, { sau: 40 }))).join('')}</td>`).join('')}</tr>`).join('') + '</table>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- Word .docx thật ---------- */
+  function rXml(r) {
+    const co = (r.co || 12) * 2;
+    if (r.math != null) {
+      let om = CT.omml(r.math).replace(/<w:sz w:val="26"\/><w:szCs w:val="26"\/>/g, `<w:sz w:val="${co}"/><w:szCs w:val="${co}"/>`);
+      if (r.mau || r.b) om = om.replace(/<w:rPr><w:rFonts ([^>]*)\/>/g, `<w:rPr><w:rFonts $1/>${r.b ? '<w:b/>' : ''}${r.mau ? `<w:color w:val="${r.mau}"/>` : ''}`);
+      return `<m:oMath>${om}</m:oMath>`;
+    }
+    const pr = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' + (r.b ? '<w:b/><w:bCs/>' : '') + (r.i ? '<w:i/><w:iCs/>' : '') +
+      (r.mau ? `<w:color w:val="${r.mau}"/>` : '') + `<w:sz w:val="${co}"/><w:szCs w:val="${co}"/><w:lang w:val="vi-VN"/>`;
+    return `<w:r><w:rPr>${pr}</w:rPr><w:t xml:space="preserve">${xe(r.t || '')}</w:t></w:r>`;
+  }
+  function pXml(p) {
+    const pr = (p.giu ? '<w:keepNext/>' : '') + `<w:spacing w:before="${p.truoc || 0}" w:after="${p.sau == null ? 120 : p.sau}"${p.dong ? ` w:line="${p.dong}" w:lineRule="auto"` : ''}/>` + (p.jc ? `<w:jc w:val="${p.jc}"/>` : '');
+    const rs = p.r.filter(r => r.math != null || r.t);
+    const nd = (p.ngat ? '<w:r><w:br w:type="page"/></w:r>' : '') + rs.map(rXml).join('');
+    return `<w:p><w:pPr>${pr}<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:pPr>${nd}</w:p>`;
+  }
+  function bangXml(k) {
+    const tong = k.cot.reduce((a, b) => a + b, 0);
+    const vien = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(x => `<w:${x} w:val="single" w:sz="4" w:space="0" w:color="auto"/>`).join('') + '</w:tblBorders>';
+    const tc = (w, nen, ps) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${nen}"/></w:tcPr>${ps}</w:tc>`;
+    const dau = `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${k.dau.map((c, j) => tc(k.cot[j], XANH_DAM, pXml({ r: runs(c, { b: true, mau: 'FFFFFF' }), jc: 'center', sau: 40 }))).join('')}</w:tr>`;
+    const than = k.hang.map(h => `<w:tr>${h.map((o, j) => tc(k.cot[j], k.nen[j] || 'FFFFFF', (o.length ? o : [{ k: 'p', r: [] }]).map(p => pXml(Object.assign({}, p, { sau: p.sau == null ? 80 : p.sau, truoc: 0, giu: false }))).join(''))).join('')}</w:tr>`).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="${tong}" w:type="dxa"/><w:jc w:val="center"/>${vien}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>${k.cot.map(c => `<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${dau}${than}</w:tbl>`;
+  }
+  function documentXml(m, dau) {
+    const K = khoi(m, dau || {});
+    const body = K.map(k => k.k === 'p' ? pXml(k) : bangXml(k)).join('');
+    const sect = '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="709" w:right="1080" w:bottom="709" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/><w:cols w:space="720"/><w:docGrid w:linePitch="360"/></w:sectPr>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body + sect + '</w:body></w:document>';
+  }
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:eastAsia="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="vi-VN" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+  const SETTINGS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><m:mathPr><m:mathFont m:val="Cambria Math"/><m:brkBin m:val="before"/><m:brkBinSub m:val="--"/><m:smallFrac m:val="0"/><m:dispDef/><m:lMargin m:val="0"/><m:rMargin m:val="0"/><m:defJc m:val="left"/><m:wrapIndent m:val="1440"/><m:intLim m:val="subSup"/><m:naryLim m:val="undOvr"/></m:mathPr><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
+  async function taoDocx(m, dau, JSZipLop) {
+    const Z = JSZipLop || window.JSZip;
+    const doc = documentXml(m, dau);
+    if (typeof DOMParser !== 'undefined') {
+      const d = new DOMParser().parseFromString(doc, 'application/xml');
+      if (d.getElementsByTagName('parsererror').length) throw new Error('Lỗi dựng tệp Word (XML). Thầy cô bấm tạo lại giáo án.');
+    }
+    const z = new Z();
+    z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+    z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+    z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>');
+    z.file('word/document.xml', doc);
+    z.file('word/styles.xml', STYLES);
+    z.file('word/settings.xml', SETTINGS);
+    z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe('KHBD ' + (m.tenBai || dau.tenBai || ''))}</dc:title><dc:creator>Trợ lý soạn KHBD 5512</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
+    return z;
+  }
+  function taiThuVien(src, ten) {
+    if (window[ten]) return Promise.resolve(window[ten]);
+    return new Promise((ok, loi) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(window[ten]); s.onerror = () => loi(new Error('Không tải được ' + ten + ' (kiểm tra mạng)')); document.head.appendChild(s); });
+  }
+  async function xuatDocx(m, dau) {
+    const JSZip = await taiThuVien('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'JSZip');
+    const z = await taoDocx(m, dau, JSZip);
+    const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = ('KHBD_' + (dau.mon || '') + (dau.lop ? dau.lop : '') + '_' + (dau.tenBai || m.tenBai || 'bai')).replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 120) + '.docx';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // các công thức lỗi trong bài (để báo thầy cô)
+  function loiCT(m) {
+    const tat = [m.tenBai, ...m.kienThuc, ...m.nlMon, ...m.nlChung, ...m.nls, ...m.nlai, ...m.phamChat, ...m.tbGv, ...m.tbHs,
+      ...m.hd.flatMap(h => MUC_HD.flatMap(k => h[k])), ...m.phuLuc.flatMap(p => [p.ten, ...p.dong])];
+    return [...new Set(tat.flatMap(s => CT.kiem(s)))];
+  }
+  /* ---------- dùng trong web ---------- */
+  const CSS = '.ct{font-family:"Times New Roman",Times,serif;white-space:nowrap}.ct-f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15}.ct-f>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}.ct-f>span{font-size:.92em}.ct-r{white-space:nowrap}.ct-r sup{font-size:.6em;margin-right:-4px;vertical-align:.9em}.ct-rr{border-top:1px solid currentColor;padding:0 1px}.ct-he{display:inline-flex;align-items:center;vertical-align:middle}.ct-ng{font-size:2.1em;line-height:1;margin-right:2px;font-weight:300}.ct-dong{display:inline-flex;flex-direction:column;line-height:1.3}.ct-acc{position:relative;display:inline-block}.ct-acc::before{content:attr(data-c);position:absolute;left:0;right:0;top:-.75em;text-align:center;font-size:.8em;line-height:1}.ct-mui{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 3px}.ct-mui small{font-size:.7em}.ct-n{font-size:1.3em;vertical-align:-.1em}.khbd5512 p{margin-left:0;margin-right:0}.khbd5512 table{margin-bottom:4pt}';
+  const KHOA_DS = 'khbd5512_ds';
+  const MAU_BAI = MAU ? { id: 'mau-to-cn9-bai7', title: 'MẪU CỦA TỔ: Bài 7. Kĩ thuật trồng và chăm sóc cây chuối (CN 9)', gradeLevel: 9, subjectModule: 'Công nghệ', topicName: 'Kĩ thuật trồng và chăm sóc cây chuối', durationPeriods: 4,
+    khbdTho: MAU, dau: { mon: 'Công nghệ', lop: 9, soTiet: 4, tenBai: 'Kĩ thuật trồng và chăm sóc cây chuối' }, contentMarkdown: '', laMau: true, createdAt: 'Mẫu tổ CN-HN' } : null;
+  function dsDau(cu) {
+    let luu = [];
+    try { luu = JSON.parse(localStorage.getItem(KHOA_DS) || '[]'); } catch (e) {}
+    return [...(Array.isArray(luu) ? luu : []), ...(MAU_BAI ? [MAU_BAI] : []), ...(cu || [])];
+  }
+  function luuDs(ds) {
+    try { localStorage.setItem(KHOA_DS, JSON.stringify((ds || []).filter(x => x.khbdTho && !x.laMau).slice(0, 15).map(x => Object.assign({}, x, { contentMarkdown: '' })))); } catch (e) {}
+  }
+  const daoDau = (bai, dauForm) => Object.assign({}, bai && bai.dau, dauForm || {});
+  function inPdf(bai, dauForm) {
+    const w = window.open('', '_blank');
+    if (!w) { alert('Trình duyệt chặn cửa sổ mới. Thầy cô cho phép cửa sổ bật lên (pop-up) rồi bấm lại.'); return; }
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + xe(bai.title) + '</title><style>' + CSS + '@page{size:A4;margin:1.5cm 1.9cm}body{margin:0}table{page-break-inside:auto}tr{page-break-inside:avoid}</style></head><body>' + html(doc(bai.khbdTho), daoDau(bai, dauForm)) + '</body></html>');
+    w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 600);
+  }
+  function Xem(props) {   // thành phần React: <KhbdXem tho=… dau=… />
+    return React.createElement('div', { className: 'bg-white text-black', dangerouslySetInnerHTML: { __html: html(doc(props.tho), props.dau || {}) } });
+  }
+  if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
+
+  return { lenhAI, doc, coNoiDung, html, xuatDocx, taoDocx, documentXml, loiCT, laMonCT, dsDau, luuDs, daoDau, inPdf, Xem, CSS, MAU_BAI };
+})();
+if (typeof window !== 'undefined' && window.KHBD5512) window.KhbdXem = window.KHBD5512.Xem;
+if (typeof module !== 'undefined') module.exports = window.KHBD5512;
+
+  </script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -3749,6 +4359,10 @@
       const [khbdYeuCau, setKhbdYeuCau] = useState('');
       const [khbdTep, setKhbdTep] = useState(null);
       const [khbdNls, setKhbdNls] = useState(true);
+      const [khbdDau, setKhbdDau] = useState(() => { try { return Object.assign({ truong: '', to: '', gv: '' }, JSON.parse(localStorage.getItem('khbd5512_dau') || '{}')); } catch (e) { return { truong: '', to: '', gv: '' }; } });
+      const datKhbdDau = (k, v) => setKhbdDau(p => { const n = Object.assign({}, p, { [k]: v }); try { localStorage.setItem('khbd5512_dau', JSON.stringify(n)); } catch (e) {} return n; });
+      const [khbdMaNls, setKhbdMaNls] = useState('');
+      const [khbdDangXuat, setKhbdDangXuat] = useState(false);
       const [khbdLoi, setKhbdLoi] = useState('');
       // HĐTN: tệp gửi kèm cho AI đọc
       const hdtnTepRef = useRef({ sgk: null, cu: null });
@@ -4543,9 +5157,10 @@
         showHdtnToast('Đã xuất giáo án Word đúng mẫu Tuần 1 (.doc). Bản nháp — thầy cô duyệt trước khi dùng.');
       };
  // 'MATERIALS', 'STATS', 'DATABASE_VIEW'
-      const [lessons, setLessons] = useState(INITIAL_LESSONS);
+      const [lessons, setLessons] = useState(() => KHBD5512.dsDau(INITIAL_LESSONS));
+      useEffect(() => { KHBD5512.luuDs(lessons); }, [lessons]);
       const [materials, setMaterials] = useState(INITIAL_MATERIALS);
-      const [selectedLesson, setSelectedLesson] = useState(INITIAL_LESSONS[0]);
+      const [selectedLesson, setSelectedLesson] = useState(() => KHBD5512.dsDau(INITIAL_LESSONS)[0]);
 
       // Form Generator State
       const [topicInput, setTopicInput] = useState('Trồng trọt công nghệ cao & Mô hình nhà kính');
@@ -5640,33 +6255,19 @@ Mỗi câu: question (câu hỏi), options (4 chuỗi, có tiền tố "A. ", "B
       };
 
       const handleGenerateLesson = async () => {
-        if (!coAI) { handleGenerateLessonKhuon(); return; }
+        if (!coAI) { moAiKetNoi(); return; }
         setIsGenerating(true);
         setGeneratedStreamText('');
         setKhbdLoi('');
         try {
-          const parts = khbdTep ? await window.AI.docTep(khbdTep) : [];
-          const phut = Number(periodsSelect) * 45;
-          const prompt = `Soạn KẾ HOẠCH BÀI DẠY theo Phụ lục IV Công văn 5512/BGDĐT-GDTrH.
-Môn: ${subjectSelect}. Lớp: ${gradeSelect}. Tên bài: "${topicInput}". Thời lượng: ${periodsSelect} tiết (${phut} phút).
-${parts.length ? 'Bám đúng nội dung, hoạt động, câu hỏi, bài tập trong tài liệu SGK/SGV thầy cô gửi kèm.' : 'Thầy cô chưa gửi SGK: viết theo yêu cầu cần đạt của CT GDPT 2018; ở chỗ cần đối chiếu (hình, số liệu, bài tập trong sách) ghi [GV kiểm tra lại theo SGK].'}
-${khbdNls ? 'Tích hợp năng lực số và năng lực AI vào 1–3 hoạt động phù hợp: mỗi chỗ tích hợp viết thành MỘT DÒNG RIÊNG bắt đầu bằng [NLS] (năng lực số) hoặc [NLAI] (năng lực trí tuệ nhân tạo), nêu rõ việc HS làm.' : 'Không cần tích hợp năng lực số.'}
-Yêu cầu riêng của thầy cô: ${khbdYeuCau || '(không có)'}
-
-Trình bày Markdown, đúng thứ tự:
-# KẾ HOẠCH BÀI DẠY — tên bài in hoa; dòng dưới: Môn, Lớp, Thời lượng.
-## I. MỤC TIÊU — 1. Kiến thức (động từ đo được, theo yêu cầu cần đạt); 2. Năng lực (a) Năng lực chung; b) Năng lực đặc thù của môn); 3. Phẩm chất.
-## II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU — 1. Giáo viên; 2. Học sinh.
-## III. TIẾN TRÌNH DẠY HỌC
-### Hoạt động 1: Mở đầu (… phút)
-### Hoạt động 2: Hình thành kiến thức mới (… phút) — chia 2.1, 2.2… theo các mục của bài
-### Hoạt động 3: Luyện tập (… phút)
-### Hoạt động 4: Vận dụng (… phút)
-Mỗi hoạt động có: **a) Mục tiêu**, **b) Nội dung**, **c) Sản phẩm** (ghi rõ đáp án, kết quả mong đợi), **d) Tổ chức thực hiện** trình bày bằng bảng Markdown 2 cột | Hoạt động của GV và HS | Sản phẩm dự kiến | gồm 4 bước: Bước 1. Chuyển giao nhiệm vụ; Bước 2. Thực hiện nhiệm vụ; Bước 3. Báo cáo, thảo luận; Bước 4. Kết luận, nhận định. Trong ô bảng xuống dòng bằng <br>.
-Nếu nhiều tiết, ghi rõ **TIẾT 1**, **TIẾT 2**… trước các hoạt động của tiết đó. Tổng thời gian đúng ${phut} phút.
-## IV. PHỤ LỤC — phiếu học tập, câu hỏi luyện tập có đáp án, tiêu chí đánh giá (nếu có).`;
-          const { text, cut, model } = await window.AI.goi({ prompt, parts, onChunk: setGeneratedStreamText, temperature: 0.6, maxTokens: 32768 });
-          const noiDung = text + (cut ? '\n\n> AI dừng giữa chừng vì bài quá dài — thầy cô bấm tạo lại, hoặc giảm số tiết.' : '');
+          const dsTep = khbdTep || [];
+          const tong = dsTep.reduce((a, f) => a + f.size, 0);
+          if (tong > 18 * 1024 * 1024) throw new Error('Các tệp gửi kèm cộng lại lớn hơn 18 MB. Thầy cô chỉ giữ các trang của bài cần soạn (hoặc chụp ảnh nhỏ hơn) rồi gửi lại.');
+          const parts = [];
+          for (const f of dsTep) parts.push(...await window.AI.docTep(f));
+          const prompt = KHBD5512.lenhAI({ mon: subjectSelect, lop: gradeSelect, tenBai: topicInput, soTiet: periodsSelect, coTep: parts.length > 0, nls: khbdNls, maNls: khbdMaNls.trim(), yeuCau: khbdYeuCau });
+          const { text, cut, model } = await window.AI.goi({ prompt, parts, onChunk: setGeneratedStreamText, temperature: 0.5, maxTokens: 32768 });
+          if (!KHBD5512.coNoiDung(KHBD5512.doc(text))) throw new Error('AI trả về chưa đúng mẫu giáo án của tổ. Thầy cô bấm tạo lại giúp em.');
           const newLesson = {
             id: Date.now().toString(),
             title: `KHBD: ${topicInput}`,
@@ -5674,13 +6275,16 @@ Nếu nhiều tiết, ghi rõ **TIẾT 1**, **TIẾT 2**… trước các hoạt
             subjectModule: subjectSelect,
             topicName: topicInput,
             durationPeriods: Number(periodsSelect),
-            contentMarkdown: noiDung,
+            khbdTho: text,
+            khbdCut: cut,
+            dau: { mon: subjectSelect, lop: Number(gradeSelect), soTiet: Number(periodsSelect), tenBai: topicInput },
+            contentMarkdown: text,
             nguonAI: model,
             createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
           };
           setLessons(prev => [newLesson, ...prev]);
           setSelectedLesson(newLesson);
-          trackActivity('Soạn KHBD 5512 bằng AI', `${subjectSelect} ${gradeSelect}: ${topicInput}`);
+          trackActivity('Soạn KHBD 5512 theo mẫu tổ bằng AI', `${subjectSelect} ${gradeSelect}: ${topicInput}`);
         } catch (e) {
           setKhbdLoi(e.message);
         }
@@ -5760,7 +6364,14 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
       };
 
       // Export Word Function
-      const exportToWord = (plan) => {
+      const exportToWord = async (plan) => {
+        if (plan.khbdTho) {
+          setKhbdDangXuat(true);
+          try { await KHBD5512.xuatDocx(KHBD5512.doc(plan.khbdTho), KHBD5512.daoDau(plan, khbdDau)); trackActivity('Xuất Word KHBD mẫu tổ (.docx)', plan.title); }
+          catch (e) { alert('Chưa xuất được Word: ' + e.message); }
+          setKhbdDangXuat(false);
+          return;
+        }
         if (window.AI) {
           window.AI.xuatWord(plan.title, window.AI.md(plan.contentMarkdown), plan.title.replace(/\s+/g, '_'));
           trackActivity('Xuất file Word KHBD 5512', `Tải về file: ${plan.title}.doc`);
@@ -5780,6 +6391,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
 
       // Export PDF Function
       const exportToPdf = (plan) => {
+        if (plan.khbdTho) { KHBD5512.inPdf(plan, khbdDau); trackActivity('In / Xuất PDF KHBD mẫu tổ', plan.title); return; }
         const win = window.open('', '_blank');
         win.document.write('<!DOCTYPE html>\n<' + `html>
             <head>
@@ -5886,7 +6498,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   }`}
                 >
                   <i data-lucide="bot" className="w-4 h-4 text-cyan-600 shrink-0"></i>
-                  <span className="truncate">Soạn KHBD 5512 Công Nghệ</span>
+                  <span className="truncate">Soạn KHBD 5512 (mọi môn)</span>
                 </button>
 
                 {/* TAB 3: TẠO PPCT 7 CỘT */}
@@ -6053,7 +6665,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   activeTab === 'AI_GENERATOR' ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
                 }`}
               >
-                🤖 Soạn 5512 Công Nghệ
+                🤖 Soạn KHBD 5512 mọi môn
               </button>
               <button
                 onClick={() => setActiveTab('PPCT_GENERATOR')}
@@ -6185,7 +6797,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                       {[
                         { tab: 'TO_TRUONG', bieu: '🧑‍💼', ten: 'Tổ Trưởng Số', mo: '10 công cụ cho tổ trưởng', mau: 'from-violet-500 to-fuchsia-500' },
                         { tab: 'HDTN_TEMPLATE_GENERATOR', bieu: '🌟', ten: 'Soạn GA theo mẫu', mo: 'HĐTN – HN, đúng mẫu tổ', mau: 'from-emerald-500 to-teal-500' },
-                        { tab: 'AI_GENERATOR', bieu: '🤖', ten: 'KHBD 5512 Công nghệ', mo: 'Soạn kế hoạch bài dạy', mau: 'from-cyan-500 to-sky-500' },
+                        { tab: 'AI_GENERATOR', bieu: '🤖', ten: 'KHBD 5512 mọi môn', mo: 'Đúng mẫu tổ, tải Word', mau: 'from-cyan-500 to-sky-500' },
                         { tab: 'PPCT_GENERATOR', bieu: '📅', ten: 'Phân phối CT', mo: 'PPCT 7 cột', mau: 'from-blue-500 to-indigo-500' },
                         { tab: 'EXAM_GENERATOR', bieu: '📝', ten: 'Đề & Ma trận', mo: 'Ngân hàng đề kiểm tra', mau: 'from-slate-600 to-slate-800' },
                         { tab: 'APPS_3D', bieu: '🎮', ten: 'App thực hành 3D', mo: '13 app Công nghệ', mau: 'from-cyan-500 to-teal-500' },
@@ -7559,7 +8171,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         </div>
                         <div>
                           <h2 className="font-bold text-slate-800 text-base">Trợ Lý AI Soạn Kế Hoạch Bài Dạy (Công văn 5512)</h2>
-                          <p className="text-xs text-slate-500">Tự động hóa 100% cấu trúc 4 hoạt động dạy học chuẩn GDPT 2018</p>
+                          <p className="text-xs text-slate-500">Mọi môn THCS · đúng mẫu giáo án của tổ (Bài 7 CN9) · tải Word .docx, công thức Toán – KHTN là Equation thật</p>
                         </div>
                       </div>
                       <span className={`text-xs font-medium px-2.5 py-1 rounded-full border ${coAI ? 'bg-cyan-50 text-cyan-700 border-cyan-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
@@ -7620,19 +8232,30 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <textarea value={khbdYeuCau} onChange={(e) => setKhbdYeuCau(e.target.value)} rows={2} placeholder="VD: lớp đông 42 HS, có tivi; dạy theo trạm; thêm trò chơi khởi động; HS yếu cần phiếu gợi ý..." className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Trang SGK/SGV của bài (khuyên dùng)</label>
-                        <label className="w-full px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg flex items-center justify-between cursor-pointer">
-                          <span className="truncate">{khbdTep ? khbdTep.name : 'Chọn PDF, Word, ảnh chụp trang...'}</span><span>📎</span>
-                          <input type="file" className="hidden" accept=".pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg" onChange={(e) => setKhbdTep(e.target.files && e.target.files[0] ? e.target.files[0] : null)} />
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Nội dung SGK/SGV của bài: ảnh chụp hoặc PDF (khuyên dùng)</label>
+                        <label className="w-full px-3 py-2.5 text-xs bg-emerald-50 hover:bg-emerald-100 border-2 border-dashed border-emerald-400 rounded-lg flex items-center justify-between gap-2 cursor-pointer text-emerald-900">
+                          <span className="line-clamp-2 break-all">{khbdTep && khbdTep.length ? (khbdTep.length === 1 ? khbdTep[0].name : khbdTep.length + ' tệp: ' + khbdTep.map(f => f.name).join(', ')) : 'Chọn ảnh chụp trang sách, PDF, Word… (chọn được nhiều tệp)'}</span><span>📎</span>
+                          <input type="file" multiple className="hidden" accept="image/*,.pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg,.webp" onChange={(e) => { const ds = Array.from(e.target.files || []); setKhbdTep(ds.length ? ds : null); e.target.value = ''; }} />
                         </label>
-                        {khbdTep && <button type="button" onClick={() => setKhbdTep(null)} className="text-[11px] text-rose-600 underline mt-1">Bỏ tệp</button>}
+                        {khbdTep && khbdTep.length > 0 && <button type="button" onClick={() => setKhbdTep(null)} className="text-[11px] text-rose-600 underline mt-1">Bỏ {khbdTep.length > 1 ? 'các tệp' : 'tệp'}</button>}
                       </div>
                       <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none md:pt-6">
                         <input type="checkbox" checked={khbdNls} onChange={(e) => setKhbdNls(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
                         <span>Tích hợp <span className="text-rose-600">NLS (đỏ)</span> &amp; <span className="text-blue-600">NL AI (xanh)</span></span>
                       </label>
                     </div>
-                    <AiTrangThai coAI={coAI} onMo={moAiKetNoi} chuKhiChuaCo="Nút tạo chỉ ra một giáo án mẫu cố định (nhà kính), chưa theo bài của thầy cô." />
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div><label className="block text-xs font-semibold text-slate-700 mb-1">Trường (in đầu giáo án)</label>
+                        <input value={khbdDau.truong} onChange={(e) => datKhbdDau('truong', e.target.value)} placeholder="VD: THCS …" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
+                      <div><label className="block text-xs font-semibold text-slate-700 mb-1">Tổ</label>
+                        <input value={khbdDau.to} onChange={(e) => datKhbdDau('to', e.target.value)} placeholder="VD: KHTN – CÔNG NGHỆ" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
+                      <div><label className="block text-xs font-semibold text-slate-700 mb-1">Họ và tên GV</label>
+                        <input value={khbdDau.gv} onChange={(e) => datKhbdDau('gv', e.target.value)} placeholder="Họ tên thầy cô" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" /></div>
+                      {khbdNls ? <div><label className="block text-xs font-semibold text-slate-700 mb-1">Mã NLS / NLAI theo PPCT của tổ</label>
+                        <input value={khbdMaNls} onChange={(e) => setKhbdMaNls(e.target.value)} placeholder="VD: NLS 1.1.TC2c; NLAI …" className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+                        <p className="text-[10px] text-slate-500 mt-0.5">Để trống: AI ghi [mã theo PPCT], không tự đặt mã.</p></div> : <div />}
+                    </div>
+                    <AiTrangThai coAI={coAI} onMo={moAiKetNoi} chuKhiChuaCo="Cần kết nối AI (miễn phí) để soạn bài của thầy cô. Bấm vào «MẪU CỦA TỔ» ở danh sách bên dưới để xem giáo án sẽ ra như thế nào." />
                     {khbdLoi && <div className="text-sm px-3 py-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-800">❌ {khbdLoi}</div>}
 
                     <div className="flex justify-end pt-2">
@@ -7694,7 +8317,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                             <span>{coAI ? 'AI Gemini đang viết giáo án (chữ hiện dần, 1–2 phút)...' : 'Đang dựng giáo án mẫu...'}</span>
                           </div>
                           <div className="bg-slate-50 p-4 rounded-lg max-h-[550px] overflow-y-auto custom-scrollbar border border-slate-200">
-                            {generatedStreamText ? <AiNoiDung text={generatedStreamText} /> : <p className="text-xs text-slate-500">Đang gửi yêu cầu{khbdTep ? ' và tệp ' + khbdTep.name : ''} tới Gemini...</p>}
+                            {generatedStreamText ? (coAI ? <KhbdXem tho={generatedStreamText} dau={Object.assign({ mon: subjectSelect, lop: gradeSelect, soTiet: periodsSelect, tenBai: topicInput }, khbdDau)} /> : <AiNoiDung text={generatedStreamText} />) : <p className="text-xs text-slate-500">Đang gửi yêu cầu{khbdTep && khbdTep.length ? ' và ' + khbdTep.length + ' tệp SGK' : ''} tới Gemini...</p>}
                           </div>
                         </div>
                       ) : selectedLesson ? (
@@ -7712,7 +8335,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                                 className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1.5 transition-colors"
                               >
                                 <i data-lucide="download" className="w-3.5 h-3.5 text-blue-600"></i>
-                                <span>Xuất File Word (.doc)</span>
+                                <span>{selectedLesson.khbdTho ? (khbdDangXuat ? 'Đang dựng Word…' : 'Tải Word (.docx)') : 'Xuất File Word (.doc)'}</span>
                               </button>
                               <button
                                 onClick={() => exportToPdf(selectedLesson)}
@@ -7726,7 +8349,12 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
 
                           <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 max-h-[550px] overflow-y-auto custom-scrollbar markdown-preview text-sm leading-relaxed">
                             {selectedLesson.nguonAI && <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 mb-3">✅ BẢN NHÁP do AI ({selectedLesson.nguonAI}) soạn — thầy cô đọc, sửa, duyệt trước khi dùng.</p>}
-                            <AiNoiDung text={selectedLesson.contentMarkdown} />
+                            {selectedLesson.laMau && <p className="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 rounded px-2 py-1 mb-3">📄 Đây là giáo án mẫu của tổ — mọi giáo án AI soạn ra sẽ theo đúng bố cục, cỡ chữ, màu và bảng 2 cột như bản này.</p>}
+                            {selectedLesson.khbdCut && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mb-3">⚠ AI dừng giữa chừng vì bài dài — phần cuối có thể thiếu. Thầy cô bấm tạo lại hoặc giảm số tiết.</p>}
+                            {selectedLesson.khbdTho && KHBD5512.loiCT(KHBD5512.doc(selectedLesson.khbdTho)).length > 0 && <p className="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded px-2 py-1 mb-3">⚠ Có công thức AI viết chưa chuẩn: {KHBD5512.loiCT(KHBD5512.doc(selectedLesson.khbdTho)).slice(0, 3).join('; ')} — thầy cô kiểm tra lại trong Word.</p>}
+                            {selectedLesson.khbdTho
+                              ? <div className="bg-white border border-slate-200 rounded p-4 md:p-6 shadow-sm overflow-x-auto"><KhbdXem tho={selectedLesson.khbdTho} dau={KHBD5512.daoDau(selectedLesson, khbdDau)} /></div>
+                              : <AiNoiDung text={selectedLesson.contentMarkdown} />}
                           </div>
                         </div>
                       ) : null}
