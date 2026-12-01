@@ -6869,11 +6869,11 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   {/* HEADER CHUẨN GOOGLE AI STUDIO (FULLSCREEN APPLET STYLE)  */}
                   {/* ======================================================== */}
                   <header className="bg-gradient-to-r from-blue-900 via-indigo-900 to-sky-900 text-white shadow-xl border-b border-blue-700/50 rounded-2xl overflow-hidden">
-                    <div className="p-5 sm:p-6 md:p-8 space-y-5">
-                      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+                    <div className="p-4 sm:p-5 md:p-6 space-y-4">
+                      <div className="flex flex-col gap-4">
                         {/* Title & Badges */}
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="space-y-2 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <div className="p-2 bg-blue-500/20 rounded-xl border border-blue-400/30 backdrop-blur-sm shadow-inner text-sky-300">
                               <i data-lucide="book-open" className="w-5 h-5"></i>
                             </div>
@@ -6894,7 +6894,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                             </span>
                           </div>
                           
-                          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">
+                          <h1 className="text-xl sm:text-2xl lg:text-[28px] leading-tight font-extrabold tracking-tight text-white drop-shadow-sm">
                             TRỢ LÝ SOẠN GIÁO ÁN THEO MẪU GIÁO VIÊN
                           </h1>
                           
@@ -6904,12 +6904,12 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         </div>
 
                         {/* Top Action Buttons */}
-                        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+                        <div className="flex flex-wrap gap-2">
                           {/* Nút Tra cứu NLS & AI Vàng Cam Nổi Bật */}
                           <button
                             onClick={() => setHdtnShowLookupModal(true)}
                             type="button"
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 transition-all shadow-md active:scale-95 border border-amber-300 cursor-pointer"
+                            className="inline-flex flex-1 basis-[165px] items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 transition-all shadow-md active:scale-95 border border-amber-300 cursor-pointer"
                             title="Mở Bảng tra cứu chuẩn Năng lực số (NLS) và Trí tuệ nhân tạo (NL AI) theo TT02, CV 2422, CV 3456"
                           >
                             <i data-lucide="book-open" className="w-4 h-4 text-slate-950"></i>
@@ -6924,7 +6924,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                               showHdtnToast('Đã nạp giáo án mẫu chuẩn THCS Tịnh Biên vào khung soạn thảo!');
                             }}
                             type="button"
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all shadow-xs active:scale-95 cursor-pointer"
+                            className="inline-flex flex-1 basis-[165px] items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all shadow-xs active:scale-95 cursor-pointer"
                             title="Tải giáo án mẫu chuẩn để xem thử"
                           >
                             <i data-lucide="sparkles" className="w-4 h-4 text-amber-300 animate-pulse"></i>
@@ -6935,7 +6935,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                           <button
                             onClick={() => setHdtnActiveSubTab('CREATE')}
                             type="button"
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600/80 hover:bg-sky-600 text-white transition-all shadow-xs active:scale-95 cursor-pointer"
+                            className="inline-flex flex-1 basis-[165px] items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap font-semibold bg-sky-600/80 hover:bg-sky-600 text-white transition-all shadow-xs active:scale-95 cursor-pointer"
                           >
                             <i data-lucide="file-text" className="w-4 h-4"></i>
                             <span>Soạn bài mới</span>
@@ -6945,7 +6945,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                           <button
                             onClick={handleExportHdtnDoc}
                             type="button"
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-xs active:scale-95 cursor-pointer"
+                            className="inline-flex flex-1 basis-[165px] items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-xs active:scale-95 cursor-pointer"
                           >
                             <i data-lucide="download" className="w-4 h-4"></i>
                             <span>Xuất Word (.doc)</span>
@@ -6955,7 +6955,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                           <button
                             onClick={toggleHdtnFullscreen}
                             type="button"
-                            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 cursor-pointer border ${
+                            className={`inline-flex flex-1 basis-[165px] items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap font-bold transition-all shadow-md active:scale-95 cursor-pointer border ${
                               isHdtnFullscreen
                                 ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-400'
                                 : 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-400'
@@ -6963,7 +6963,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                             title="Bật/Tắt chế độ toàn màn hình applet (?fullscreenApplet=true)"
                           >
                             <i data-lucide={isHdtnFullscreen ? "minimize-2" : "maximize-2"} className="w-4 h-4"></i>
-                            <span>{isHdtnFullscreen ? 'Thu nhỏ giao diện' : 'Toàn màn hình (Applet)'}</span>
+                            <span>{isHdtnFullscreen ? 'Thu nhỏ giao diện' : 'Toàn màn hình'}</span>
                           </button>
                         </div>
                       </div>
