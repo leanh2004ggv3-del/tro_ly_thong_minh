@@ -2379,7 +2379,301 @@
     };
 
     // BỘ TỔNG HỢP GIÁO ÁN SƯ PHẠM ĐA KHỐI LỚP (GDPT 2018 - THCS TỊNH BIÊN)
-    function synthesizeHdtnPlan(p) {
+    // ===== GIÁO ÁN HĐTN THEO MẪU TUẦN 1 CỦA THẦY SẠCH (thêm 01/12/2026) =====
+    // Dữ liệu mẫu tách từ Giao_an_HDTN_9_Tuan_1.docx bằng _cong-cu/tach_mau.py
+    const HDTN_MAU_GOC = {"generalObjectives": {"knowledge": ["Tôn trọng sự khác biệt và sống hài hòa với bạn bè, thầy cô; Xây dựng kế hoạch tổ chức hoạt động phòng chống bắt nạt học đường; Xác định mục tiêu và xây dựng kế hoạch cho các buổi lao động công ích; Làm các sản phẩm đóng góp xây dựng truyền thống nhà trường."], "qualities": ["Nhân ái, khoan dung, tôn trọng mọi người; Trách nhiệm thông qua các hoạt động phòng chống bắt nạt học đường và lao động công ích."], "competencies": ["Thích ứng với cuộc sống; Thiết kế và tổ chức hoạt động; Tự chủ trong các mối quan hệ với bạn bè, thầy cô; Giao tiếp và hợp tác nhóm."]}, "flagSalute": {"subject": "THAM GIA CUỘC PHÁT ĐỘNG PHONG TRÀO THI ĐUA \"XÂY DỰNG TRUYỀN THỐNG NHÀ TRƯỜNG\"", "note": "(Hình thức tổ chức: Tại phòng học, do Giáo viên được phân công phụ trách)", "objectivesDetail": {"knowledge": ["Học sinh hiểu và nắm vững nội dung cuộc phát động phong trào thi đua \"Xây dựng truyền thống nhà trường\" do Đoàn/Đội phát động.", "Biết cách thực hiện các hoạt động làm sản phẩm đóng góp xây dựng truyền thống nhà trường, bồi đắp lòng tự hào về lịch sử trường học.", "Định hướng các nhiệm vụ trọng tâm cho các hoạt động trải nghiệm trong Nội dung 1 của Chủ đề 1."], "competencies": ["Năng lực chung: Rèn luyện năng lực giao tiếp và hợp tác hiệu quả khi tham gia các hoạt động thảo luận chung cùng 6 nhóm trong không gian lớp học.", "Năng lực đặc thù: Tự chủ trong các mối quan hệ với bạn bè, thầy cô; năng lực thiết kế và tổ chức hoạt động thông qua việc lên ý tưởng sản phẩm truyền thống; năng lực công dân số khi biết cách tương tác tích cực trên nền tảng số của trường."], "qualities": ["Bồi dưỡng phẩm chất nhân ái, khoan dung, biết tôn trọng sự khác biệt của bạn bè trong quá trình sinh hoạt nhóm.", "Nâng cao ý thức trách nhiệm đóng góp xây dựng môi trường học tập tích cực và gìn giữ truyền thống vẻ vang của nhà trường."]}, "teacherLabel": "Đối với Giáo viên phụ trách điều hành tiết học", "equipmentDetail": {"teacher": ["Kịch bản chi tiết điều hành tiết sinh hoạt dưới cờ tại lớp học.", "Máy tính, tivi/máy chiếu tại phòng học, hệ thống âm thanh (loa lớp).", "Slide trình chiếu hình ảnh, video clip ngắn (2-3 phút) về các mốc lịch sử, thành tích và phong trào tiêu biểu của nhà trường.", "Hệ thống câu hỏi giao lưu \"Theo dòng lịch sử trường em\", phiếu học tập (in sẵn cho 6 nhóm), bảng phụ/giấy A0, bút dạ.", "Phần thưởng nhỏ (sticker, tràng pháo tay, điểm cộng) dành cho các nhóm xuất sắc."], "students": ["Lớp trưởng/Ban cán sự lớp phối hợp cùng giáo viên để chuẩn bị kịch bản điều hành, phân công trực nhật, vệ sinh phòng học sạch sẽ.", "Đội văn nghệ chuẩn bị 1-2 tiết mục hát múa về mái trường.", "Học sinh toàn lớp ổn định theo 6 nhóm (mỗi nhóm cử 1 nhóm trưởng, 1 thư ký), chuẩn bị SGK, SBT Hoạt động trải nghiệm, hướng nghiệp 9, sổ ghi chép và tinh thần sẵn sàng hợp tác."]}, "steps": [{"name": "Hoạt động 1: Khởi động và Thực hiện nghi lễ Chào cờ tại lớp (10 phút)", "objective": "Tạo không khí trang nghiêm, phấn khởi, chuẩn bị tâm thế tích cực cho buổi sinh hoạt đầu năm học; học sinh nhận thức được sự thiêng liêng của nghi thức chào cờ dù tổ chức tại lớp.", "method": "Thực hành nghi lễ, biểu diễn nghệ thuật, quan sát trực quan.", "substeps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "- GV yêu cầu HS ổn định chỗ ngồi theo 6 nhóm, chỉnh đốn trang phục (đóng thùng, đeo khăn quàng/huy hiệu Đoàn).\n- Giao nhiệm vụ cho Lớp trưởng điều hành nghi lễ chào cờ. Đội văn nghệ chuẩn bị vị trí biểu diễn.\n- GV yêu cầu 6 nhóm theo dõi video clip về truyền thống nhà trường sau phần nghi lễ và ghi nhận nhanh cảm xúc của mình."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "- Lớp trưởng hô khẩu lệnh. Cả lớp đứng nghiêm trang, hướng về Quốc kỳ/ảnh Bác trên bục giảng, hát vang Quốc ca.\n- Đội văn nghệ biểu diễn 1 tiết mục về mái trường.\n- GV trình chiếu video clip ngắn (3 phút) tổng hợp hình ảnh các thế hệ học sinh và thành tích của nhà trường. 6 nhóm chăm chú theo dõi."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "- MC (Học sinh) tuyên bố lí do buổi sinh hoạt chủ đề \"Xây dựng truyền thống nhà trường\" và giới thiệu GV phụ trách.\n- GV mời đại diện 1-2 nhóm nêu ngắn gọn 1 từ mô tả cảm xúc của em sau khi xem đoạn video (VD: Tự hào, xúc động, háo hức...)."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "- GV nhận xét ý thức thực hiện nghi lễ của cả lớp (khen ngợi sự trang nghiêm, đồng thanh).\n- GV chốt lại ý nghĩa: Niềm tự hào về trường lớp chính là động lực để các em khối 9 cố gắng trong năm học cuối cấp, dẫn dắt vào phần phát động phong trào thi đua."}], "product": "- Nghi lễ Chào cờ được tiến hành trang nghiêm, đúng quy định, đồng đều tại lớp.\n- Học sinh ổn định đúng vị trí 6 nhóm, tập trung, trật tự, chú ý theo dõi các tiết mục và video truyền thống.\n- HS nêu được cảm xúc tích cực ban đầu, hiểu rõ mục đích và nội dung trọng tâm của buổi sinh hoạt."}, {"name": "Hoạt động 2: Phát động phong trào thi đua \"Xây dựng truyền thống nhà trường\" (12 phút)", "objective": "Quán triệt các nội dung của phong trào thi đua; thống nhất các chỉ tiêu nề nếp và thể hiện quyết tâm của học sinh khối 9.", "method": "Thuyết trình, thảo luận nhóm, giải quyết vấn đề.", "substeps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "- GV thông qua kế hoạch phát động thi đua của Đoàn/Đội, cụ thể hóa thành nhiệm vụ cho lớp 9 (về học tập, nề nếp, vệ sinh, lao động công ích).\n- GV giao nhiệm vụ cho 6 nhóm thảo luận trong 3 phút: \"Là học sinh khối 9, nhóm em đề xuất cam kết thực hiện chỉ tiêu nào để làm gương cho các em lớp dưới?\""}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "- 6 nhóm tiến hành thảo luận sôi nổi, thư ký ghi chép các ý kiến cam kết vào giấy nháp/bảng phụ.\n- Ban cán sự lớp tổng hợp nhanh các dự kiến chỉ tiêu để chuẩn bị phát biểu."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "- Đại diện 2-3 nhóm trình bày đề xuất chỉ tiêu (VD: 100% không đi học muộn, không nói tục, đăng ký thực hiện 1 công trình măng non/sản phẩm truyền thống).\n- Lớp trưởng (hoặc Bí thư chi đoàn) đại diện tập thể lớp đứng lên phát biểu hưởng ứng, thể hiện sự quyết tâm đi đầu trong nề nếp."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "- GV tổng hợp các ý kiến, biểu dương tinh thần trách nhiệm của lớp trưởng và các nhóm.\n- GV chính thức chốt lại Bộ chỉ tiêu thi đua của lớp trong tuần/tháng, yêu cầu thư ký ghi vào sổ Nam Tào."}], "product": "- Thống nhất được 100% các tiêu chí thi đua về nề nếp học tập, kỉ luật.\n- Kế hoạch hoàn thành 01 sản phẩm truyền thống đóng góp cho lớp/trường được ghi nhận.\n- Lời phát biểu của Lớp trưởng thể hiện rõ nét tinh thần trách nhiệm, lòng tự hào và vai trò nêu gương của học sinh khối 9."}, {"name": "Hoạt động 3: Trò chơi giao lưu \"Theo dòng lịch sử trường em\" (15 phút)", "objective": "Giúp học sinh nâng cao và khắc sâu sự hiểu biết về lịch sử hình thành, phát triển cũng như các công trình truyền thống của trường.", "method": "Trò chơi thi đấu giữa các nhóm, làm việc với Phiếu học tập.", "substeps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "- GV phát cho mỗi nhóm (6 nhóm) một \"Phiếu học tập: Dấu ấn trường em\" và 1 chiếc bút dạ.\n- GV phổ biến luật chơi: Trên màn hình sẽ lần lượt xuất hiện 5 câu hỏi nhanh về năm thành lập trường, các thế hệ hiệu trưởng, các phong trào nổi bật. Các nhóm có 15 giây/câu để thảo luận và ghi đáp án vào phiếu."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "- GV lần lượt trình chiếu các câu hỏi.\n- 6 nhóm chụm đầu thảo luận, phát huy trí nhớ và hiểu biết chung để thống nhất đáp án nhanh nhất, thư ký ghi đáp án vào phiếu."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "- Sau 5 câu hỏi, các nhóm trao đổi phiếu học tập cho nhau để chấm chéo.\n- GV chiếu đáp án từng câu. Nhóm trưởng các nhóm hô to \"Đúng\" hoặc \"Sai\" dựa trên phiếu đang chấm.\n- GV mời 1 HS trả lời mở rộng ở câu hỏi cuối: \"Em ấn tượng nhất với thành tích nào của nhà trường? Vì sao?\"."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "- GV công bố kết quả chung cuộc, trao phần thưởng nhỏ cho nhóm có nhiều đáp án đúng nhất.\n- GV nhận định: Việc nắm rõ lịch sử trường không chỉ là một trò chơi, mà là cách để chúng ta trân trọng công lao của thế hệ đi trước, từ đó có ý thức học tập để làm rạng danh trường lớp."}], "product": "- 6 nhóm hoàn thành Phiếu học tập với tinh thần hợp tác cao.\n- Trả lời đúng các thông tin, sự kiện, các mốc lịch sử tiêu biểu của nhà trường.\n- Khắc sâu niềm tự hào trường lớp, củng cố tình đoàn kết giữa các thành viên trong nhóm."}, {"name": "Hoạt động 4: Đánh giá tiết sinh hoạt (5 phút)", "objective": "Đánh giá tinh thần, thái độ và mức độ tham gia của học sinh toàn lớp; củng cố lại thông điệp của tiết học.", "method": "Chia sẻ tự đánh giá, vấn đáp.", "substeps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "- GV yêu cầu 6 nhóm tự chấm điểm tinh thần hoạt động của nhóm mình theo thang điểm 10 (về kỉ luật, hợp tác, tham gia phát biểu)."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "- Các nhóm thảo luận nhanh (1 phút) và thống nhất điểm số tự đánh giá."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "- Đại diện các nhóm báo cáo nhanh kết quả tự đánh giá.\n- Ban cán sự lớp nhận xét bổ sung về sự phối hợp của các tổ trong quá trình chuẩn bị sinh hoạt cờ."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "- GV phụ trách tổng hợp nhận xét: Tuyên dương thái độ nghiêm túc của lớp trong phần lễ, sự sôi nổi trong phần giao lưu.\n- GV chốt thông điệp giáo dục: \"Mỗi học sinh lớp 9 không chỉ là người tiếp nối mà còn là người trực tiếp viết nên những trang truyền thống mới cho nhà trường thông qua từng việc làm nhỏ hàng ngày, sự nỗ lực học tập và cư xử văn minh.\""}], "product": "- Học sinh biết cách tự đánh giá khách quan tinh thần làm việc nhóm.\n- Cả lớp lắng nghe, ghi nhận các đánh giá, rút kinh nghiệm cho các tiết sau.\n- Khắc sâu thông điệp giáo dục và ý thức trách nhiệm bảo vệ danh dự tập thể."}, {"name": "Hoạt động 5: Hoạt động tiếp nối, dặn dò (3 phút)", "objective": "Định hướng nhiệm vụ rèn luyện trong tuần và chuẩn bị nội dung cho tiết Hoạt động giáo dục theo chủ đề tiếp theo.", "method": "Giao nhiệm vụ trực tiếp.", "substeps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "- GV giao nhiệm vụ cho cả lớp: Tiếp tục thực hiện tốt các chỉ tiêu nề nếp đã cam kết.\n- Giao nhiệm vụ chuẩn bị cho Tiết 2: Đọc trước \"Nội dung 1: Tôn trọng sự khác biệt và sống hài hòa với các bạn, thầy cô\" (SGK trang 5, 6). Sưu tầm các tình huống về sự khác biệt trong lớp."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "- HS, đặc biệt là các nhóm trưởng và ban cán sự lớp, lấy sổ ghi chép lại các yêu cầu của GV."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "- Lớp trưởng đại diện xác nhận đã nắm rõ nhiệm vụ và sẽ đôn đốc các bạn trong tuần."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "- GV khép lại tiết học, chúc cả lớp một tuần học tập năng lượng, hiệu quả và an toàn. Yêu cầu các nhóm trực nhật dọn dẹp không gian lớp học."}], "product": "- Nắm chắc các công việc cần thực hiện, lên kế hoạch duy trì nề nếp tốt.\n- Có sự chuẩn bị tài liệu, SGK và tinh thần sẵn sàng cho Tiết 2 của chủ đề."}], "appendix": [{"heading": "PHIẾU HỌC TẬP DÀNH CHO 6 NHÓM", "lines": ["(Sử dụng cho Hoạt động 3: Trò chơi \"Theo dòng lịch sử trường em\")", "Tên Nhóm: .................................................... Nhóm trưởng: ........................................................", "Nhiệm vụ: Các nhóm quan sát câu hỏi trên màn hình chiếu, thảo luận trong 15 giây/câu và điền đáp án ngắn gọn nhất vào bảng dưới đây."], "table": [[{"t": "STT", "span": 1}, {"t": "CÂU HỎI TƯƠNG TÁC (Giáo viên chiếu trên màn hình)", "span": 1}, {"t": "ĐÁP ÁN CỦA NHÓM", "span": 1}], [{"t": "1", "span": 1}, {"t": "Trường THCS Tịnh Biên của chúng ta chính thức được thành lập vào năm học nào?", "span": 1}, {"t": "............................................................................", "span": 1}], [{"t": "2", "span": 1}, {"t": "Hãy kể tên thầy/cô giáo hiện đang giữ chức vụ Hiệu trưởng nhà trường?", "span": 1}, {"t": "............................................................................", "span": 1}], [{"t": "3", "span": 1}, {"t": "Công trình truyền thống nổi bật nhất nằm ở giữa sân trường chúng ta là gì?", "span": 1}, {"t": "............................................................................", "span": 1}], [{"t": "4", "span": 1}, {"t": "Phong trào thi đua lớn nhất hàng năm được tổ chức vào ngày 20/11 mang tên là gì?", "span": 1}, {"t": "............................................................................", "span": 1}], [{"t": "5", "span": 1}, {"t": "Kể tên 1 thành tích/danh hiệu xuất sắc nhất mà trường chúng ta đã đạt được trong 5 năm gần đây?", "span": 1}, {"t": "............................................................................", "span": 1}]], "after": []}], "appendixHeading": "GỢI Ý PHIẾU HỌC TẬP / CÂU HỎI TƯƠNG TÁC (Phụ lục)"}, "topicActivity": {"objectivesDetail": {"knowledge": ["Học sinh nhận biết, tôn trọng sự khác biệt về sở thích, phong cách, cá tính và biết cách sống hài hòa với bạn bè, thầy cô; Biết ứng xử lịch sự, hòa nhã trong cuộc sống hàng ngày cũng như trên không gian mạng."], "qualities": ["Bồi dưỡng lòng nhân ái, sự khoan dung, tôn trọng cá tính riêng của bạn bè và thầy cô."]}, "integration": {"nlsStd": "Thảo luận các chiến lược giao tiếp phù hợp trong môi trường số", "nlsUse": "Ở Hoạt động 2 và Hoạt động 3, HS thảo luận câu hỏi \"Trước khi gõ một bình luận hay thả biểu cảm về sở thích của người khác, chúng ta nên làm gì?\" để rút ra nguyên tắc \"Dừng lại và suy nghĩ\" (Stop & Think); sau đó sắm vai xử lí tình huống nhóm bạn định bình luận chê bai video hát chầu văn của bạn, thực hành Stop & Think trước khi tương tác trên mạng xã hội.", "nlsGoal": "HS tôn trọng sự khác biệt về sở thích, phong cách, cá tính của bạn bè, thầy cô; hình thành thói quen \"Stop & Think\" để ứng xử văn minh, không làm tổn thương người khác trên không gian mạng.", "nlaiStd": "Hiểu được rằng trong thế giới có AI, con người cần: Biết học cách học, phát triển tư duy phản biện, giữ vững tính sáng tạo và cảm xúc con người, nâng cao kỹ năng hợp tác và giao tiếp", "nlaiUse": "Ở Hoạt động 2 và Hoạt động 3, HS phân tích tình huống một số bạn dùng công cụ AI tạo bài viết châm biếm phong cách dạy của cô giáo rồi chia sẻ vào nhóm lớp, trả lời câu hỏi gợi mở \"AI có biết đau lòng hay biết thương cảm không?\"; sắm vai lớp trưởng nhắc nhở các bạn về sự chân thành, lòng biết ơn và tư duy phản biện.", "nlaiGoal": "HS nhận thức được AI là công cụ vô cảm, sự đồng cảm, thấu hiểu và cảm xúc chân thật là năng lực riêng của con người; biết làm chủ công nghệ, phát huy sự đồng cảm để sống hài hoà với thầy cô, bạn bè."}, "equipmentDetail": {"teacher": ["Máy tính, máy chiếu, bảng phụ, các thẻ tình huống thảo luận (kết hợp bối cảnh đời thực, mạng xã hội và công cụ AI)."], "students": ["Sách giáo khoa Hoạt động trải nghiệm 9, giấy A0/A4, bút màu."]}, "activities": [{"name": "Hoạt động 1: Khởi động (5 phút)", "objective": "Tạo không khí cởi mở, gợi mở vấn đề về sự khác biệt cá nhân từ đời thực đến không gian số.", "method": "Phương pháp trực quan (quan sát hình ảnh), vấn đáp gợi mở và nêu vấn đề.", "product": "- Học sinh hào hứng quan sát các hình ảnh bài đăng trên mạng xã hội.\n- Học sinh tự do phát biểu suy nghĩ cá nhân về cách phản ứng khi gặp sở thích, phong cách độc đáo của bạn bè.\n- Tạo tâm thế cởi mở, sẵn sàng tiếp nhận bài học về tôn trọng sự khác biệt.", "steps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "+ Giáo viên trình chiếu cho học sinh quan sát 2 hình ảnh minh họa về hai bài đăng trên mạng xã hội:\nHình 1: Một bài đăng về bạn học sinh biểu diễn dân ca/chầu văn.\nHình 2: Một bài đăng về bạn học sinh tạo hình ảnh bằng công cụ AI theo phong cách hoạt hình độc lạ.\n+ Giáo viên nêu yêu cầu và đặt câu hỏi gợi mở: \"Nếu bắt gặp những bài đăng thể hiện sở thích hoặc phong cách khác biệt như vậy trên mạng, em thường làm gì?\""}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "+ Học sinh quan sát hình ảnh, suy nghĩ và liên hệ với những trải nghiệm thực tế của bản thân khi sử dụng mạng xã hội để chuẩn bị câu trả lời.\n+ Giáo viên quan sát, khích lệ tinh thần cả lớp."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "+ Giáo viên mời 2 - 3 học sinh xung phong trả lời câu hỏi, chia sẻ suy nghĩ và cách phản ứng thực tế của cá nhân.\n+ Các học sinh khác lắng nghe, có thể giơ tay chia sẻ thêm những cách ứng xử khác của bản thân."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "+ Giáo viên nhận xét tinh thần tham gia của lớp, khen ngợi các phản hồi chân thực và tích cực của học sinh.\n+ Giáo viên chốt ý và dẫn dắt vào bài mới: Sự khác biệt làm nên sự đa dạng và phong phú của cuộc sống. Hôm nay chúng ta sẽ cùng tìm hiểu cách tôn trọng sự khác biệt đó, không chỉ ở môi trường thực tế trong lớp học, mà còn trên môi trường số và trong thời đại Trí tuệ nhân tạo (AI)."}]}, {"name": "Hoạt động 2: Khám phá – Thảo luận tình huống tôn trọng sự khác biệt (15 phút)", "objective": "Học sinh phân tích các hành vi ứng xử với sự khác biệt, thực hành kỹ năng giao tiếp số văn minh và nhận thức vai trò đặc quyền của cảm xúc con người.", "method": "Phương pháp dạy học hợp tác (thảo luận nhóm), phân tích tình huống (case study) và giải quyết vấn đề.", "product": "- Phân tích Tình huống 1: Việc giễu cợt sở thích cá nhân của Vân là hành vi thiếu văn minh. Cần tôn trọng nét đẹp đam mê của bạn.\n- Phân tích Tình huống 2: Dùng AI chế giễu cô giáo là thiếu tôn trọng. Cần cởi mở, hợp tác và đón nhận phong cách dạy học mới của thầy cô.\n[NLS] - Tích hợp NLS: Nắm vững và cam kết thực hiện quy tắc \"Stop & Think\" trước khi tương tác trên không gian mạng.\n[NLAI] - Tích hợp NLAI: Nhận thức rõ ràng AI không có cảm xúc; con người cần phát huy sự đồng cảm chân thành để gắn kết.", "steps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "+ GV chia lớp thành 4 nhóm, phát phiếu học tập/trình chiếu yêu cầu các nhóm thảo luận giải quyết 2 tình huống sau:\n+ Tình huống 1: Bạn Vân thích hát dân ca và chầu văn. Vân quay video bài hát của mình và đăng lên trang cá nhân. Một số bạn trong lớp vào thả biểu cảm giễu cợt và bình luận rằng Vân 'lạc hậu, kỳ dị'.\n+ Tình huống 2: Cô Hải dạy thay thầy Hùng môn KHTN với phong cách giảng dạy hoàn toàn mới. Một số bạn trong lớp đã dùng công cụ AI tạo bài viết châm biếm phong cách của cô rồi chia sẻ vào nhóm chat chung của lớp.\n+ Yêu cầu thảo luận: Nhận xét về hành vi của các bạn trong 2 tình huống trên và đề xuất cách ứng xử phù hợp để thể hiện sự tôn trọng thầy cô, bạn bè."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "+ Học sinh tiến hành thảo luận theo nhóm (thời gian dự kiến 5-7 phút) để phân tích tình huống và đưa ra cách ứng xử.\n+ Giáo viên di chuyển quan sát, theo dõi tiến độ, hỗ trợ và gợi mở cho các nhóm gặp khó khăn."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận (Tích hợp NLS & NLAI)", "text": "+ Đại diện 1-2 nhóm trình bày kết quả thảo luận của nhóm mình. Các nhóm khác lắng nghe, đối chiếu, nhận xét và bổ sung ý kiến phản biện.\n+ Giáo viên định hướng học sinh thảo luận sâu hơn bằng các câu hỏi gợi mở:\n[NLS] Tích hợp NLS 2.5.TC2b: GV đặt câu hỏi: \"Trước khi gõ một bình luận hay thả biểu cảm về sở thích của người khác, chúng ta nên làm gì?\".\n[NLS] GV hướng HS thảo luận để rút ra nguyên tắc \"Dừng lại và suy nghĩ\" (Stop & Think), tự đặt câu hỏi: \"Lời bình luận này có xúc phạm bạn không?\", \"Nếu là mình thì mình cảm thấy thế nào?\".\n[NLAI] NLAI 9.A3.1: GV gợi mở: \"AI có thể tạo ra văn bản hay hình ảnh châm biếm rất nhanh, nhưng AI có biết đau lòng hay biết thương cảm không?\".\n[NLAI] HS thảo luận để nhận ra sự vô cảm của công cụ trí tuệ nhân tạo so với cảm xúc của con người."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "+ Giáo viên nhận xét tinh thần làm việc của các nhóm, đánh giá cao các đề xuất ứng xử tích cực của học sinh.\n+ Giáo viên chốt lại kiến thức và thông điệp cốt lõi:\n[NLS] Về Năng lực số 2.5.TC2b: Trên môi trường không gian mạng, cần phải ứng xử văn minh, luôn áp dụng thói quen \"Stop & Think\" để tránh làm tổn thương người khác.\n[NLAI] Về Năng lực AI 9.A3.1: AI chỉ là một công cụ vô cảm. Sự đồng cảm, khả năng thấu hiểu, biết chấp nhận phong cách riêng của thầy cô/bạn bè và những cảm xúc chân thật mới là năng lực đặc quyền của con người. Điều này giúp chúng ta xây dựng những mối quan hệ chân thành và sống hài hòa với nhau trong kỷ nguyên số."}]}, {"name": "Hoạt động 3: Luyện tập – Sắm vai xử lý tình huống (15 phút)", "objective": "Học sinh thực hành nguyên tắc giao tiếp số văn minh và thể hiện năng lực đồng cảm, tôn trọng cá tính riêng thông qua sắm vai.", "method": "Phương pháp đóng vai thực hành - trải nghiệm và thảo luận phản hồi.", "product": "- Kịch bản đóng vai sinh động, chân thực, xử lý khéo léo các tình huống ứng xử.\n- Học sinh thực hành thành thạo thói quen \"Stop & Think\" trên điện thoại/mạng xã hội.\n- Thể hiện được thái độ kính trọng thầy cô, yêu thương bạn bè thông qua cảm xúc chân thành của con người.", "steps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "+ Giáo viên yêu cầu các nhóm dựa trên kết quả phân tích ở Hoạt động 2, xây dựng kịch bản và phân công sắm vai để xử lý tình huống:\nNhóm 1, 2, 3 (Xử lý Tình huống 1): Đóng vai một nhóm bạn đang định bình luận chê bai video hát chầu văn của Vân, nhưng một bạn trong nhóm đã nhắc nhở áp dụng nguyên tắc \"Dừng lại và suy nghĩ\" để chuyển thành lời động viên văn minh.\nNhóm 4, 5, 6 (Xử lý Tình huống 2): Đóng vai một nhóm bạn lơ là giờ học của cô Hải và dùng công cụ AI tạo tin nhắn trêu đùa. Lớp trưởng đã đứng ra nhắc nhở các bạn về sự chân thành, lòng biết ơn và tư duy phản biện để thích nghi với phong cách dạy mới."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "+ Học sinh thảo luận trong nhóm, phân vai, thống nhất lời thoại và tập luyện diễn xuất (thời gian chuẩn bị khoảng 5 phút).\n+ Giáo viên đi vòng quanh các nhóm để quan sát, hỗ trợ và nhắc nhở các em chú ý thể hiện rõ các hành động, thông điệp trọng tâm."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận (Trình diễn và Phân tích)", "text": "+ Giáo viên mời đại diện các nhóm lên trình diễn tiểu phẩm. Các nhóm khác theo dõi, nhận xét cách xử lý và phản biện (nếu có)."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "+ Giáo viên nhận xét, đánh giá phần trình diễn của các nhóm về tiêu chí: kịch bản, diễn xuất tự nhiên và cách giải quyết vấn đề thấu tình đạt lý.\n+ Giáo viên chốt lại: Thông qua trải nghiệm sắm vai, các em đã biến lý thuyết thành hành động thực tế."}]}, {"name": "Hoạt động 4: Vận dụng & Cam kết (10 phút)", "objective": "Củng cố bài học và đưa ra thông điệp cam kết hành động cụ thể.", "method": "Phương pháp thực hành, trực quan và kỹ thuật phản ngẫm (viết thông điệp cá nhân gắn lên \"Cây văn hóa\").", "product": "- 100% học sinh hoàn thành thông điệp cam kết hành động cá nhân dán lên \"Cây văn hóa lớp học\".\n- Học sinh ghi nhớ và thẩm thấu hai quy tắc cốt lõi về Năng lực số và Năng lực AI trong đời sống.", "steps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "+ Giáo viên phát cho mỗi học sinh một tờ giấy nhớ (sticky note).\n+ Giáo viên yêu cầu mỗi cá nhân tự phản ngẫm và viết một thông điệp cam kết ngắn (1-2 câu) với chủ đề: \"Tôn trọng sự khác biệt – Kết nối bằng trái tim chân thành\" để dán lên \"Cây văn hóa lớp học\" trên bảng."}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "+ Học sinh suy nghĩ và viết thông điệp cam kết hành động của bản thân lên giấy nhớ.\n+ Sau khi viết xong, học sinh lần lượt mang giấy nhớ lên dán vào vị trí \"Cây văn hóa\" do giáo viên chuẩn bị sẵn.\n+ Giáo viên quan sát, đôn đốc và hỗ trợ các em hoàn thành thông điệp."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "+ Giáo viên mời 2-3 học sinh xung phong đọc to thông điệp của mình trước lớp, hoặc giáo viên chọn ngẫu nhiên một vài thông điệp hay, ý nghĩa trên \"Cây văn hóa\" để đọc lên cho cả lớp cùng nghe.\n+ Học sinh khác lắng nghe, vỗ tay khích lệ và chia sẻ sự đồng tình với thông điệp của bạn."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "+ Đánh giá: Giáo viên nhận xét, khen ngợi tinh thần học tập tích cực, năng nổ tham gia sắm vai và thảo luận của toàn lớp trong suốt tiết học.\n+ Tổng kết bài học (Tích hợp NLS & NLAI): Giáo viên chốt lại thông điệp toàn bài:\n[NLS] Tích hợp NLS 2.5.TC2b: Các em hãy luôn thực hành nguyên tắc \"Dừng lại và suy nghĩ\" trước khi tương tác trên mạng xã hội, đặc biệt là khi đối diện với những ý kiến, sở thích khác biệt.\n[NLAI] Tích hợp NLAI 9.A3.1: Phải luôn là người làm chủ công nghệ, không để AI điều khiển hay làm chai sạn cảm xúc. Thay vào đó, hãy rèn luyện sự đồng cảm, tinh thần hợp tác và những cảm xúc chân thật nhất để sống hài hòa, gắn kết với mọi người xung quanh."}]}, {"name": "Hoạt động 5: Tổng kết nội dung 1 trên lớp", "objective": "Nhìn nhận lại toàn bộ nội dung đã học, khắc sâu nhận thức và cảm xúc về tầm quan trọng của việc tôn trọng sự khác biệt.", "method": "Phương pháp vấn đáp, đàm thoại, thuyết trình và kỹ thuật phản ngẫm.", "product": "- Học sinh tự tin chia sẻ cảm nhận cá nhân và những bài học rút ra.\n- Đạt được sự thống nhất cao về nhận thức và hành động tôn trọng sự khác biệt trong tập thể.", "steps": [{"stepTitle": "Bước 1: Chuyển giao nhiệm vụ", "text": "Giáo viên yêu cầu học sinh cùng nhìn lại chuỗi hoạt động vừa trải qua trong tiết học và suy nghĩ để trả lời câu hỏi: \"Em hãy chia sẻ nhanh một điều tâm đắc nhất hoặc bài học lớn nhất mà em rút ra được sau tiết học hôm nay?\""}, {"stepTitle": "Bước 2: Thực hiện nhiệm vụ", "text": "Học sinh tự phản ngẫm, xâu chuỗi lại các kiến thức, trải nghiệm vừa học (từ đời thực đến không gian mạng, từ cảm xúc con người đến công nghệ AI) để chuẩn bị chia sẻ."}, {"stepTitle": "Bước 3: Báo cáo, thảo luận", "text": "+ Giáo viên mời một vài học sinh tự nguyện đứng lên chia sẻ nhanh những điều tâm đắc của bản thân.\n+ Các học sinh khác trong lớp lắng nghe, đồng cảm và có thể bổ sung thêm những góc nhìn khác của mình."}, {"stepTitle": "Bước 4: Kết luận, nhận định", "text": "+ Giáo viên ghi nhận, trân trọng những chia sẻ chân thành của học sinh.\n+ Giáo viên đưa ra kết luận chung: Trong môi trường học đường cũng như trên không gian số, chúng ta luôn cần hướng tới sự hài hòa và hợp tác. Chỉ khi biết đặt mình vào vị trí của người khác, chúng ta mới thấu hiểu và chấp nhận sự khác biệt. Tôn trọng sự khác biệt không chỉ là biểu hiện của ứng xử văn minh mà còn giúp bản thân mỗi người luôn giữ được cảm xúc, suy nghĩ tích cực, từ đó thực hiện hiệu quả các nhiệm vụ tập thể."}]}]}, "classMeeting": {"contentLine": "Nội dung: Tôn trọng sự khác biệt, sống hài hoà với bạn bè, thầy cô – Xây dựng Bản cam kết văn hoá lớp 9A2", "objectivesDetail": {"requirements": ["Chia sẻ được những việc bản thân đã làm để thể hiện thái độ, hành vi tôn trọng sự khác biệt và sống hài hoà với bạn bè, thầy cô.", "Tự đánh giá và đánh giá được việc thực hiện của bản thân, của bạn; nhận ra điểm đã làm tốt và điểm cần điều chỉnh.", "Cùng tập thể thống nhất được Bản cam kết văn hoá lớp học, góp phần xây dựng tập thể lớp đoàn kết và truyền thống nhà trường."], "competencies": ["Năng lực chung: Giao tiếp và hợp tác (thảo luận nhóm, lắng nghe, trình bày, phản biện có văn hoá); Tự chủ và tự học (tự đánh giá, tự điều chỉnh hành vi); Giải quyết vấn đề và sáng tạo (xử lí tình huống ứng xử trong lớp).", "Năng lực đặc thù: Thích ứng với cuộc sống (điều chỉnh thái độ, hành vi để sống hài hoà với mọi người); Thiết kế và tổ chức hoạt động (tham gia xây dựng nội quy tự quản của tập thể)."], "qualities": ["Nhân ái, khoan dung (tôn trọng sự khác biệt về ngoại hình, hoàn cảnh, giọng nói, sở thích, năng lực…); Trách nhiệm (tự giác thực hiện và giám sát cam kết của lớp); Trung thực (tự đánh giá đúng bản thân)."]}, "equipmentDetail": {"teacher": ["SGK, SGV HĐTN, HN 9; máy chiếu/TV; Phiếu học tập số 1 (phát trước 2–3 ngày) và số 2; 6 tờ giấy A0, bút dạ, băng dính; khung Bản cam kết văn hoá lớp in khổ A0; mực màu (in dấu vân tay) hoặc bút kí; sổ theo dõi nề nếp lớp."], "students": ["Hoàn thành Phiếu học tập số 1 (tự theo dõi bản thân 3–5 ngày); bút màu. Ban cán sự lớp chuẩn bị báo cáo nề nếp, học tập trong tuần."]}, "steps": [{"name": "Hoạt động 1. Khởi động – Trò chơi “Ai giống tôi?” (5 phút)", "objective": "Tạo không khí vui vẻ; giúp HS nhận ra mỗi người vừa có điểm chung vừa có nét riêng, dẫn dắt vào nội dung tiết học.", "method": "", "substeps": [{"stepTitle": "Bước 1. Chuyển giao nhiệm vụ", "text": "GV phổ biến luật chơi: GV đọc một đặc điểm, HS nào có đặc điểm đó thì đứng dậy. Ví dụ: “Ai thích bóng đá?”, “Ai thích đọc truyện?”, “Ai sinh vào mùa hè?”, “Ai thuận tay trái?”, “Ai từng được bạn giúp đỡ khi gặp khó khăn?”…"}, {"stepTitle": "Bước 2. Thực hiện nhiệm vụ", "text": "HS tham gia trò chơi, quan sát những bạn cùng đứng/ngồi với mình qua mỗi lượt."}, {"stepTitle": "Bước 3. Báo cáo, thảo luận", "text": "GV mời 2–3 HS trả lời: “Qua trò chơi, em có nhận xét gì về các bạn trong lớp?”"}, {"stepTitle": "Bước 4. Kết luận, nhận định", "text": "GV dẫn dắt: “Lớp ta có nhiều điểm chung nhưng mỗi bạn lại có nét riêng. Hôm nay chúng ta cùng nhìn lại những việc mình đã làm để tôn trọng sự khác biệt, sống hài hoà với bạn bè, thầy cô và cùng xây dựng Bản cam kết văn hoá của lớp 9A2.”"}], "product": "HS hào hứng tham gia, không khí lớp vui vẻ.\nHS nhận xét: mỗi bạn có sở thích, đặc điểm, hoàn cảnh khác nhau nhưng vẫn có nhiều điểm chung; sự khác biệt làm tập thể phong phú hơn.\nHS nắm được nội dung, nhiệm vụ của tiết học."}, {"name": "Hoạt động 2. Chia sẻ kết quả rèn luyện trong nhóm (10 phút)", "objective": "HS tự đánh giá, chia sẻ trong nhóm kết quả rèn luyện; nhóm chắt lọc thành đề xuất cho Bản cam kết.", "method": "", "substeps": [{"stepTitle": "Bước 1. Chuyển giao nhiệm vụ", "text": "GV chia lớp thành 6 nhóm theo tổ (6–7 HS/nhóm), cử nhóm trưởng, thư kí; phát giấy A0 (Phiếu học tập số 2). Yêu cầu:\nTừng bạn chia sẻ trong 1 phút dựa vào Phiếu số 1: một việc em đã làm tốt, một điều em cần điều chỉnh.\nThư kí ghi vào Phiếu số 2: việc làm tốt của nhóm; hành vi chưa tốt còn gặp (không nêu tên); đề xuất 3 điều NÊN LÀM và 3 điều KHÔNG LÀM."}, {"stepTitle": "Bước 2. Thực hiện nhiệm vụ", "text": "Các nhóm thảo luận 8 phút. GV quan sát, hỗ trợ nhóm lúng túng (gợi ý: cách phản hồi khi không đồng ý với bạn; cách ứng xử với bạn có hoàn cảnh khó khăn; cách bình luận lịch sự trên nhóm lớp)."}, {"stepTitle": "Bước 3. Báo cáo, thảo luận", "text": "Nhóm trưởng kiểm tra, bảo đảm mọi thành viên đều được chia sẻ."}, {"stepTitle": "Bước 4. Kết luận, nhận định", "text": "GV nhắc HS chia sẻ trung thực, tôn trọng bạn; nhận xét nhanh tinh thần làm việc của các nhóm."}], "product": "Phiếu học tập số 1 của từng HS đã hoàn thành.\nPhiếu học tập số 2 của nhóm, VD:\nViệc làm tốt: chủ động giúp bạn chép bài khi bạn nghỉ ốm; lắng nghe ý kiến khác mình.\nCòn gặp: gọi bạn bằng biệt danh, chê giọng nói của bạn.\nNÊN: lắng nghe, giúp đỡ, lễ phép với thầy cô… KHÔNG: chê bai, nói xấu, cô lập bạn…"}, {"name": "Hoạt động 3. Đại diện các nhóm chia sẻ trước lớp (8 phút)", "objective": "Rèn kĩ năng thuyết trình, lắng nghe, phản hồi tích cực; tổng hợp ý kiến của cả lớp.", "method": "", "substeps": [{"stepTitle": "Bước 1. Chuyển giao nhiệm vụ", "text": "GV yêu cầu các nhóm dán sản phẩm lên bảng; mỗi nhóm trình bày tối đa 1 phút 15 giây; nhóm khác góp ý theo công thức “1 lời khen – 1 góp ý”."}, {"stepTitle": "Bước 2. Thực hiện nhiệm vụ", "text": "Đại diện các nhóm lần lượt trình bày, nêu lí do của đề xuất từ việc thực tế trong lớp."}, {"stepTitle": "Bước 3. Báo cáo, thảo luận", "text": "Các nhóm đặt câu hỏi, góp ý. Lớp phó học tập đánh dấu (✓) những ý trùng nhau giữa các nhóm."}, {"stepTitle": "Bước 4. Kết luận, nhận định", "text": "GV khen ngợi các nhóm trình bày rõ ràng, có dẫn chứng; chỉ ra những ý được nhiều nhóm cùng đề xuất."}], "product": "Phần trình bày của 6 nhóm.\nCác ý kiến khen, góp ý giữa các nhóm.\nDanh sách các ý trùng nhau được đánh dấu trên bảng – nguyên liệu cho Bản cam kết."}, {"name": "Hoạt động 4. Xử lí tình huống và thống nhất Bản cam kết (12 phút)", "objective": "Vận dụng hiểu biết để xử lí tình huống; dân chủ thống nhất nội dung Bản cam kết văn hoá lớp.", "method": "", "substeps": [{"stepTitle": "Bước 1. Chuyển giao nhiệm vụ", "text": "GV chiếu 2 tình huống, yêu cầu HS trả lời “Nếu là em, em sẽ làm gì?”:\nTH1: Bạn H mới chuyển trường, nói giọng địa phương khác; một vài bạn hay nhại giọng khiến H ngại phát biểu.\nTH2: Trên nhóm chat của lớp, một bạn đăng ảnh chế về bạn khác kèm lời trêu chọc, nhiều bạn thả biểu tượng cười."}, {"stepTitle": "Bước 2. Thực hiện nhiệm vụ", "text": "HS suy nghĩ cá nhân 1 phút, xung phong trả lời (5 phút)."}, {"stepTitle": "Bước 3. Báo cáo, thảo luận", "text": "GV điều phối cả lớp gộp các ý trùng ở Hoạt động 3, biểu quyết bằng giơ tay để chọn 5–7 điều ngắn gọn, dễ nhớ; thống nhất hình thức nhắc nhở theo hướng kỉ luật tích cực (xin lỗi bạn, làm một việc tốt cho tập thể, chăm cây xanh của lớp…), không phạt tiền, không bêu tên."}, {"stepTitle": "Bước 4. Kết luận, nhận định", "text": "GV chốt cách ứng xử đúng ở 2 tình huống và nội dung Bản cam kết; thư kí lớp ghi vào khung A0."}], "product": "TH1: Không hùa theo; nhắc các bạn dừng nhại giọng; chủ động bắt chuyện, rủ H tham gia hoạt động chung.\nTH2: Không thả cười, không chia sẻ tiếp; nhắn riêng đề nghị gỡ ảnh; hỏi thăm, động viên bạn bị trêu; báo ban cán sự/GVCN nếu sự việc tiếp diễn.\nBản cam kết văn hoá lớp 9A2 gồm 5–7 điều được cả lớp biểu quyết thông qua (gợi ý ở Phụ lục)."}, {"name": "Hoạt động 5. Kí cam kết, đánh giá, sơ kết tuần và dặn dò (10 phút)", "objective": "Chính thức hoá cam kết; đánh giá kết quả tham gia; nhận xét nề nếp tuần và triển khai kế hoạch tuần tới.", "method": "", "substeps": [{"stepTitle": "Bước 1. Chuyển giao nhiệm vụ", "text": "Lớp trưởng đọc to Bản cam kết; lần lượt từng tổ lên kí tên/in dấu vân tay màu; GVCN kí xác nhận ở vị trí trung tâm (4 phút)."}, {"stepTitle": "Bước 2. Thực hiện nhiệm vụ", "text": "HS tự đánh giá mức độ tham gia (Tốt/Đạt/Chưa đạt) vào cuối Phiếu số 1; GV thu phiếu (2 phút)."}, {"stepTitle": "Bước 3. Báo cáo, thảo luận", "text": "Lớp trưởng báo cáo ngắn gọn nề nếp, học tập trong tuần; GV nhận xét, phổ biến kế hoạch tuần tới (3 phút)."}, {"stepTitle": "Bước 4. Kết luận, dặn dò", "text": "GV tuyên dương 2–3 HS có việc làm đẹp trong tuần; giao ban cán sự treo Bản cam kết ở bảng tin lớp; mỗi tổ cử 1 “Đại sứ văn hoá” theo dõi việc thực hiện, báo cáo vào tiết sinh hoạt lớp tuần sau."}], "product": "Bản cam kết A0 có đủ chữ kí/dấu vân tay của HS và GVCN.\nPhiếu số 1 có phần tự đánh giá của HS – căn cứ để GV nhận xét thường xuyên.\nBáo cáo nề nếp tuần; kế hoạch tuần tới.\nDanh sách “Đại sứ văn hoá” của 6 tổ."}], "appendixHeading": "PHỤ LỤC – PHIẾU HỌC TẬP", "appendix": [{"heading": "PHIẾU HỌC TẬP SỐ 1 (cá nhân): NHẬT KÍ RÈN LUYỆN – TÔN TRỌNG SỰ KHÁC BIỆT, SỐNG HÀI HOÀ", "lines": ["Họ và tên: …………………………… Tổ: …… Theo dõi từ ……/…… đến ……/……", "Đánh dấu (✓) vào mức độ phù hợp với em trong những ngày qua:"], "table": [[{"t": "Biểu hiện", "span": 1}, {"t": "Thường xuyên", "span": 1}, {"t": "Thỉnh thoảng", "span": 1}, {"t": "Chưa làm", "span": 1}], [{"t": "1. Lắng nghe hết ý kiến của bạn, kể cả khi khác ý mình", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "2. Không chê bai ngoại hình, giọng nói, hoàn cảnh, sở thích của bạn", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "3. Sẵn sàng giúp đỡ bạn gặp khó khăn trong học tập, sinh hoạt", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "4. Lễ phép, cởi mở, trung thực với thầy cô", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "5. Bất đồng thì bình tĩnh trao đổi, không nói xấu sau lưng", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "6. Hoà đồng, không tách nhóm, không cô lập bạn", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}], [{"t": "7. Nói năng, nhắn tin, bình luận lịch sự với bạn", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}, {"t": "", "span": 1}]], "after": ["– Một việc em đã làm tốt (kể cụ thể): ……………………………………………", "– Một điều em cần điều chỉnh, cách em sẽ làm: ……………………………………", "– Tự đánh giá mức độ tham gia tiết sinh hoạt: □ Tốt □ Đạt □ Chưa đạt"]}, {"heading": "PHIẾU HỌC TẬP SỐ 2 (nhóm, giấy A0): TỔNG HỢP VÀ ĐỀ XUẤT CAM KẾT", "lines": ["Nhóm/Tổ: …… Nhóm trưởng: …………………… Thư kí: ……………………"], "table": [[{"t": "Việc nhóm đã làm tốt", "span": 1}, {"t": "Hành vi chưa tốt còn gặp (không nêu tên)", "span": 2}, {"t": "Nguyên nhân / cách khắc phục", "span": 1}], [{"t": "…………………………", "span": 1}, {"t": "…………………………", "span": 2}, {"t": "…………………………", "span": 1}], [{"t": "3 điều NÊN LÀM", "span": 2}, {"t": "3 điều KHÔNG LÀM", "span": 2}], [{"t": "1. ……………………………", "span": 2}, {"t": "1. ……………………………", "span": 2}], [{"t": "2. ……………………………", "span": 2}, {"t": "2. ……………………………", "span": 2}], [{"t": "3. ……………………………", "span": 2}, {"t": "3. ……………………………", "span": 2}]], "after": []}], "commitmentA0": {"heading": "GỢI Ý KHUNG “BẢN CAM KẾT VĂN HOÁ LỚP 9A2” (GV tham khảo; nội dung chính thức do HS thống nhất)", "intro": "Chúng em, tập thể lớp 9A2, cùng cam kết:", "rules": ["Tôn trọng sự khác biệt: không chê bai, nhại giọng, đặt biệt danh xấu cho bạn.", "Lắng nghe, trao đổi bình tĩnh khi bất đồng; lễ phép, trung thực với thầy cô.", "Giúp đỡ nhau trong học tập; không để bạn nào bị bỏ lại một mình.", "Nói năng, nhắn tin, bình luận lịch sự; không đăng, chia sẻ hình ảnh chế giễu bạn bè, thầy cô.", "Thấy bạn bị trêu chọc, cô lập thì lên tiếng hoặc báo ngay cho ban cán sự, GVCN. Ai chưa thực hiện đúng sẽ xin lỗi và làm một việc tốt cho tập thể."], "footer": "Ngày …… tháng …… năm 20…… – GVCN và tập thể lớp kí tên/in dấu vân tay"}}};
+
+    function hdtnSaoChep(o) { return JSON.parse(JSON.stringify(o)); }
+    function hdtnDoiChuoi(o, f) {
+      if (typeof o === 'string') return f(o);
+      if (Array.isArray(o)) return o.map(v => hdtnDoiChuoi(v, f));
+      if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = (k === 'nls' || k === 'nlai') ? o[k] : hdtnDoiChuoi(o[k], f); return r; }
+      return o;
+    }
+
+    // Dựng giáo án theo đúng bố cục mẫu; cu = hàm khuôn cũ (lấy mục tiêu chung theo khối khi không phải bài mẫu)
+    function hdtnTuMau(p, cu) {
+      const M = hdtnSaoChep(HDTN_MAU_GOC);
+      const grade = String(p.grade || '9');
+      const topic = p.topic || 'CHỦ ĐỀ 1: EM VỚI NHÀ TRƯỜNG';
+      const lessonTitle = p.lessonTitle || 'Tôn trọng sự khác biệt và sống hài hòa với bạn bè, thầy cô';
+      const week = p.week || 'Tuần 1';
+      const schoolName = p.schoolName || 'TRƯỜNG THCS TỊNH BIÊN';
+      const teacherName = p.teacherName || 'Đặng Văn Sạch';
+      const departmentName = p.departmentName || 'Tổ: Công nghệ - Hướng nghiệp';
+      const schoolYear = p.schoolYear || '2026 - 2027';
+      const semester = p.semester || 'Học kỳ: I';
+      const duration = p.duration || '3 tiết (Tiết 1: SHDC, Tiết 2: HĐGD, Tiết 3: SHL)';
+      const laBaiMau = grade === '9' && /EM VỚI NHÀ TRƯỜNG/i.test(topic) && /khác biệt/i.test(lessonTitle);
+
+      // NLS / NLAI: chỉ tích hợp khi bật, có mã + mô tả và có chọn tiết
+      const lam = (on, code, desc, targets) => (on !== false && code && code.trim() && desc && desc.trim() && Array.isArray(targets) && targets.length)
+        ? { code: code.trim(), desc: desc.trim(), targets } : null;
+      const nlsG = lam(p.nlsActive, p.nlsCode, p.nlsDesc, p.nlsTargetActivities);
+      const nlaiG = lam(p.nlaiActive, p.nlaiCode, p.nlaiDesc, p.nlaiTargetActivities);
+      const nls = nlsG ? { code: nlsG.code, title: 'Năng lực số', desc: nlsG.desc, targets: nlsG.targets } : null;
+      const nlai = nlaiG ? { code: nlaiG.code, title: 'Năng lực AI', desc: nlaiG.desc, targets: nlaiG.targets } : null;
+      const maN = nls ? nls.code.replace(/^NLS\s*/i, '') : '';
+      const maA = nlai ? nlai.code.replace(/^(NLAI|NL\s*AI)\s*/i, '') : '';
+
+      // Đổi khối lớp cho bài không phải lớp 9
+      const doiKhoi = s => grade === '9' ? s : s.replace(/9A2/g, grade + 'A…').replace(/trải nghiệm 9(?!\d)/g, 'trải nghiệm ' + grade).replace(/khối 9/g, 'khối ' + grade).replace(/hướng nghiệp 9/g, 'hướng nghiệp ' + grade).replace(/HN 9/g, 'HN ' + grade);
+      const ta0 = hdtnDoiChuoi(M.topicActivity, doiKhoi);
+      const fs0 = hdtnDoiChuoi(M.flagSalute, doiKhoi);
+      const cm0 = hdtnDoiChuoi(M.classMeeting, doiKhoi);
+
+      // ---- Tiết 2: lọc dòng tích hợp theo NLS/NLAI đang bật ----
+      const nlsT2 = nls && nls.targets.includes('topicActivity');
+      const nlaiT2 = nlai && nlai.targets.includes('topicActivity');
+      const nhanTH = (nlsT2 && nlaiT2) ? '(Tích hợp NLS & NLAI)' : nlsT2 ? '(Tích hợp NLS)' : nlaiT2 ? '(Tích hợp NLAI)' : '';
+      const locDong = s => s.split('\n').filter(d => {
+        if (/^\[NLS\]/.test(d) || /^[-+]\s*Tích hợp NLS\b/.test(d)) return !!nlsT2;
+        if (/^\[NLAI\]/.test(d) || /^[-+]\s*Tích hợp NLAI\b/.test(d)) return !!nlaiT2;
+        return true;
+      }).join('\n')
+        .replace(/\s*\(Tích hợp NLS & NLAI\)/g, nhanTH ? ' ' + nhanTH : '')
+        .replace(/2\.5\.TC2b/g, maN || '2.5.TC2b').replace(/9\.A3\.1/g, maA || '9.A3.1');
+      const ta = hdtnDoiChuoi(ta0, locDong);
+      const ig = ta.integration || {};
+      if (nls && maN !== '2.5.TC2b') ig.nlsStd = nls.desc;
+      if (nlai && maA !== '9.A3.1') ig.nlaiStd = nlai.desc;
+      ta.integration = ig;
+      ta.title = 'TIẾT 2: HOẠT ĐỘNG GIÁO DỤC THEO CHỦ ĐỀ';
+      ta.subTitle = 'NỘI DUNG: ' + lessonTitle.toUpperCase();
+      ta.nls = nlsT2 ? nls : null;
+      ta.nlai = nlaiT2 ? nlai : null;
+      if (p.topicActivityNotes && p.topicActivityNotes.trim()) {
+        ta.customNotes = p.topicActivityNotes.trim();
+        ta.activities[1].steps[0].text += '\n+ Nội dung trọng tâm theo ghi chú của GV: ' + p.topicActivityNotes.trim();
+      }
+
+      // ---- Tiết 1 ----
+      const fs = fs0;
+      fs.title = 'TIẾT 1: SINH HOẠT DƯỚI CỜ';
+      if (!laBaiMau && p.flagSaluteTitle) fs.subject = p.flagSaluteTitle.toUpperCase();
+      if (p.flagSaluteNotes && p.flagSaluteNotes.trim()) {
+        fs.customNotes = p.flagSaluteNotes.trim();
+        fs.steps[1].substeps[0].text += '\n- Nội dung trọng tâm theo ghi chú của GV: ' + p.flagSaluteNotes.trim();
+      }
+      if (nls && nls.targets.includes('flagSalute')) { fs.nls = nls; fs.steps[1].substeps[2].text += '\n[NLS] Tích hợp NLS ' + maN + ': ' + nls.desc; }
+      if (nlai && nlai.targets.includes('flagSalute')) { fs.nlai = nlai; fs.steps[1].substeps[2].text += '\n[NLAI] NLAI ' + maA + ': ' + nlai.desc; }
+
+      // ---- Tiết 3 ----
+      const cm = cm0;
+      cm.title = 'TIẾT 3: SINH HOẠT LỚP';
+      cm.subTitle = topic.toUpperCase();
+      if (p.classMeetingNotes && p.classMeetingNotes.trim()) {
+        cm.customNotes = p.classMeetingNotes.trim();
+        cm.steps[2].substeps[0].text += '\nNội dung trọng tâm theo ghi chú của GVCN: ' + p.classMeetingNotes.trim();
+      }
+      if (nls && nls.targets.includes('classMeeting')) { cm.nls = nls; cm.steps[4].substeps[3].text += '\n[NLS] Tích hợp NLS ' + maN + ': ' + nls.desc; }
+      if (nlai && nlai.targets.includes('classMeeting')) { cm.nlai = nlai; cm.steps[4].substeps[3].text += '\n[NLAI] NLAI ' + maA + ': ' + nlai.desc; }
+
+      let go = M.generalObjectives;
+      if (!laBaiMau && typeof cu === 'function') { try { go = cu(p).generalObjectives; } catch (e) {} }
+
+      return {
+        id: 'plan_' + Date.now(),
+        mau: 'tuan1-tb',
+        grade, schoolName, teacherName, departmentName, schoolYear, semester, topic, week, lessonTitle, duration,
+        createdAt: new Date().toLocaleDateString('vi-VN'),
+        generalObjectives: go,
+        includeActivities: p.includeActivities || { flagSalute: true, topicActivity: true, classMeeting: true },
+        flagSalute: fs,
+        topicActivity: ta,
+        classMeeting: cm
+      };
+    }
+
+    // ---------- Dựng HTML đúng bố cục mẫu (dùng chung cho xem trước và Word) ----------
+    function hdtnTaoHtml(plan, pham) {
+      const p = plan || {};
+      const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const DO = '#FF0000', XANH = '#0070C0';
+      const P = (noiDung, st) => '<p style="margin:0 0 3pt 0;' + (st || '') + '">' + noiDung + '</p>';
+      const B = s => '<b>' + s + '</b>';
+      const arr = v => Array.isArray(v) ? v : (v ? [v] : []);
+      // Một dòng chữ: thẻ [NLS]/[NLAI] -> màu; nhãn ngắn trước dấu ":" in đậm (nếu boiNhan)
+      const dong = (raw, boiNhan) => {
+        let s = String(raw || ''), mau = '';
+        if (/^\[NLS\]\s*/.test(s)) { mau = DO; s = s.replace(/^\[NLS\]\s*/, ''); boiNhan = true; }
+        else if (/^\[NLAI\]\s*/.test(s)) { mau = XANH; s = s.replace(/^\[NLAI\]\s*/, ''); boiNhan = true; }
+        let html = esc(s);
+        if (boiNhan) {
+          const m = s.match(/^([-+*•]\s*)?([^:"“]{1,40}):(\s|$)/);
+          if (m && !/^(GV|Giáo viên|HS|Học sinh|Các|Đại diện|Mỗi|Lớp)\b/.test(m[2].trim())) {
+            html = esc(m[1] || '') + B(esc(m[2]) + ':') + esc(s.slice(m[0].length - m[3].length));
+          }
+        }
+        return mau ? '<span style="color:' + mau + '">' + html + '</span>' : html;
+      };
+      const nhieuDong = (txt, boiNhan, st) => String(txt || '').split('\n').filter(x => x.trim()).map(d => P(dong(d, boiNhan), st)).join('');
+      const gach = (ds, st) => arr(ds).map(x => P('- ' + dong(x, true), 'text-align:justify;' + (st || ''))).join('');
+      const nhan = (label, txt) => P(B(esc(label)) + ' ' + dong(txt, false), 'text-align:justify;');
+      const TD = 'border:1px solid #000;padding:4pt 5pt;vertical-align:top;';
+      const bang2 = (h1, h2, w1, nen, chuNen, hang) =>
+        '<table style="width:100%;border-collapse:collapse;margin:4pt 0 8pt 0;" cellpadding="0" cellspacing="0"><tr>' +
+        '<td style="' + TD + 'width:' + w1 + '%;text-align:center;background:' + nen + ';color:' + chuNen + ';"><b>' + h1 + '</b></td>' +
+        '<td style="' + TD + 'text-align:center;background:' + nen + ';color:' + chuNen + ';"><b>' + h2 + '</b></td></tr>' +
+        hang.map(([a, b]) => '<tr><td style="' + TD + 'text-align:justify;">' + a + '</td><td style="' + TD + 'text-align:justify;">' + b + '</td></tr>').join('') + '</table>';
+      const bangPhieu = rows => {
+        if (!rows || !rows.length) return '';
+        return '<table style="width:100%;border-collapse:collapse;margin:4pt 0 8pt 0;" cellpadding="0" cellspacing="0">' + rows.map((r, i) =>
+          '<tr>' + r.map(o => '<td colspan="' + (o.span || 1) + '" style="' + TD + (i === 0 ? 'background:#D9E2F3;text-align:center;font-weight:bold;' : '') + '">' +
+            (String(o.t || '').split('\n').map(d => esc(d)).join('<br>') || '&nbsp;') + '</td>').join('') + '</tr>').join('') + '</table>';
+      };
+      const phuLuc = (ds, canGiua) => arr(ds).map(a =>
+        P(B(esc(a.heading || a.title)), canGiua ? 'text-align:center;margin-top:6pt;' : 'margin-top:6pt;') +
+        arr(a.lines).map((d, i) => P(/^\(/.test(d) ? '<i>' + esc(d) + '</i>' : dong(d, true), 'text-align:' + (/^\(/.test(d) && canGiua === false ? 'left' : 'justify') + ';')).join('') +
+        bangPhieu(a.table) + arr(a.after).map(d => P(esc(d), 'text-align:justify;')).join('')).join('');
+      // Thân một hoạt động dạng Tiết 1 (kieu 1) / Tiết 2 (kieu 2)
+      const oHoatDong = (hd, i, kieu) => {
+        const sao = kieu === 2 ? '* ' : '';
+        const gachB = kieu === 2 ? '- ' : '';
+        let h = P(B(esc((i + 1) + '. ' + String(hd.name || '').replace(/^\d+\.\s*/, ''))));
+        if (hd.objective) h += P(B(sao + 'Mục tiêu:') + ' ' + dong(hd.objective, false), 'text-align:justify;');
+        if (hd.method) h += P(B(sao + 'Phương pháp thực hiện:') + ' ' + dong(hd.method, false), 'text-align:justify;');
+        h += P(B(sao + 'Tổ chức thực hiện:'));
+        const bs = hd.substeps || hd.steps;
+        if (Array.isArray(bs) && bs.length) {
+          bs.forEach(b => { h += P(B(esc(gachB + String(b.stepTitle || '').replace(/[:.]\s*$/, '')))) + nhieuDong(b.text, kieu === 2, 'text-align:justify;'); });
+        } else if (hd.action) h += nhieuDong(hd.action, kieu === 2, 'text-align:justify;');
+        return h;
+      };
+      const oSanPham = t => nhieuDong(t, false, 'text-align:justify;');
+      const coTiet = k => (!pham || pham === 'ALL' || pham === k) && (p.includeActivities ? p.includeActivities[({ SHDC: 'flagSalute', HDGD: 'topicActivity', SHL: 'classMeeting' })[k]] !== false : true);
+      const XANHDAM = '#1E3A8A';
+      let h = '';
+
+      // ---- KHUNG ĐẦU TRANG (3 dòng, không viền) ----
+      const td0 = 'padding:2pt 4pt;vertical-align:top;text-align:center;color:' + XANHDAM + ';font-weight:bold;border:none;';
+      h += '<table style="width:100%;border-collapse:collapse;border:none;margin-bottom:6pt;" cellpadding="0" cellspacing="0">' +
+        '<tr><td style="' + td0 + 'width:42%;">' + esc(String(p.schoolName || '').toUpperCase()) + '</td><td style="' + td0 + '">GIÁO ÁN HOẠT ĐỘNG TRẢI NGHIỆM ' + esc(p.grade) + '</td></tr>' +
+        '<tr><td style="' + td0 + '">Họ và tên GV: ' + esc(p.teacherName) + '<br>' + esc(p.departmentName) + '</td><td style="' + td0 + '">Năm học: ' + esc(p.schoolYear) + '<br>' + esc(String(p.semester || 'Học kỳ: I').replace(/\s*[-–•]\s*Tuần.*$/i, '')) + ' - ' + esc(p.week) + '</td></tr>' +
+        '<tr><td colspan="2" style="' + td0 + 'padding-top:6pt;">' + esc(String(p.topic || '').toUpperCase()) + '<br>(' + esc(p.week) + ')</td></tr></table>';
+      const soCD = (String(p.topic || '').match(/CHỦ ĐỀ\s*\d+/i) || ['CHỦ ĐỀ'])[0].toUpperCase();
+      const go = p.generalObjectives || {};
+      if (!pham || pham === 'ALL') {
+        h += P(B('MỤC TIÊU CHUNG CỦA ' + esc(soCD)), 'color:#1E40AF;margin-top:6pt;');
+        h += P(B('• Kiến thức:') + ' ' + esc(arr(go.knowledge).join(' ')), 'text-align:justify;');
+        h += P(B('• Phẩm chất:') + ' ' + esc(arr(go.qualities).join(' ')), 'text-align:justify;');
+        h += P(B('• Năng lực:') + ' ' + esc(arr(go.competencies).join(' ')), 'text-align:justify;');
+      }
+
+      // ---- TIẾT 1 ----
+      const fs = p.flagSalute;
+      if (fs && coTiet('SHDC')) {
+        const od = fs.objectivesDetail || {}, eq = fs.equipmentDetail || {};
+        h += P(B('TIẾT 1: SINH HOẠT DƯỚI CỜ'), 'text-align:center;margin-top:12pt;');
+        h += P(B('CHỦ ĐỀ: ' + esc(String(fs.subject || fs.subTitle || '').replace(/^CHỦ ĐỀ:\s*/i, '').toUpperCase())), 'text-align:center;');
+        if (fs.note) h += P(esc(fs.note), 'text-align:center;');
+        h += P(B('I. MỤC TIÊU TIẾT HỌC'), 'margin-top:6pt;');
+        h += P(B('1. Về kiến thức')) + gach(od.knowledge);
+        h += P(B('2. Về năng lực')) + gach(od.competencies);
+        h += P(B('3. Về phẩm chất')) + gach(od.qualities);
+        h += P(B('II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU'), 'margin-top:6pt;');
+        h += P(B('1. ' + esc(fs.teacherLabel || 'Đối với Giáo viên'))) + gach(eq.teacher);
+        h += P(B('2. Đối với học sinh')) + gach(eq.students);
+        h += P(B('III. TIẾN TRÌNH TỔ CHỨC HOẠT ĐỘNG'), 'margin-top:6pt;');
+        h += bang2('HOẠT ĐỘNG CỦA GIÁO VIÊN VÀ HỌC SINH', 'DỰ KIẾN SẢN PHẨM', 74, '#ffffff', '#000', arr(fs.steps).map((s, i) => [oHoatDong(s, i, 1), oSanPham(s.product)]));
+        if (arr(fs.appendix).length) {
+          h += P(B('IV. ' + esc(fs.appendixHeading || 'GỢI Ý PHIẾU HỌC TẬP / CÂU HỎI TƯƠNG TÁC (Phụ lục)')), 'margin-top:6pt;');
+          h += phuLuc(fs.appendix, false);
+        }
+      }
+
+      // ---- TIẾT 2 ----
+      const ta = p.topicActivity;
+      if (ta && coTiet('HDGD')) {
+        const od = ta.objectivesDetail || {}, eq = ta.equipmentDetail || {}, ig = ta.integration || {};
+        h += P(B('TIẾT 2: HOẠT ĐỘNG GIÁO DỤC THEO CHỦ ĐỀ'), 'text-align:center;color:#1F4E79;margin-top:14pt;');
+        h += P(B(esc(ta.subTitle || ('NỘI DUNG: ' + String(p.lessonTitle || '').toUpperCase())).replace(/^NỘI DUNG TRỌNG TÂM:/, 'NỘI DUNG:')), 'text-align:center;');
+        h += P(B('I. MỤC TIÊU TIẾT HỌC'), 'margin-top:6pt;');
+        h += P(B('1. Về kiến thức và năng lực đặc thù:') + ' ' + esc(arr(od.knowledge).join(' ')), 'text-align:justify;');
+        if (ta.nls || ta.nlai) {
+          h += P(B('2. Về năng lực tích hợp (' + [ta.nls && 'NLS', ta.nlai && 'NLAI'].filter(Boolean).join(' & ') + '):'));
+          const khoi = (o, std, use, goal, mau) => {
+            const ma = o.code.replace(/^(NLS|NLAI|NL\s*AI)\s*/i, '');
+            return P('- ' + esc(ma) + ' – ' + esc(std || o.desc) + (use ? ': ' + esc(use) : ''), 'color:' + mau + ';text-align:justify;') +
+              (goal ? P(B('- Mục tiêu tích hợp:') + ' ' + esc(goal), 'color:' + mau + ';text-align:justify;') : '');
+          };
+          if (ta.nls) h += khoi(ta.nls, ig.nlsStd, ig.nlsUse, ig.nlsGoal, DO);
+          if (ta.nlai) h += khoi(ta.nlai, ig.nlaiStd, ig.nlaiUse, ig.nlaiGoal, XANH);
+          h += P(B('3. Về phẩm chất:') + ' ' + esc(arr(od.qualities).join(' ')), 'text-align:justify;');
+        } else {
+          h += P(B('2. Về phẩm chất:') + ' ' + esc(arr(od.qualities).join(' ')), 'text-align:justify;');
+        }
+        h += P(B('II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU'), 'margin-top:6pt;');
+        h += P(B('• Đối với Giáo viên:') + ' ' + esc(arr(eq.teacher).join(' ')), 'text-align:justify;');
+        h += P(B('• Đối với Học sinh:') + ' ' + esc(arr(eq.students).join(' ')), 'text-align:justify;');
+        h += P(B('III. TIẾN TRÌNH TỔ CHỨC HOẠT ĐỘNG DẠY HỌC'), 'margin-top:6pt;');
+        h += bang2('HOẠT ĐỘNG CỦA GV VÀ HS', 'DỰ KIẾN SẢN PHẨM', 66, '#1F4E79', '#ffffff', arr(ta.activities).map((a, i) => [oHoatDong(a, i, 2), oSanPham(a.product)]));
+        if (arr(ta.appendix).length) { h += P(B('IV. PHỤ LỤC'), 'margin-top:6pt;') + phuLuc(ta.appendix, true); }
+      }
+
+      // ---- TIẾT 3 ----
+      const cm = p.classMeeting;
+      if (cm && coTiet('SHL')) {
+        const od = cm.objectivesDetail || {}, eq = cm.equipmentDetail || {};
+        h += P(B('TIẾT 3: SINH HOẠT LỚP'), 'text-align:center;margin-top:14pt;');
+        h += P(B(esc(String(cm.subTitle && !/^CHỦ ĐỀ: BÁO CÁO/.test(cm.subTitle) ? cm.subTitle : p.topic || '').toUpperCase())), 'text-align:center;color:#C00000;');
+        if (cm.contentLine) h += P(esc(cm.contentLine), 'text-align:center;');
+        h += P(B('I. MỤC TIÊU'), 'margin-top:6pt;');
+        let so = 1;
+        if (arr(od.requirements).length) { h += P(B((so++) + '. Yêu cầu cần đạt:')) + gach(od.requirements); }
+        h += P(B((so++) + '. Năng lực')) + gach(od.competencies);
+        h += P(B((so++) + '. Phẩm chất:') + ' ' + esc(arr(od.qualities).join(' ')), 'text-align:justify;');
+        h += P(B('II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU'), 'margin-top:6pt;');
+        h += P(B('Giáo viên:') + ' ' + esc(arr(eq.teacher).join(' ')), 'text-align:justify;');
+        h += P(B('Học sinh:') + ' ' + esc(arr(eq.students).join(' ')), 'text-align:justify;');
+        h += P(B('III. TIẾN TRÌNH TỔ CHỨC HOẠT ĐỘNG'), 'margin-top:6pt;');
+        arr(cm.steps).forEach((s, i) => {
+          const ten = String(s.name || '').replace(/^\d+\.\s*/, '');
+          h += P(B(esc(/^Hoạt động/.test(ten) ? ten : 'Hoạt động ' + (i + 1) + '. ' + ten)), 'color:#1F3864;margin-top:6pt;');
+          if (s.objective) h += P(B('a) Mục tiêu:') + ' ' + dong(s.objective, false), 'text-align:justify;');
+          h += P(B('b) Tổ chức thực hiện:'));
+          let trai = '';
+          if (Array.isArray(s.substeps) && s.substeps.length) {
+            s.substeps.forEach(b => {
+              const ds = String(b.text || '').split('\n').filter(x => x.trim());
+              trai += P(B(esc(String(b.stepTitle || '').replace(/[:.]\s*$/, '')) + ':') + ' ' + dong(ds[0] || '', false), 'text-align:justify;') +
+                ds.slice(1).map(d => P(dong(d, true), 'text-align:justify;')).join('');
+            });
+          } else trai = nhieuDong(s.action, true, 'text-align:justify;');
+          h += bang2('HOẠT ĐỘNG CỦA GV – HS', 'DỰ KIẾN SẢN PHẨM', 63, '#D9E2F3', '#000', [[trai, oSanPham(s.product)]]);
+        });
+        const ck = cm.commitmentA0;
+        if (arr(cm.appendix).length || ck) {
+          h += P(B('IV. ' + esc(cm.appendixHeading || 'PHỤ LỤC – PHIẾU HỌC TẬP')), 'margin-top:8pt;');
+          h += phuLuc(cm.appendix, true);
+          if (ck) {
+            h += P(B(esc(ck.heading || ck.title)), 'text-align:center;margin-top:6pt;');
+            if (ck.intro) h += P(esc(ck.intro), 'text-align:justify;');
+            h += arr(ck.rules).map((r, i) => P((i + 1) + '. ' + esc(String(r).replace(/^Điều\s*\d+[^:]*:\s*/, '')), 'text-align:justify;')).join('');
+            if (ck.footer) h += P(esc(ck.footer), 'text-align:center;margin-top:6pt;');
+          }
+        }
+      }
+      h += P('<i>✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng.</i>', 'margin-top:10pt;color:#555;');
+      return h;
+    }
+
+    function hdtnXuatWord(plan) {
+      const p = plan;
+      const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' +
+        String(p.lessonTitle || 'Giao an').replace(/</g, '') + '</title><style>@page WordSection1{size:21cm 29.7cm;margin:1.5cm 2cm 1.75cm 2.5cm}div.WordSection1{page:WordSection1}' +
+        'body{font-family:"Times New Roman";font-size:13pt;line-height:1.3}p{margin:0 0 3pt 0}td{font-family:"Times New Roman";font-size:13pt}</style></head>' +
+        '<body><div class="WordSection1">' + hdtnTaoHtml(p, 'ALL') + '</div></body></html>';
+      const blob = new Blob(['\ufeff', doc], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = ('Giao_an_HDTN_' + p.grade + '_' + String(p.week || '').replace(/\s+/g, '_')).replace(/[\\/:*?"<>|]+/g, '_') + '.doc';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    function synthesizeHdtnPlan(p) { return hdtnTuMau(p, synthesizeHdtnPlanCu); }
+    function synthesizeHdtnPlanCu(p) {
       const grade = p.grade || '9';
       const topic = p.topic || `CHỦ ĐỀ 1: EM VỚI NHÀ TRƯỜNG`;
       const lessonTitle = p.lessonTitle || 'Tôn trọng sự khác biệt và sống hài hòa với bạn bè, thầy cô';
@@ -2911,7 +3205,7 @@
       passedCount++;
 
       // 8. Tiết 2 đủ 4 hoạt động 5512
-      if (plan.topicActivity?.activities?.length === 4) {
+      if (plan.topicActivity?.activities?.length >= 4) {
         details.push({ id: 8, criterion: 'Tiết 2: Cột 1 đầy đủ 4 hoạt động sư phạm chuẩn 5512', status: 'passed', detail: 'Chuỗi 4 hoạt động liên hoàn: Khởi động -> Khám phá - Kết nối -> Thực hành - Luyện tập -> Vận dụng.' });
         passedCount++;
       } else {
@@ -3739,7 +4033,7 @@
           subject: 'Hoạt động trải nghiệm, hướng nghiệp',
           gradeLevel: 'Lớp 9',
           isDefault: true,
-          desc: 'Khung đầu trang 2 cột, Phần A Mục tiêu chung, Tiết 1 SHDC tại lớp (chia 6 nhóm), Tiết 2 HĐGD Bảng 2 cột 5512, Tiết 3 SHL 5 bước và Ký cam kết A0.'
+          desc: 'Đúng mẫu Tuần 1 của tổ: khung đầu 3 dòng, Mục tiêu chung chủ đề, Tiết 1 SHDC 5 hoạt động + phiếu 6 nhóm, Tiết 2 HĐGD bảng 2 cột (NLS đỏ, NLAI xanh), Tiết 3 SHL từng hoạt động a) b) + phụ lục phiếu & khung cam kết.'
         },
         {
           id: 'template-cv5512-monhoc-chung',
@@ -3943,7 +4237,7 @@
             (hdtnCreationMode === 'edit_old' ? '\nĐây là nâng cấp giáo án cũ: giữ cách dạy của thầy cô, chỉ sửa cho đúng bài, đủ ý và rõ hơn.' : '');
           const TEN = { generalObjectives: 'Mục tiêu chung của chủ đề', flagSalute: 'Tiết 1 – Sinh hoạt dưới cờ tổ chức tại lớp, lớp chia 6 nhóm', topicActivity: 'Tiết 2 – Hoạt động giáo dục theo chủ đề (Khởi động – Khám phá – Luyện tập – Vận dụng)', classMeeting: 'Tiết 3 – Sinh hoạt lớp, có bản cam kết A0' };
           const phan = ['generalObjectives', ...['flagSalute', 'topicActivity', 'classMeeting'].filter(k => hdtnIncludeActivities[k])];
-          const kq = await Promise.all(phan.map(k => window.AI.vietLaiKhuon(khuon[k], { boiCanh, yeuCau: 'Phần đang viết: ' + TEN[k] + '.', parts })));
+          const kq = await Promise.all(phan.map(k => window.AI.vietLaiKhuon(khuon[k], { boiCanh, yeuCau: 'Phần đang viết: ' + TEN[k] + '. Khuôn này là giáo án mẫu của tổ (bài Tuần 1): giữ nguyên số hoạt động, 4 bước mỗi hoạt động, thời lượng từng hoạt động; dòng bắt đầu bằng "- " hoặc "+ " giữ dấu đó; nhãn đầu dòng (VD "Tình huống 1:", "Năng lực chung:") giữ dạng "Nhãn: nội dung"; phiếu học tập, câu hỏi, tình huống phải đổi cho đúng bài mới; ô trống để HS điền giữ dấu chấm.', parts })));
           const ban = JSON.parse(JSON.stringify(khuon));
           phan.forEach((k, i) => { ban[k] = kq[i]; });
           ban.nguonAI = window.AI.moHinhDangDung();
@@ -4245,252 +4539,8 @@
 
       const handleExportHdtnDoc = () => {
         if (!currentHdtnPlan) return;
-        const p = currentHdtnPlan;
-        
-        let htmlDoc = '<!DOCTYPE html>\n<' + `html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<title>${p.lessonTitle}</title>
-<style>
-  body { font-family: 'Times New Roman', serif; font-size: 13pt; line-height: 1.35; color: #000; }
-  h1 { font-size: 15pt; text-align: center; text-transform: uppercase; font-weight: bold; margin: 12pt 0 4pt 0; }
-  h2 { font-size: 13.5pt; text-transform: uppercase; font-weight: bold; margin: 12pt 0 4pt 0; }
-  h3 { font-size: 13pt; font-weight: bold; margin: 8pt 0 3pt 0; }
-  table.header-table { width: 100%; border-collapse: collapse; margin-bottom: 12pt; border: none; }
-  table.header-table td { vertical-align: top; font-size: 12pt; border: none; padding: 2pt 4pt; }
-  table.content-table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
-  table.content-table th, table.content-table td { border: 1pt solid #000; padding: 6pt; vertical-align: top; font-size: 12pt; }
-  table.content-table th { background-color: #f2f2f2; text-align: center; font-weight: bold; }
-  .nls-tag { color: #dc2626; font-weight: bold; }
-  .nlai-tag { color: #2563eb; font-weight: bold; }
-  .center { text-align: center; }
-  .bold { font-weight: bold; }
-  .italic { font-style: italic; }
-</style>
-</head>
-<body>
-  <!-- KHUNG ĐẦU TRANG 2 CỘT CHUẨN MẪU TỊNH BIÊN -->
-  <table class="header-table">
-    <tr>
-      <td style="width: 50%;">
-        <div class="bold center">${p.schoolName}</div>
-        <div class="center">${p.departmentName}</div>
-      </td>
-      <td style="width: 50%;">
-        <div class="bold center">GIÁO ÁN HOẠT ĐỘNG TRẢI NGHIỆM ${p.grade}</div>
-        <div class="center">Họ và tên GV: <strong>${p.teacherName}</strong></div>
-        <div class="center">Năm học: ${p.schoolYear} • ${p.semester}</div>
-      </td>
-    </tr>
-  </table>
-
-  <h1>${p.topic} (${p.week})</h1>
-  <div class="center bold" style="font-size: 13.5pt; margin-bottom: 6pt;">BÀI: ${p.lessonTitle.toUpperCase()}</div>
-  <div class="center italic" style="margin-bottom: 14pt;">Thời lượng: ${p.duration}</div>
-
-  <h2>PHẦN A. MỤC TIÊU CHUNG CỦA CHỦ ĐỀ</h2>
-  <p><span class="bold">• Kiến thức:</span></p>
-  <ul>
-    ${p.generalObjectives.knowledge.map(k => `<li>${k}</li>`).join('')}
-  </ul>
-  <p><span class="bold">• Phẩm chất:</span></p>
-  <ul>
-    ${p.generalObjectives.qualities.map(q => `<li>${q}</li>`).join('')}
-  </ul>
-  <p><span class="bold">• Năng lực:</span></p>
-  <ul>
-    ${p.generalObjectives.competencies.map(c => `<li>${c}</li>`).join('')}
-  </ul>
-
-  <h2>PHẦN B. THIẾT KẾ TIẾN TRÌNH CÁC TIẾT DẠY</h2>
-
-  <!-- TIẾT 1 -->
-  ${p.includeActivities?.flagSalute !== false ? `
-  <h3>${p.flagSalute.title}</h3>
-  <div class="italic bold">${p.flagSalute.subTitle}</div>
-  <div class="italic" style="margin-bottom: 6pt;">${p.flagSalute.note}</div>
-  ${p.flagSalute.nls ? `<div class="nls-tag" style="margin-bottom: 4pt;">[NLS] - ${p.flagSalute.nls.title} (${p.flagSalute.nls.code}): ${p.flagSalute.nls.desc}</div>` : ''}
-  ${p.flagSalute.nlai ? `<div class="nlai-tag" style="margin-bottom: 6pt;">[NLAI] - ${p.flagSalute.nlai.title} (${p.flagSalute.nlai.code}): ${p.flagSalute.nlai.desc}</div>` : ''}
-  
-  <p class="bold">I. Mục tiêu tiết học:</p>
-  ${p.flagSalute.objectivesDetail ? `
-    <p><span class="bold">1. Kiến thức:</span></p>
-    <ul>${p.flagSalute.objectivesDetail.knowledge.map(k => `<li>${k}</li>`).join('')}</ul>
-    <p><span class="bold">2. Năng lực:</span></p>
-    <ul>${p.flagSalute.objectivesDetail.competencies.map(c => `<li>${c}</li>`).join('')}</ul>
-    <p><span class="bold">3. Phẩm chất:</span></p>
-    <ul>${p.flagSalute.objectivesDetail.qualities.map(q => `<li>${q}</li>`).join('')}</ul>
-  ` : `<p>${p.flagSalute.objectives}</p>`}
-
-  <p class="bold">II. Thiết bị dạy học và học liệu:</p>
-  ${p.flagSalute.equipmentDetail ? `
-    <p><span class="bold">1. Đối với giáo viên:</span></p>
-    <ul>${p.flagSalute.equipmentDetail.teacher.map(t => `<li>${t}</li>`).join('')}</ul>
-    <p><span class="bold">2. Đối với học sinh:</span></p>
-    <ul>${p.flagSalute.equipmentDetail.students.map(s => `<li>${s}</li>`).join('')}</ul>
-  ` : `<p>${p.flagSalute.equipment}</p>`}
-
-  <p class="bold">III. Tiến trình tổ chức hoạt động tại phòng học (Cả lớp chia thành 6 nhóm):</p>
-  <table class="content-table">
-    <thead>
-      <tr>
-        <th style="width: 65%;">HOẠT ĐỘNG CỦA GIÁO VIÊN VÀ HỌC SINH</th>
-        <th style="width: 35%;">DỰ KIẾN SẢN PHẨM</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${p.flagSalute.steps.map(s => `
-        <tr>
-          <td>
-            <div class="bold" style="margin-bottom: 4pt;">${s.name}</div>
-            <div class="italic" style="margin-bottom: 2pt;">* Mục tiêu: ${s.objective}</div>
-            <div class="italic" style="margin-bottom: 4pt;">* Phương pháp: ${s.method}</div>
-            <div>${s.action.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}</div>
-          </td>
-          <td>${s.product.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}</td>
-        </tr>
-      `).join('')}
-    </tbody>
-  </table>
-  ` : ''}
-
-  <!-- TIẾT 2 -->
-  ${p.includeActivities?.topicActivity !== false ? `
-  <h3 style="page-break-before: always;">${p.topicActivity.title}</h3>
-  <div class="bold italic" style="margin-bottom: 8pt;">${p.topicActivity.subTitle}</div>
-  
-  <p class="bold">I. Mục tiêu tiết học:</p>
-  ${p.topicActivity.objectivesDetail ? `
-    <p><span class="bold">1. Kiến thức & năng lực đặc thù:</span></p>
-    <ul>${p.topicActivity.objectivesDetail.knowledge.map(k => `<li>${k}</li>`).join('')}</ul>
-    <p><span class="bold">2. Năng lực tích hợp (NLS & NLAI):</span></p>
-    <ul>
-      ${p.topicActivity.nls ? `<li><span class="nls-tag">[NLS] - ${p.topicActivity.nls.title} (${p.topicActivity.nls.code}):</span> ${p.topicActivity.nls.desc}</li>` : ''}
-      ${p.topicActivity.nlai ? `<li><span class="nlai-tag">[NLAI] - ${p.topicActivity.nlai.title} (${p.topicActivity.nlai.code}):</span> ${p.topicActivity.nlai.desc}</li>` : ''}
-    </ul>
-    <p><span class="bold">3. Phẩm chất:</span></p>
-    <ul>${p.topicActivity.objectivesDetail.qualities.map(q => `<li>${q}</li>`).join('')}</ul>
-  ` : `
-    ${p.topicActivity.nls ? `<div class="nls-tag" style="margin-bottom: 4pt;">[NLS] - ${p.topicActivity.nls.title} (${p.topicActivity.nls.code}): ${p.topicActivity.nls.desc}</div>` : ''}
-    ${p.topicActivity.nlai ? `<div class="nlai-tag" style="margin-bottom: 8pt;">[NLAI] - ${p.topicActivity.nlai.title} (${p.topicActivity.nlai.code}): ${p.topicActivity.nlai.desc}</div>` : ''}
-  `}
-
-  <p class="bold">II. Thiết bị dạy học và học liệu:</p>
-  ${p.topicActivity.equipmentDetail ? `
-    <p><span class="bold">1. Đối với giáo viên:</span></p>
-    <ul>${p.topicActivity.equipmentDetail.teacher.map(t => `<li>${t}</li>`).join('')}</ul>
-    <p><span class="bold">2. Đối với học sinh:</span></p>
-    <ul>${p.topicActivity.equipmentDetail.students.map(s => `<li>${s}</li>`).join('')}</ul>
-  ` : `<p>${p.topicActivity.equipment || 'GV: Kế hoạch bài dạy, bài giảng trình chiếu, phiếu học tập. HS: SGK, sổ tay ghi chép.'}</p>`}
-
-  <p class="bold">III. Tiến trình tổ chức hoạt động dạy học (Chuẩn 4 bước Công văn 5512 - 5 hoạt động):</p>
-  <table class="content-table">
-    <thead>
-      <tr>
-        <th style="width: 65%;">HOẠT ĐỘNG CỦA GV VÀ HS</th>
-        <th style="width: 35%;">DỰ KIẾN SẢN PHẨM</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${p.topicActivity.activities.map(act => `
-        <tr>
-          <td>
-            <div class="bold" style="margin-bottom: 4pt; font-size: 12.5pt;">${act.name}</div>
-            <div class="italic" style="margin-bottom: 2pt;">* Mục tiêu: ${act.objective}</div>
-            <div class="italic" style="margin-bottom: 4pt;">* Phương pháp: ${act.method}</div>
-            <div class="bold" style="margin-top: 4pt;">* Tổ chức thực hiện:</div>
-            ${act.steps.map(st => `
-              <div style="margin-top: 4pt;">
-                <span class="bold">${st.stepTitle}:</span> 
-                ${st.text.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}
-              </div>
-            `).join('')}
-          </td>
-          <td>${act.product.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}</td>
-        </tr>
-      `).join('')}
-    </tbody>
-  </table>
-  ` : ''}
-
-  <!-- TIẾT 3 -->
-  ${p.includeActivities?.classMeeting !== false ? `
-  <h3 style="page-break-before: always;">${p.classMeeting.title}</h3>
-  <div class="bold italic" style="margin-bottom: 4pt;">${p.classMeeting.subTitle}</div>
-  <div class="italic" style="margin-bottom: 8pt;">${p.classMeeting.note}</div>
-  
-  <p class="bold">I. Mục tiêu tiết học:</p>
-  ${p.classMeeting.objectivesDetail ? `
-    <p><span class="bold">1. Năng lực:</span></p>
-    <ul>${p.classMeeting.objectivesDetail.competencies.map(c => `<li>${c}</li>`).join('')}</ul>
-    <p><span class="bold">2. Phẩm chất:</span></p>
-    <ul>${p.classMeeting.objectivesDetail.qualities.map(q => `<li>${q}</li>`).join('')}</ul>
-  ` : `<p>${p.classMeeting.objectives}</p>`}
-
-  <p class="bold">II. Thiết bị dạy học và học liệu:</p>
-  ${p.classMeeting.equipmentDetail ? `
-    <p><span class="bold">1. Đối với giáo viên:</span></p>
-    <ul>${p.classMeeting.equipmentDetail.teacher.map(t => `<li>${t}</li>`).join('')}</ul>
-    <p><span class="bold">2. Đối với học sinh:</span></p>
-    <ul>${p.classMeeting.equipmentDetail.students.map(s => `<li>${s}</li>`).join('')}</ul>
-  ` : `<p>${p.classMeeting.equipment}</p>`}
-
-  <p class="bold">III. Tiến trình 5 bước tổ chức Sinh hoạt lớp:</p>
-  <table class="content-table">
-    <thead>
-      <tr>
-        <th style="width: 65%;">HOẠT ĐỘNG CỦA GV VÀ HS</th>
-        <th style="width: 35%;">DỰ KIẾN SẢN PHẨM</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${p.classMeeting.steps.map(s => `
-        <tr>
-          <td>
-            <div class="bold" style="margin-bottom: 4pt;">${s.name}</div>
-            <div class="italic" style="margin-bottom: 2pt;">* Mục tiêu: ${s.objective}</div>
-            <div class="italic" style="margin-bottom: 4pt;">* Phương pháp: ${s.method}</div>
-            <div>${s.action.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}</div>
-          </td>
-          <td>${s.product.replace(/\[NLS\]/g, '<span class="nls-tag">[NLS]</span>').replace(/\[NLAI\]/g, '<span class="nlai-tag">[NLAI]</span>').replace(/\n/g, '<br/>')}</td>
-        </tr>
-      `).join('')}
-    </tbody>
-  </table>
-
-  <!-- BẢN CAM KẾT VĂN HÓA LỚP HỌC KHỔ A0 -->
-  <div style="margin-top: 18pt; padding: 14pt; border: 2pt solid #047857; background-color: #f0fdf4;">
-    <div class="bold center" style="font-size: 14pt; color: #065f46;">${p.classMeeting.commitmentA0.title}</div>
-    <div class="center italic bold" style="margin-bottom: 10pt; color: #047857;">Đơn vị: ${p.classMeeting.commitmentA0.school}</div>
-    <ul style="line-height: 1.6;">
-      ${p.classMeeting.commitmentA0.rules.map(r => `<li><strong>${r}</strong></li>`).join('')}
-    </ul>
-    <table class="header-table" style="margin-top: 18pt;">
-      <tr>
-        <td class="center bold" style="width: 50%;">
-          ĐẠI DIỆN HỌC SINH LỚP ${p.grade}<br/>
-          <span class="italic" style="font-weight: normal; font-size: 11pt;">(Lớp trưởng, Bí thư, Tổ trưởng ký tên & in dấu vân tay màu)</span><br/><br/><br/>
-          <span style="color: #047857; font-weight: bold;">[Đã ký tên & in dấu vân tay màu]</span>
-        </td>
-        <td class="center bold" style="width: 50%;">
-          GIÁO VIÊN CHỦ NHIỆM<br/>
-          <span class="italic" style="font-weight: normal; font-size: 11pt;">(Ký xác nhận ở vị trí trung tâm)</span><br/><br/><br/>
-          <strong style="font-size: 13pt;">${p.teacherName}</strong>
-        </td>
-      </tr>
-    </table>
-  </div>
-  ` : ''}
-` + '<' + '/body>\n<' + '/html>';
-        const blob = new Blob([htmlDoc], { type: 'application/msword;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `GiaoAn_HDTN_Lop${p.grade}_${p.week.replace(/\s+/g, '_')}_${p.teacherName.replace(/\s+/g, '_')}.doc`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showHdtnToast('Đã xuất Kế hoạch bài dạy chuẩn Word (.doc) thành công!');
+        hdtnXuatWord(currentHdtnPlan);
+        showHdtnToast('Đã xuất giáo án Word đúng mẫu Tuần 1 (.doc). Bản nháp — thầy cô duyệt trước khi dùng.');
       };
  // 'MATERIALS', 'STATS', 'DATABASE_VIEW'
       const [lessons, setLessons] = useState(INITIAL_LESSONS);
@@ -6321,7 +6371,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                       <div>
                         <span className="font-bold">Mẫu giáo án đang áp dụng: </span>
                         <span className="font-extrabold text-blue-700">Mẫu chuẩn THCS Tịnh Biên</span>
-                        <span className="text-slate-600 ml-1.5 font-medium">(Bố cục 2 cột đầu trang, Mục tiêu A-B-C, Tiết 1 SHDC tại lớp 6 nhóm, Tiết 2 HĐGD Bảng 2 cột 5512, Tiết 3 SHL &amp; Cam kết A0)</span>
+                        <span className="text-slate-600 ml-1.5 font-medium">(Đúng GA Tuần 1 của tổ: khung đầu 3 dòng, Mục tiêu chung chủ đề, Tiết 1 SHDC 5 hoạt động + phiếu 6 nhóm, Tiết 2 bảng 2 cột NLS đỏ – NLAI xanh, Tiết 3 SHL a) b) + phụ lục phiếu &amp; khung cam kết)</span>
                       </div>
                     </div>
                     <button
@@ -7205,404 +7255,9 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         </div>
                       </div>
 
-                      {/* KHUNG THÔNG TIN ĐẦU TRANG 2 CỘT CHUẨN MẪU TỊNH BIÊN */}
-                      <div className="grid grid-cols-2 gap-4 pb-4 border-b-2 border-slate-800 text-xs md:text-sm">
-                        <div className="text-center font-bold space-y-1">
-                          <div className="uppercase tracking-wide text-slate-900">{currentHdtnPlan.schoolName}</div>
-                          <div className="font-medium text-slate-700">{currentHdtnPlan.departmentName}</div>
-                        </div>
-                        <div className="text-center space-y-1">
-                          <div>Họ và tên GV: <strong className="text-emerald-900 font-bold">{currentHdtnPlan.teacherName}</strong></div>
-                          <div className="text-slate-600">Năm học: <strong>{currentHdtnPlan.schoolYear}</strong> • <strong>{currentHdtnPlan.semester}</strong></div>
-                        </div>
-                      </div>
-
-                      {/* TIÊU ĐỀ BÀI CĂN GIỮA */}
-                      <div className="text-center space-y-1 py-2">
-                        <h1 className="text-lg md:text-xl font-extrabold text-slate-900 uppercase tracking-wide">
-                          {currentHdtnPlan.topic} ({currentHdtnPlan.week})
-                        </h1>
-                        <p className="text-sm md:text-base font-bold text-emerald-800 uppercase">
-                          BÀI: {currentHdtnPlan.lessonTitle}
-                        </p>
-                        <p className="text-xs italic text-slate-500">
-                          Thời lượng: {currentHdtnPlan.duration}
-                        </p>
-                      </div>
-
-                      {/* PHẦN A. MỤC TIÊU CHUNG CỦA CHỦ ĐỀ */}
-                      <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs md:text-sm space-y-2.5">
-                        <h2 className="font-bold text-slate-900 uppercase text-xs md:text-sm tracking-wider flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                          <span>PHẦN A. MỤC TIÊU CHUNG CỦA CHỦ ĐỀ</span>
-                        </h2>
-                        
-                        <div className="space-y-1.5 pl-3">
-                          <div>
-                            <span className="font-bold text-slate-800">• Kiến thức: </span>
-                            <span className="text-slate-700">{currentHdtnPlan.generalObjectives.knowledge.join(' ')}</span>
-                          </div>
-                          <div>
-                            <span className="font-bold text-slate-800">• Phẩm chất: </span>
-                            <span className="text-slate-700">{currentHdtnPlan.generalObjectives.qualities.join(' ')}</span>
-                          </div>
-                          <div>
-                            <span className="font-bold text-slate-800">• Năng lực: </span>
-                            <span className="text-slate-700">{currentHdtnPlan.generalObjectives.competencies.join(' ')}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* PHẦN B. THIẾT KẾ TIẾN TRÌNH CÁC TIẾT DẠY */}
-                      <div className="space-y-8 text-xs md:text-sm">
-                        
-                        {/* TIẾT 1: SINH HOẠT DƯỚI CỜ (TỔ CHỨC TẠI PHÒNG HỌC) */}
-                        {(hdtnActivePeriodTab === 'ALL' || hdtnActivePeriodTab === 'SHDC') && (currentHdtnPlan.includeActivities ? currentHdtnPlan.includeActivities.flagSalute : true) && (
-                          <div className="space-y-4 pt-2 border-t border-slate-200">
-                            <div className="bg-emerald-800 text-white p-3 rounded-lg shadow-sm">
-                              <h3 className="font-bold text-sm md:text-base">{currentHdtnPlan.flagSalute.title}</h3>
-                              <p className="text-xs text-emerald-100 font-medium">{currentHdtnPlan.flagSalute.subTitle}</p>
-                              <p className="text-[11px] text-emerald-200 italic mt-0.5">{currentHdtnPlan.flagSalute.note}</p>
-                            </div>
-
-                            {/* I. Mục tiêu & II. Thiết bị Tiết 1 */}
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs md:text-sm space-y-3">
-                              {currentHdtnPlan.flagSalute.objectivesDetail ? (
-                                <div className="space-y-1.5">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">I. Mục tiêu tiết học:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Kiến thức: </strong><span className="text-slate-700">{currentHdtnPlan.flagSalute.objectivesDetail.knowledge.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Năng lực: </strong><span className="text-slate-700">{currentHdtnPlan.flagSalute.objectivesDetail.competencies.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Phẩm chất: </strong><span className="text-slate-700">{currentHdtnPlan.flagSalute.objectivesDetail.qualities.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div><strong className="text-slate-800">1. Mục tiêu:</strong> <span className="text-slate-700">{currentHdtnPlan.flagSalute.objectives}</span></div>
-                              )}
-
-                              {currentHdtnPlan.flagSalute.equipmentDetail ? (
-                                <div className="space-y-1.5 pt-2 border-t border-slate-200">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">II. Thiết bị dạy học và học liệu:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Đối với giáo viên: </strong><span className="text-slate-700">{currentHdtnPlan.flagSalute.equipmentDetail.teacher.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Đối với học sinh: </strong><span className="text-slate-700">{currentHdtnPlan.flagSalute.equipmentDetail.students.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div><strong className="text-slate-800">2. Thiết bị dạy học:</strong> <span className="text-slate-700">{currentHdtnPlan.flagSalute.equipment}</span></div>
-                              )}
-                            </div>
-
-                            {/* Tags NLS & NLAI Tiết 1 nếu có */}
-                            {(currentHdtnPlan.flagSalute.nls || currentHdtnPlan.flagSalute.nlai) && (
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                                {currentHdtnPlan.flagSalute.nls && (
-                                  <div className="p-2.5 bg-rose-50 border-l-4 border-rose-600 rounded text-rose-900 space-y-0.5">
-                                    <div className="font-bold flex items-center gap-1.5 text-rose-700">
-                                      <span className="w-2 h-2 rounded-full bg-rose-600"></span>
-                                      <span>[NLS] {currentHdtnPlan.flagSalute.nls.title} ({currentHdtnPlan.flagSalute.nls.code})</span>
-                                    </div>
-                                    <p className="text-[11px] text-rose-800 leading-snug">{currentHdtnPlan.flagSalute.nls.desc}</p>
-                                  </div>
-                                )}
-                                {currentHdtnPlan.flagSalute.nlai && (
-                                  <div className="p-2.5 bg-blue-50 border-l-4 border-blue-600 rounded text-blue-900 space-y-0.5">
-                                    <div className="font-bold flex items-center gap-1.5 text-blue-700">
-                                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                                      <span>[NLAI] {currentHdtnPlan.flagSalute.nlai.title} ({currentHdtnPlan.flagSalute.nlai.code})</span>
-                                    </div>
-                                    <p className="text-[11px] text-blue-800 leading-snug">{currentHdtnPlan.flagSalute.nlai.desc}</p>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Bảng 2 Cột Tiết 1 */}
-                            <div className="space-y-2">
-                              <h4 className="font-bold text-slate-900 text-xs md:text-sm uppercase tracking-wide">
-                                III. Tiến trình tổ chức hoạt động tại phòng học (Cả lớp chia thành 6 nhóm):
-                              </h4>
-                              <div className="overflow-x-auto rounded-lg border border-slate-300">
-                                <table className="min-w-full divide-y divide-slate-300 text-xs">
-                                  <thead className="bg-slate-100">
-                                    <tr>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-2/3 border-r border-slate-300">
-                                        HOẠT ĐỘNG CỦA GIÁO VIÊN VÀ HỌC SINH (6 NHÓM TẠI LỚP)
-                                      </th>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-1/3">
-                                        DỰ KIẾN SẢN PHẨM
-                                      </th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-slate-200 bg-white">
-                                    {currentHdtnPlan.flagSalute.steps.map((st, i) => (
-                                      <tr key={i} className="hover:bg-slate-50/70">
-                                        <td className="px-4 py-3 align-top border-r border-slate-200 space-y-1.5">
-                                          <p className="font-bold text-emerald-900 text-xs md:text-sm">{st.name}</p>
-                                          <p className="text-[11px] italic text-slate-500">* Mục tiêu: {st.objective}</p>
-                                          <p className="text-[11px] italic text-slate-500">* Phương pháp: {st.method}</p>
-                                          <p className="text-slate-700 whitespace-pre-line leading-relaxed pt-1">{renderWithHighlights(st.action)}</p>
-                                        </td>
-                                        <td className="px-4 py-3 align-top text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/40">
-                                          {renderWithHighlights(st.product)}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* TIẾT 2: HOẠT ĐỘNG GIÁO DỤC THEO CHỦ ĐỀ (BẢNG 2 CỘT 5512) */}
-                        {(hdtnActivePeriodTab === 'ALL' || hdtnActivePeriodTab === 'HDGD') && (currentHdtnPlan.includeActivities ? currentHdtnPlan.includeActivities.topicActivity : true) && (
-                          <div className="space-y-4 pt-4 border-t-2 border-emerald-600">
-                            <div className="bg-emerald-900 text-white p-3 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-2">
-                              <div>
-                                <h3 className="font-bold text-sm md:text-base">{currentHdtnPlan.topicActivity.title}</h3>
-                                <p className="text-xs text-emerald-200 font-medium">{currentHdtnPlan.topicActivity.subTitle}</p>
-                              </div>
-                              <span className="bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded">
-                                Bảng 2 Cột Chuẩn CV 5512
-                              </span>
-                            </div>
-
-                            {/* I. Mục tiêu & II. Thiết bị Tiết 2 */}
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs md:text-sm space-y-3">
-                              {currentHdtnPlan.topicActivity.objectivesDetail ? (
-                                <div className="space-y-1.5">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">I. Mục tiêu tiết học:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Kiến thức & năng lực đặc thù: </strong><span className="text-slate-700">{currentHdtnPlan.topicActivity.objectivesDetail.knowledge.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Phẩm chất: </strong><span className="text-slate-700">{currentHdtnPlan.topicActivity.objectivesDetail.qualities.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : null}
-
-                              {/* Tags NLS & NLAI Tiết 2 */}
-                              {(currentHdtnPlan.topicActivity.nls || currentHdtnPlan.topicActivity.nlai) && (
-                                <div className="space-y-1.5 pt-1">
-                                  <strong className="text-slate-800">• Năng lực tích hợp (NLS & NLAI):</strong>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
-                                    {currentHdtnPlan.topicActivity.nls && (
-                                      <div className="p-2.5 bg-rose-50 border-l-4 border-rose-600 rounded text-rose-900 space-y-0.5">
-                                        <div className="font-bold flex items-center gap-1.5 text-rose-700">
-                                          <span className="w-2 h-2 rounded-full bg-rose-600"></span>
-                                          <span>[NLS] {currentHdtnPlan.topicActivity.nls.title} ({currentHdtnPlan.topicActivity.nls.code})</span>
-                                        </div>
-                                        <p className="text-[11px] text-rose-800 leading-snug">{currentHdtnPlan.topicActivity.nls.desc}</p>
-                                      </div>
-                                    )}
-                                    {currentHdtnPlan.topicActivity.nlai && (
-                                      <div className="p-2.5 bg-blue-50 border-l-4 border-blue-600 rounded text-blue-900 space-y-0.5">
-                                        <div className="font-bold flex items-center gap-1.5 text-blue-700">
-                                          <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                                          <span>[NLAI] {currentHdtnPlan.topicActivity.nlai.title} ({currentHdtnPlan.topicActivity.nlai.code})</span>
-                                        </div>
-                                        <p className="text-[11px] text-blue-800 leading-snug">{currentHdtnPlan.topicActivity.nlai.desc}</p>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-
-                              {currentHdtnPlan.topicActivity.equipmentDetail ? (
-                                <div className="space-y-1.5 pt-2 border-t border-slate-200">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">II. Thiết bị dạy học và học liệu:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Đối với giáo viên: </strong><span className="text-slate-700">{currentHdtnPlan.topicActivity.equipmentDetail.teacher.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Đối với học sinh: </strong><span className="text-slate-700">{currentHdtnPlan.topicActivity.equipmentDetail.students.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div><strong className="text-slate-800">2. Thiết bị dạy học:</strong> <span className="text-slate-700">{currentHdtnPlan.topicActivity.equipment || 'SGK, bài giảng điện tử, thẻ tình huống.'}</span></div>
-                              )}
-                            </div>
-
-                            {/* Bảng 2 Cột Tiết 2 */}
-                            <div className="space-y-2">
-                              <h4 className="font-bold text-slate-900 text-xs md:text-sm uppercase tracking-wide">
-                                III. Tiến trình tổ chức hoạt động dạy học (Chuẩn 4 bước Công văn 5512 - 5 hoạt động):
-                              </h4>
-                              <div className="overflow-x-auto rounded-lg border border-slate-300">
-                                <table className="min-w-full divide-y divide-slate-300 text-xs">
-                                  <thead className="bg-slate-100">
-                                    <tr>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-2/3 border-r border-slate-300">
-                                        HOẠT ĐỘNG CỦA GV VÀ HS (ĐẦY ĐỦ 4 BƯỚC 5512)
-                                      </th>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-1/3">
-                                        DỰ KIẾN SẢN PHẨM
-                                      </th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-slate-200 bg-white">
-                                    {currentHdtnPlan.topicActivity.activities.map((act, idx) => (
-                                      <tr key={idx} className="hover:bg-slate-50/70">
-                                        <td className="px-4 py-3 align-top border-r border-slate-200 space-y-2">
-                                          <div className="font-bold text-emerald-900 text-xs md:text-sm">{act.name}</div>
-                                          <div className="text-[11px] italic text-slate-500">* Mục tiêu: {act.objective}</div>
-                                          <div className="text-[11px] italic text-slate-500">* Phương pháp: {act.method}</div>
-                                          <div className="font-semibold text-slate-800 pt-1">* Tổ chức thực hiện:</div>
-                                          <div className="space-y-1.5 pl-2">
-                                            {act.steps.map((st, sidx) => (
-                                              <div key={sidx} className="text-slate-700 leading-relaxed">
-                                                <strong className="text-slate-900">{st.stepTitle}: </strong>
-                                                <span>{renderWithHighlights(st.text)}</span>
-                                              </div>
-                                            ))}
-                                          </div>
-                                        </td>
-                                        <td className="px-4 py-3 align-top text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/40">
-                                          {renderWithHighlights(act.product)}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* TIẾT 3: SINH HOẠT LỚP (VẬN DỤNG & CAM KẾT VĂN HÓA KHỔ A0) */}
-                        {(hdtnActivePeriodTab === 'ALL' || hdtnActivePeriodTab === 'SHL') && (currentHdtnPlan.includeActivities ? currentHdtnPlan.includeActivities.classMeeting : true) && (
-                          <div className="space-y-4 pt-4 border-t-2 border-slate-400">
-                            <div className="bg-slate-800 text-white p-3 rounded-lg shadow-sm">
-                              <h3 className="font-bold text-sm md:text-base">{currentHdtnPlan.classMeeting.title}</h3>
-                              <p className="text-xs text-slate-300 font-medium">{currentHdtnPlan.classMeeting.subTitle}</p>
-                              <p className="text-[11px] text-slate-400 italic mt-0.5">{currentHdtnPlan.classMeeting.note}</p>
-                            </div>
-
-                            {/* I. Mục tiêu & II. Thiết bị Tiết 3 */}
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs md:text-sm space-y-3">
-                              {currentHdtnPlan.classMeeting.objectivesDetail ? (
-                                <div className="space-y-1.5">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">I. Mục tiêu tiết học:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Năng lực: </strong><span className="text-slate-700">{currentHdtnPlan.classMeeting.objectivesDetail.competencies.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Phẩm chất: </strong><span className="text-slate-700">{currentHdtnPlan.classMeeting.objectivesDetail.qualities.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div><strong className="text-slate-800">1. Mục tiêu:</strong> <span className="text-slate-700">{currentHdtnPlan.classMeeting.objectives}</span></div>
-                              )}
-
-                              {currentHdtnPlan.classMeeting.equipmentDetail ? (
-                                <div className="space-y-1.5 pt-2 border-t border-slate-200">
-                                  <h4 className="font-bold text-slate-900 uppercase text-xs tracking-wider">II. Thiết bị dạy học và học liệu:</h4>
-                                  <div className="pl-3 space-y-1">
-                                    <div><strong className="text-slate-800">• Đối với giáo viên: </strong><span className="text-slate-700">{currentHdtnPlan.classMeeting.equipmentDetail.teacher.join(' ')}</span></div>
-                                    <div><strong className="text-slate-800">• Đối với học sinh: </strong><span className="text-slate-700">{currentHdtnPlan.classMeeting.equipmentDetail.students.join(' ')}</span></div>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div><strong className="text-slate-800">2. Thiết bị dạy học:</strong> <span className="text-slate-700">{currentHdtnPlan.classMeeting.equipment}</span></div>
-                              )}
-                            </div>
-
-                            {/* Tags NLS & NLAI Tiết 3 nếu có */}
-                            {(currentHdtnPlan.classMeeting.nls || currentHdtnPlan.classMeeting.nlai) && (
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                                {currentHdtnPlan.classMeeting.nls && (
-                                  <div className="p-2.5 bg-rose-50 border-l-4 border-rose-600 rounded text-rose-900 space-y-0.5">
-                                    <div className="font-bold flex items-center gap-1.5 text-rose-700">
-                                      <span className="w-2 h-2 rounded-full bg-rose-600"></span>
-                                      <span>[NLS] {currentHdtnPlan.classMeeting.nls.title} ({currentHdtnPlan.classMeeting.nls.code})</span>
-                                    </div>
-                                    <p className="text-[11px] text-rose-800 leading-snug">{currentHdtnPlan.classMeeting.nls.desc}</p>
-                                  </div>
-                                )}
-                                {currentHdtnPlan.classMeeting.nlai && (
-                                  <div className="p-2.5 bg-blue-50 border-l-4 border-blue-600 rounded text-blue-900 space-y-0.5">
-                                    <div className="font-bold flex items-center gap-1.5 text-blue-700">
-                                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                                      <span>[NLAI] {currentHdtnPlan.classMeeting.nlai.title} ({currentHdtnPlan.classMeeting.nlai.code})</span>
-                                    </div>
-                                    <p className="text-[11px] text-blue-800 leading-snug">{currentHdtnPlan.classMeeting.nlai.desc}</p>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Bảng 2 Cột Tiết 3 */}
-                            <div className="space-y-2">
-                              <h4 className="font-bold text-slate-900 text-xs md:text-sm uppercase tracking-wide">
-                                III. Tiến trình 5 bước tổ chức Sinh hoạt lớp:
-                              </h4>
-                              <div className="overflow-x-auto rounded-lg border border-slate-300">
-                                <table className="min-w-full divide-y divide-slate-300 text-xs">
-                                  <thead className="bg-slate-100">
-                                    <tr>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-2/3 border-r border-slate-300">
-                                        HOẠT ĐỘNG CỦA GV VÀ HS (5 BƯỚC SINH HOẠT LỚP)
-                                      </th>
-                                      <th className="px-4 py-2.5 text-left font-bold text-slate-800 uppercase tracking-wider w-1/3">
-                                        DỰ KIẾN SẢN PHẨM
-                                      </th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-slate-200 bg-white">
-                                    {currentHdtnPlan.classMeeting.steps.map((st, i) => (
-                                      <tr key={i} className="hover:bg-slate-50/70">
-                                        <td className="px-4 py-3 align-top border-r border-slate-200 space-y-1.5">
-                                          <p className="font-bold text-slate-900 text-xs md:text-sm">{st.name}</p>
-                                          <p className="text-[11px] italic text-slate-500">* Mục tiêu: {st.objective}</p>
-                                          <p className="text-[11px] italic text-slate-500">* Phương pháp: {st.method}</p>
-                                          <p className="text-slate-700 whitespace-pre-line leading-relaxed pt-1">{renderWithHighlights(st.action)}</p>
-                                        </td>
-                                        <td className="px-4 py-3 align-top text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/40">
-                                          {renderWithHighlights(st.product)}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-
-                            {/* BẢN CAM KẾT VĂN HÓA LỚP HỌC KHỔ A0 CÓ CHỮ KÝ */}
-                            <div className="p-6 bg-emerald-50/60 rounded-xl border-2 border-emerald-500 space-y-4 shadow-sm">
-                              <div className="text-center space-y-1">
-                                <span className="inline-block px-3 py-1 bg-emerald-600 text-white font-bold text-[11px] rounded-full uppercase tracking-wider mb-1">
-                                  Khổ A0 Chuẩn Quy Cách Sư Phạm Tịnh Biên
-                                </span>
-                                <h4 className="font-extrabold text-base md:text-lg text-emerald-950 uppercase">
-                                  {currentHdtnPlan.classMeeting.commitmentA0.title}
-                                </h4>
-                                <p className="text-xs text-emerald-800 font-semibold">{currentHdtnPlan.classMeeting.commitmentA0.school}</p>
-                              </div>
-                              <ul className="space-y-1.5 text-xs text-slate-800 pl-4 list-disc font-medium">
-                                {currentHdtnPlan.classMeeting.commitmentA0.rules.map((rule, ridx) => (
-                                  <li key={ridx} className="leading-relaxed">{rule}</li>
-                                ))}
-                              </ul>
-                              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-emerald-200 text-center text-xs">
-                                <div className="space-y-1">
-                                  <p className="font-bold text-slate-900">ĐẠI DIỆN HỌC SINH LỚP {currentHdtnPlan.grade}</p>
-                                  <p className="text-[11px] text-slate-500 italic">(Lớp trưởng, Bí thư, Tổ trưởng đã ký tên)</p>
-                                  <div className="py-2 flex items-center justify-center gap-2">
-                                    <span className="w-5 h-5 rounded-full bg-rose-500 inline-block opacity-80" title="Dấu vân tay Tổ 1 (Đỏ)"></span>
-                                    <span className="w-5 h-5 rounded-full bg-blue-500 inline-block opacity-80" title="Dấu vân tay Tổ 2 (Xanh dương)"></span>
-                                    <span className="w-5 h-5 rounded-full bg-emerald-500 inline-block opacity-80" title="Dấu vân tay Tổ 3 (Xanh lá)"></span>
-                                    <span className="w-5 h-5 rounded-full bg-amber-500 inline-block opacity-80" title="Dấu vân tay Tổ 4 (Vàng cam)"></span>
-                                  </div>
-                                  <p className="font-semibold text-emerald-800">[Đã in dấu vân tay màu 4 tổ & ký tên]</p>
-                                </div>
-                                <div className="space-y-1">
-                                  <p className="font-bold text-slate-900">GIÁO VIÊN CHỦ NHIỆM</p>
-                                  <p className="text-[11px] text-slate-500 italic">(Ký xác nhận ở vị trí trung tâm)</p>
-                                  <div className="h-9 flex items-center justify-center">
-                                    <span className="font-serif italic text-emerald-900 text-sm font-semibold underline decoration-emerald-500 underline-offset-4">Đặng Văn Sạch</span>
-                                  </div>
-                                  <p className="font-bold text-slate-800">{currentHdtnPlan.teacherName}</p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      {/* GIÁO ÁN THEO MẪU TUẦN 1 (01/12/2026): xem trước giống hệt bản Word */}
+                      <div className="ga-mau-xem bg-white text-black rounded-lg border border-slate-200 p-4 md:p-8 overflow-x-auto" style={{ fontFamily: '"Times New Roman", serif', fontSize: '15px', lineHeight: 1.4 }}
+                        dangerouslySetInnerHTML={{ __html: hdtnTaoHtml(currentHdtnPlan, hdtnActivePeriodTab) }} />
                     </div>
                   )}
 
