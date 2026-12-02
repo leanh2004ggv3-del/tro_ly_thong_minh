@@ -448,7 +448,7 @@ const MAU_CHU = { nls: "DC0000", nlai: "0066CC" };   // màu theo mẫu GA Bài 
 const TEN_LOAI = { nls: "Năng lực số", nlai: "Năng lực AI" };
 const TEN_LOAI_THUONG = { nls: "năng lực số", nlai: "năng lực AI" };
 const TEN_MUC = { nls: "Năng lực số (NLS)", nlai: "Năng lực Trí tuệ nhân tạo (NLAI)" };
-const PHAN = [["mtBai", "Mục tiêu bài học"], ["tbGv", "Thiết bị – chuẩn bị của GV"], ["tbHs", "Thiết bị – chuẩn bị của HS"],
+const PHAN = [["mtBai", "Mục tiêu bài học – dòng mã"], ["mtTh", "Mục tiêu bài học – «Mục tiêu tích hợp»"], ["tbGv", "Thiết bị – chuẩn bị của GV"], ["tbHs", "Thiết bị – chuẩn bị của HS"],
   ["mtHd", "a) Mục tiêu của hoạt động"], ["ndHd", "b) Nội dung"], ["sp", "c) Sản phẩm"],
   ["cg", "Bước 1 – Chuyển giao nhiệm vụ"], ["th", "Bước 2 – Thực hiện nhiệm vụ"], ["bc", "Bước 3 – Báo cáo, thảo luận"], ["kl", "Bước 4 – Kết luận, nhận định"]];
 
@@ -721,8 +721,17 @@ function sinhLG(x, h) {
   const hocLieu = cc.so.length ? cc.so.join(", ") : "tranh ảnh, video, slide trình chiếu";
   const cuLieu = cc.so.concat(cc.ai).join(", ");
   const hdNho = h ? "hoạt động " + tenHdNgan(h.thay || h).replace(/^(Hoạt động|HĐ)\s*[\d.]*\s*[:.\-–]?\s*/i, "") : "bài học";
+  // mục tiêu bài theo mẫu sếp gửi 02/12/2026: "- 1.1.TC2c – <tên năng lực thành phần>: Ở Hoạt động 2.1, HS …" + "- Mục tiêu tích hợp: …"
+  const tra = traMa(x.ma), tpTen = tra && tra.tp ? tra.tp.replace(/^\d+(\.\d+)*\.?\s*/, "") : "";
+  const hh = h && (h.thay || h), soHd = hh && (hh.ten.match(/^(?:Hoạt động|HĐ)\s*(\d+(?:\.\d+)*)/i) || [])[1];
+  const hdNhan = hh ? (soHd ? "Hoạt động " + soHd : "hoạt động “" + tenHdNgan(hh) + "”") : "";
+  const chiBao = thuong(boCham(x.nd || nd));
+  const mien0 = x.loai === "nls" ? mienNls(x) : "ai";
+  const phuongTien = { "1": `học liệu số (${hocLieu})`, "2": "công cụ số để chia sẻ, trao đổi", "3": "phần mềm tạo sản phẩm số", "4": "tình huống trong môi trường số", "5": "công cụ số phù hợp với nhiệm vụ", "6": `công cụ AI (${ai})` }[mien0];
   const g = {
-    mtBai: `${nhan} ${norm(x.ma)}: ${hoa(nd)}.`,
+    mtBai: `${norm(x.ma)}${tpTen ? " – " + tpTen : ""}: ${hdNhan ? "Ở " + hdNhan + ", " + hs : hoa(nd)}.`,
+    mtTh: mien0 === "ai" ? `HS ${chiBao}; ${/chịu trách nhiệm|kiểm chứng|kiểm soát/i.test(chiBao) ? "kiểm chứng kết quả AI với SGK, thực tế trước khi sử dụng" : "khẳng định AI có thể sai, người dùng phải kiểm chứng và chịu trách nhiệm với kết quả cuối cùng"}.`
+      : `Thông qua ${phuongTien || "học liệu số"}, HS ${chiBao}.`,
     mtHd: `Phát triển ${TEN_LOAI_THUONG[x.loai]} ${the}: ${thuong(boCham(x.nd || nd))}.`,
     ndHd: `${hs} ${the}.`,
     th: `${hs} ${the}.`
@@ -856,7 +865,11 @@ function apTichHop(xmlGoc, chiXem) {
       if (so) { if (so.chu) so.chu = CHU_CAI[CHU_CAI.indexOf(so.chu) + 1] || "x"; else so.tiep++; }
       moc = cau.mocMt;
     } else { canhBao.push("Giáo án không có phần “Mục tiêu” — app bỏ qua dòng mục tiêu bài, vẫn lồng ghép vào hoạt động."); return; }
-    nhom.forEach(x => chen(moc, [["- " + giaTriLG(x, sinh.get(x), "mtBai"), false]], loai, mau));
+    nhom.forEach(x => {
+      chen(moc, [["- " + giaTriLG(x, sinh.get(x), "mtBai"), false]], loai, mau);
+      const th = batLG(x, "mtTh") && boCham(giaTriLG(x, sinh.get(x), "mtTh"));
+      if (th) chen(moc, [["- Mục tiêu tích hợp: ", true], [cham(th), false]], loai, mau);
+    });
   });
   // 2) Thiết bị dạy học và học liệu
   let baoTb = false;
@@ -1092,7 +1105,7 @@ function veLongGhep(x, h) {
   if (!h) return '<div class="tudong cho">🧩 Chọn <b>hoạt động</b> ở trên — app tự lồng ghép vào mục tiêu, thiết bị và từng bước của hoạt động.</div>';
   const c = GA.cau, g = sinhLG(x, h);
   const viTri = k => {
-    if (k === "mtBai") return c.coMuc[x.loai] >= 0 ? "thêm vào mục “" + ngan(GA.ps[c.coMuc[x.loai]].text, 40) + "” đã có" : c.mocMt >= 0 ? "mục mới “" + TEN_MUC[x.loai] + "” cuối phần Năng lực" : null;
+    if (k === "mtBai" || k === "mtTh") return c.coMuc[x.loai] >= 0 ? "thêm vào mục “" + ngan(GA.ps[c.coMuc[x.loai]].text, 40) + "” đã có" : c.mocMt >= 0 ? "mục mới “" + TEN_MUC[x.loai] + "” cuối phần Năng lực" : null;
     if (k === "tbGv") return c.tbGv >= 0 ? "cuối phần chuẩn bị của GV" : null;
     if (k === "tbHs") return c.tbHs >= 0 ? "cuối phần chuẩn bị của HS" : null;
     return h.vt[k] ? h.vt[k].mota : null;
@@ -1423,8 +1436,9 @@ const AIX = (() => {
 3. Bám sát chính nhiệm vụ, trò chơi, phiếu học tập, tranh ảnh, sản phẩm đang có trong hoạt động; không đổi mục tiêu bài; không bịa số liệu, số trang SGK, tên văn bản, tên phần mềm lạ.
 4. Phù hợp lứa tuổi: lớp 6–7 HS KHÔNG tự đăng nhập công cụ AI (GV thao tác trên màn hình chiếu, HS quan sát, nhận xét); mọi lần dùng AI đều nhắc kiểm chứng kết quả với SGK/thực tế và không đưa thông tin cá nhân lên công cụ AI.
 5. Văn phong kế hoạch bài dạy, câu gọn, tiếng Việt chuẩn, dùng "GV", "HS". Không dùng từ tiếng Anh khi có từ Việt (trừ tên công cụ, "prompt").`;
-  const GIAI_THICH_LG = `Các trường của "lg" (mỗi trường MỘT câu, KHÔNG có dấu "-" đầu dòng; trừ "mtBai", mọi câu đều kết thúc bằng "(NLS <mã>)" hoặc "(NLAI <mã>)"):
-- "mtBai": dòng ghi vào mục tiêu bài, dạng "NLS 1.1.TC2a: <nội dung>" hoặc "NLAI 9.D1.1: <nội dung>".
+  const GIAI_THICH_LG = `Các trường của "lg" (mỗi trường MỘT câu, KHÔNG có dấu "-" đầu dòng; trừ "mtBai" và "mtTh", mọi câu đều kết thúc bằng "(NLS <mã>)" hoặc "(NLAI <mã>)"):
+- "mtBai": dòng ghi vào mục tiêu bài, dạng "<mã> – <tên năng lực thành phần>: Ở Hoạt động <số>, HS <làm gì, dùng học liệu/công cụ gì, để làm gì>" (mã NLAI không cần tên năng lực thành phần: "<mã>: Ở Hoạt động <số>, HS …"). VD: "1.1.TC2c – Duyệt, tìm kiếm và lọc dữ liệu, thông tin và nội dung số: Ở Hoạt động 2.1, HS quan sát 3 đoạn video ngắn, hình ảnh số do GV chọn lọc (nguồn khuyến nông, trường nông nghiệp) về giâm cành, chiết cành, ghép; ghi lại bộ phận của cây được dùng, cách tạo ra cây con và các thao tác chính để chuẩn bị cho tiết thực hành."
+- "mtTh": "Mục tiêu tích hợp" — HS đạt được gì nhờ tích hợp (không ghi nhãn "Mục tiêu tích hợp:", không ghi mã). VD: "Thông qua video, hình ảnh số, HS trình bày được khái niệm, thời vụ, ưu và nhược điểm của các phương pháp giâm cành, chiết cành, ghép; hình dung được các thao tác chính để thực hành đúng kĩ thuật." · NLAI: "HS tạo được cẩm nang các bước chiết cành chính xác trên cơ sở kiểm chứng, sửa lỗi sơ đồ do AI tạo; khẳng định AI có thể sai thông số, kết quả chiết cành phụ thuộc vào kĩ năng đôi tay và sự cẩn thận của con người."
 - "tbGv": học liệu số / công cụ GV chuẩn bị. "tbHs": thiết bị HS chuẩn bị ("" nếu HS không cần chuẩn bị gì thêm).
 - "mtHd": câu nối thêm vào cuối "a) Mục tiêu" của hoạt động.
 - "ndHd": câu nối thêm vào cuối "b) Nội dung".
@@ -1464,7 +1478,7 @@ Câu mẫu đúng kiểu của tổ: "HS quan sát các hình ảnh học liệu
 NHIỆM VỤ: Đọc giáo án lớp ${lop} dưới đây, chọn ${yc} hợp lý nhất với bài, gắn mỗi nội dung vào hoạt động phù hợp nhất (hoạt động có sẵn tranh ảnh, video, phiếu, sản phẩm, tình huống có thể dùng công nghệ số/AI một cách tự nhiên), rồi soạn các câu lồng ghép.
 ${LUAT}
 TRẢ LỜI: chỉ một mảng JSON, mỗi phần tử có dạng:
-{"loai":"nls" hoặc "nlai","ma":"<mã>","hoatDong":"<chép NGUYÊN VĂN một tên trong mục HOẠT ĐỘNG>","noiDung":"<nội dung cần tích hợp, 1 câu kiểu PPCT: HS làm gì, dùng học liệu/công cụ số nào, để làm gì>","lyDo":"<1 câu ngắn: vì sao chọn mã và hoạt động này>","lg":{"mtBai":"…","tbGv":"…","tbHs":"…","mtHd":"…","ndHd":"…","sp":"…","cg":"…","th":"…","bc":"…","kl":"…"}}
+{"loai":"nls" hoặc "nlai","ma":"<mã>","hoatDong":"<chép NGUYÊN VĂN một tên trong mục HOẠT ĐỘNG>","noiDung":"<nội dung cần tích hợp, 1 câu kiểu PPCT: HS làm gì, dùng học liệu/công cụ số nào, để làm gì>","lyDo":"<1 câu ngắn: vì sao chọn mã và hoạt động này>","lg":{"mtBai":"…","mtTh":"…","tbGv":"…","tbHs":"…","mtHd":"…","ndHd":"…","sp":"…","cg":"…","th":"…","bc":"…","kl":"…"}}
 ${GIAI_THICH_LG}
 
 DANH SÁCH MÃ NLS ${m.ghi}
@@ -1487,7 +1501,7 @@ ${g.hd.map(h => "\n=== " + h.ten + " ===\n" + h.chu).join("\n")}`;
     return `Bạn là tổ trưởng chuyên môn giàu kinh nghiệm. Giáo viên đã chọn tích hợp ${nhan} ${norm(x.ma)}${tra ? " (" + tra.nd + ")" : ""} vào hoạt động "${hh ? hh.ten : ""}" với nội dung: "${norm(x.viec) || norm(x.nd)}".
 NHIỆM VỤ: Soạn các câu lồng ghép nội dung này vào giáo án, bám sát đúng nhiệm vụ, trò chơi, phiếu, sản phẩm của hoạt động đó. GIỮ NGUYÊN mã và ý nội dung giáo viên đã điền.
 ${LUAT}
-TRẢ LỜI: chỉ một đối tượng JSON dạng {"lg":{"mtBai":"…","tbGv":"…","tbHs":"…","mtHd":"…","ndHd":"…","sp":"…","cg":"…","th":"…","bc":"…","kl":"…"}}
+TRẢ LỜI: chỉ một đối tượng JSON dạng {"lg":{"mtBai":"…","mtTh":"…","tbGv":"…","tbHs":"…","mtHd":"…","ndHd":"…","sp":"…","cg":"…","th":"…","bc":"…","kl":"…"}}
 ${GIAI_THICH_LG}
 
 TÊN BÀI VÀ MỤC TIÊU:
@@ -1512,8 +1526,9 @@ ${hh ? GA.ps.slice(hh.i, hh.het).map(p => p.text).filter(Boolean).join("\n").sli
     PHAN.forEach(([k]) => {
       let v = norm(lg && lg[k]).replace(/^[-–•*+]\s*/, "").replace(/(\d)\.(\d)TC(\d)([a-d])/gi, (t, a, b, c, d) => `${a}.${b}.TC${c}${d.toLowerCase()}`);
       if (!v) { if (k === "tbHs") out[k] = ""; return; }
+      if (k === "mtTh") { out[k] = v.replace(/^Mục tiêu tích hợp\s*:\s*/i, ""); return; }
       if (k !== "mtBai" && !/\((NLS|NLAI)\s[^)]+\)\s*[.]?$/.test(v)) v = v.replace(/[.\s]*$/, "") + ` (${nhan} ${ma}).`;
-      if (k === "mtBai" && !/^(NLS|NLAI)\s/.test(v)) v = `${nhan} ${ma}: ` + v;
+      if (k === "mtBai") { v = v.replace(/^(NLS|NLAI)\s+/i, ""); if (!v.startsWith(ma)) v = `${ma}: ` + v; }
       out[k] = v;
     });
     return out;
