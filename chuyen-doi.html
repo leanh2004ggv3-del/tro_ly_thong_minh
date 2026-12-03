@@ -1681,7 +1681,7 @@ QUY ƯỚC (chỉ trả về nội dung trang, không lời dẫn, không bọc 
 2. Đề mục lớn: bắt đầu "# ", đề mục nhỏ: "## ". Chữ đậm **…**, chữ nghiêng *…*. Dòng căn giữa: bắt đầu ">> ". Dòng căn phải: bắt đầu "<< ".
 3. MỌI công thức Toán, Vật lí, Hoá học, kí hiệu, chỉ số, số mũ, đơn vị có mũ, góc, vectơ… viết LaTeX trong $…$. Ví dụ: $\\frac{a+1}{2}$, $x^2-5x+6=0$, $\\sqrt{3}$, $\\Delta ABC$, $\\widehat{ABC}=60^\\circ$, $\\vec{F}$, $H_2SO_4$, $2H_2+O_2\\xrightarrow{t^\\circ}2H_2O$, $Fe^{3+}$, $SO_4^{2-}$, $v=\\frac{s}{t}$, $m/s^2$, $\\begin{cases}x+y=3\\\\x-y=1\\end{cases}$. Công thức đứng riêng một dòng: viết $$…$$ trên một dòng riêng. Không dùng \\ce, \\tag, \\label, \\dfrac (dùng \\frac).
 4. Các phương án trắc nghiệm nằm cùng một dòng trên trang: giữ cùng dòng, ngăn cách bằng kí tự TAB.
-5. Bảng: viết từng hàng dạng | ô | ô |, sau hàng đầu có hàng |---|---|; công thức trong ô vẫn dùng $…$.
+5. Bảng: viết từng hàng dạng | ô | ô |, sau hàng đầu có hàng |---|---|; công thức trong ô vẫn dùng $…$. Hàng nào cũng đủ số ô như hàng đầu. Ô GỘP: ô bị gộp vào ô bên trái ghi đúng một kí tự <, ô bị gộp vào ô phía trên ghi đúng một kí tự ^ (ví dụ hàng tổng trải 5 cột đầu: | **Tổng chi phí** | < | < | < | < | ? |). Ô trống ghi trống. Giữ nguyên kí hiệu trong ô như "?", "---". Tên bảng (Bảng 8.4…) viết thành dòng riêng ngay trên bảng.
 6. Hình vẽ, ảnh, đồ thị, sơ đồ, hình hình học: KHÔNG mô tả bằng chữ, thay bằng một dòng [[HINH y0,x0,y1,x1]] là khung bao trọn hình (kể cả nhãn chữ trong hình) theo toạ độ 0–1000 của ảnh trang (y trước, x sau).
 7. Bỏ số trang và dòng đầu trang/chân trang lặp lại.`;
   const LENH_EXCEL = `Đọc MỌI bảng trong ảnh trang tài liệu đính kèm. Trả về JSON đúng dạng {"bang":[{"ten":"tên/tiêu đề bảng nếu có","hang":[["ô","ô"],["ô","ô"]]}]}. Chép chính xác chữ tiếng Việt có dấu và số (giữ dấu phẩy thập phân như trên trang). Ô gộp: ghi chữ ở ô đầu, các ô bị gộp để "". Công thức trong ô viết dạng chữ dễ đọc (x², √2, H₂O). Nếu trang không có bảng kẻ, coi các cột thẳng hàng là bảng. Không có bảng nào: {"bang":[]}.`;
@@ -1743,9 +1743,33 @@ QUY ƯỚC (chỉ trả về nội dung trang, không lời dẫn, không bọc 
         for (; i < dong.length && /^\s*\|/.test(dong[i]); i++) { if (/^\s*\|?\s*:?-{2,}/.test(dong[i]) && !/[A-Za-zÀ-ỹ0-9$]/.test(dong[i])) continue; hang.push(tachO(dong[i].trim())); }
         i--;
         const n = Math.max(...hang.map(h => h.length));
-        const dai = new Array(n).fill(3); hang.forEach(h => h.forEach((v, j) => { dai[j] = Math.max(dai[j], Math.min(40, CT.thuan(v).length)); }));
+        hang.forEach(h => { while (h.length < n) h.push(""); });
+        const GOP_TRAI = v => v === "<", GOP_TREN = v => v === "^";
+        // bề rộng cột: bỏ qua ô gộp ngang (chữ dài của ô trải nhiều cột không làm phình một cột)
+        const dai = new Array(n).fill(5);
+        hang.forEach(h => h.forEach((v, j) => { if (GOP_TRAI(v) || GOP_TREN(v) || GOP_TRAI(h[j + 1] || "")) return; dai[j] = Math.max(dai[j], Math.min(40, CT.thuan(v).replace(/\*\*/g, "").length) + 3); }));
         const tong = dai.reduce((t, v) => t + v, 0);
-        ra.push({ t: "bang", cot: dai.map(v => v / tong * TW), hang: hang.map((h, hi) => { const hh = h.map(v => ({ k: [{ t: "p", r: runAI(v, hi === 0 ? { b: true } : {}), jc: hi === 0 || v.length < 6 ? "center" : "left", sau: 0 }] })); while (hh.length < n) hh.push({ k: [] }); return hh; }) });
+        const luoi = [];                                   // luoi[hàng][cột] = ô Word phủ cột đó
+        const hangW = hang.map((h, hi) => {
+          const hh = []; luoi[hi] = [];
+          for (let j = 0; j < n; j++) {
+            const v = h[j];
+            if (GOP_TRAI(v) && hh.length) { const tr0 = hh[hh.length - 1]; tr0.span = (tr0.span || 1) + 1; luoi[hi][j] = tr0; continue; }
+            if (GOP_TREN(v) && hi > 0 && luoi[hi - 1][j]) {
+              const tren = luoi[hi - 1][j]; if (tren.vm !== "c") tren.vm = "s";
+              const o2 = { k: [], vm: "c", span: tren.span || 1 }; hh.push(o2);
+              for (let q = 0; q < o2.span; q++) luoi[hi][j + q] = o2;
+              j += o2.span - 1; continue;
+            }
+            const vv = GOP_TRAI(v) || GOP_TREN(v) ? "" : v;
+            const o2 = { k: [{ t: "p", r: runAI(vv, hi === 0 ? { b: true } : {}), jc: hi === 0 || vv.length < 6 ? "center" : "left", sau: 0 }] };
+            hh.push(o2); luoi[hi][j] = o2;
+          }
+          return hh;
+        });
+        // ô gộp ngang: chữ căn giữa nếu ngắn
+        hangW.forEach(h => h.forEach(o2 => { if (o2.span > 1 && o2.k[0] && !o2.vm) o2.k[0].jc = "center"; if (o2.span === 1) delete o2.span; }));
+        ra.push({ t: "bang", cot: dai.map(v => v / tong * TW), hang: hangW });
         continue;
       }
       let k = { t: "p", jc: "both", sau: 3 }, nen = {};
@@ -1853,7 +1877,7 @@ function veTuyChon() {
     <label>Chất lượng<select id="tCL"><option value="cao">Cao (in đẹp)</option><option value="vua">Vừa (gửi Zalo nhẹ)</option></select></label></div>`;
   if (k === "pdf-word" || k === "anh-word") s = cheDo([
     ["ai", "✨ Gemini — sửa được cả công thức", "Chữ + công thức thành Equation Word thật, bảng thành bảng Word, hình cắt đúng chỗ. Cần khoá Gemini."],
-    ["may", "⚙️ Không dùng AI", k === "anh-word" ? "Máy tự nhận chữ; dòng có công thức, hình vẽ giữ dạng ảnh nét nên không lỗi." : "Chữ sửa được; dòng có công thức, hình vẽ giữ dạng ảnh nét nên không lỗi; bảng kẻ khung thành bảng Word."],
+    ["may", "⚙️ Máy tự làm (ảnh chụp → Gemini)", k === "anh-word" ? "Ảnh chụp: có khoá Gemini thì Gemini dựng lại cả chữ, bảng, công thức; không có khoá thì máy tự nhận chữ, công thức giữ dạng ảnh." : "Trang có chữ: máy tự làm nhanh, công thức giữ dạng ảnh nét. Trang ảnh chụp / scan: tự nhờ Gemini dựng lại cả chữ, bảng, công thức."],
     ["nguyen", "🖼 Giữ nguyên từng trang", "Mỗi trang là một ảnh — giống bản gốc 100%, không sửa chữ được."]]) +
     `<div class="hang">${k === "pdf-word" ? `<label>Trang cần chuyển<input id="tTrang" placeholder="để trống = tất cả; ví dụ 1-3, 5"></label>` : ""}<label class="o" style="align-self:center"><input type="checkbox" id="tNgat"${c.ngat ? " checked" : ""}> Ngắt trang như bản gốc</label></div><div class="khoa-ai"></div>`;
   if (k === "pdf-excel") s = cheDo([["ai", "✨ Gemini đọc bảng", "Đọc đúng cả bảng không kẻ khung, ô gộp, bản quét. Cần khoá Gemini."], ["may", "⚙️ Không dùng AI", "Lấy bảng kẻ khung hoặc cột thẳng hàng trong PDF có chữ."]]) +
@@ -1876,11 +1900,11 @@ function docTC() {
   luu(); return c;
 }
 function veKhoa() {
-  const co = CD.layKhoa(), ai = (S.che[S.kieu] || "ai") === "ai";
+  const co = CD.layKhoa(), ai = ["ai", "may"].includes(S.che[S.kieu] || "ai");   // chế độ máy cũng dùng Gemini cho trang ảnh chụp
   document.querySelectorAll(".khoa-ai").forEach(x => {
     x.style.display = ai ? "" : "none";
     x.innerHTML = co ? `🔑 Đã có khoá Gemini trên máy này (dùng chung với trang chủ). <a href="#" data-doikhoa="1">Đổi khoá</a> · <span class="do">Không gửi tệp có họ tên, điểm, thông tin riêng của học sinh qua Gemini.</span>`
-      : `🔑 Chưa có khoá Gemini — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">lấy khoá miễn phí</a> rồi <a href="#" data-doikhoa="1">dán khoá vào đây</a> (làm một lần). Không có khoá: chọn «Không dùng AI».`;
+      : `🔑 Chưa có khoá Gemini — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">lấy khoá miễn phí</a> rồi <a href="#" data-doikhoa="1">dán khoá vào đây</a> (làm một lần). Không có khoá: chọn «⚙️ Máy tự làm».`;
   });
 }
 function doiKhoa() {
@@ -1907,7 +1931,7 @@ function trangChon(n) {
 async function lam() {
   if (dangLam || !TEP.length) return;
   const c = docTC(), k = S.kieu, che = S.che[k] || "ai";
-  if ((k === "pdf-word" || k === "anh-word" || k === "pdf-excel") && che === "ai" && !CD.layKhoa()) { doiKhoa(); if (!CD.layKhoa()) return TT.toast("Chưa có khoá Gemini — chọn «Không dùng AI» nếu chưa có khoá ạ", "loi"); }
+  if ((k === "pdf-word" || k === "anh-word" || k === "pdf-excel") && che === "ai" && !CD.layKhoa()) { doiKhoa(); if (!CD.layKhoa()) return TT.toast("Chưa có khoá Gemini — chọn «⚙️ Máy tự làm» nếu chưa có khoá ạ", "loi"); }
   dangLam = true; dung = false; CD.moAI(); veNut();
   try {
     if (k === "word-pdf") await wordPdf(c);
@@ -2071,45 +2095,65 @@ async function sangWord(c, che) {
   }
   const ds = [];
   const ai = songSong();
+  // Trang ảnh chụp / scan (không có lớp chữ): tự nhờ Gemini đọc và dựng lại chữ, bảng, công thức — kể cả khi chọn «⚙️ Máy tự làm»
+  let daHoiKhoa = false;
+  const coKhoaChoQuet = () => {
+    if (CD.layKhoa()) return true;
+    if (daHoiKhoa) return false; daHoiKhoa = true;
+    const v = prompt("Tệp có trang là ẢNH CHỤP / bản scan. Dán khoá Gemini (AIza…, lấy miễn phí ở aistudio.google.com/apikey) để máy dựng lại thành chữ, bảng, công thức sửa được.\nBấm Huỷ: máy tự nhận chữ (công thức, bảng giữ dạng ảnh).", "");
+    if (v && v.trim()) { CD.datKhoa(v); veKhoa(); }
+    return !!CD.layKhoa();
+  };
+  const mayDoc = async (tr, i, n) => {             // đường không AI (OCR nếu là ảnh)
+    if (!tr.coChu) { tt.quet++; await PT.ocr(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n)); }
+    ds[i] = { tr, kq: PT.phanTich(tr) };
+  };
   await nguonTrang(c, che, async (tr, i, n) => {
-    if (che === "ai") {
+    const quaAI = che === "ai" || (!tr.coChu && coKhoaChoQuet());
+    if (quaAI) {
       await ai.them(async () => {
         try {
           const chu = await PT.aiWord(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, ai.xong / n));
           ds[i] = { tr, chu };
+          if (che !== "ai") tt.aiQuet = (tt.aiQuet || 0) + 1;
         } catch (e) {
-          // lỗi khoá, bấm dừng → dừng hẳn; Google quá tải/lỗi trang → giữ trang này dạng ảnh, làm tiếp trang sau
+          // lỗi khoá, bấm dừng → dừng hẳn; Google quá tải/lỗi trang → (chế độ AI) giữ dạng ảnh / (chế độ máy) tự nhận chữ
           if (/khoá|Khoá|dừng|kết nối/.test(e.message)) throw e;
-          ds[i] = { tr, loi: e.message }; tt.loiTrang = (tt.loiTrang || []).concat(tr.so || i + 1).sort((a, b) => a - b);
+          if (che !== "ai") await mayDoc(tr, i, n);
+          else { ds[i] = { tr, loi: e.message }; tt.loiTrang = (tt.loiTrang || []).concat(tr.so || i + 1).sort((a, b) => a - b); }
         }
         tt.trang++;
         bao(`Gemini đã đọc xong ${ai.xong + 1}/${n} trang (đọc cùng lúc ${SONG_SONG} trang)…`, (ai.xong + 1) / n);
       });
     } else {
-      if (!tr.coChu) { tt.quet++; await PT.ocr(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n)); }
-      ds.push({ tr, kq: PT.phanTich(tr) });
+      await mayDoc(tr, i, n);
       tt.trang++;
     }
   });
   await ai.cho();
   kiemDung();
   bao("Đang dựng tệp Word…");
-  if (che === "ai") {
+  const mayDs = ds.filter(d => d && d.kq);
+  if (mayDs.length) {                                  // khổ giấy, cỡ chữ theo các trang có chữ
+    const chung = PT.leTaiLieu(mayDs); trang = chung.trang; coChu = chung.coChu;
+    var dungChung = chung;
+  } else {
+    if (ds.every(d => d.loi)) throw new Error("Gemini chưa đọc được trang nào (" + ds[0].loi.replace(/ — thầy cô bấm thử lại\.?$/, "") + "). Máy chủ Google đang đông — thầy cô đợi vài phút rồi bấm lại, hoặc chọn «⚙️ Máy tự làm».");
     const t0 = ds[0].tr, tl = t0.wPt > t0.hPt;
     trang = { w: tl ? 841.9 : 595.3, h: tl ? 595.3 : 841.9, le: [42, 42, 42, 62] };
-    const TW = trang.w - trang.le[1] - trang.le[3];
-    if (ds.every(d => d.loi)) throw new Error("Gemini chưa đọc được trang nào (" + ds[0].loi.replace(/ — thầy cô bấm thử lại\.?$/, "") + "). Máy chủ Google đang đông — thầy cô đợi vài phút rồi bấm lại, hoặc chọn «⚙️ Không dùng AI».");
-    for (let i = 0; i < ds.length; i++) {
-      if (ds[i].loi) {                                   // trang Gemini chưa đọc được → ảnh cả trang, vừa khổ chữ
-        const c0 = ds[i].tr.c; let w = TW, h = TW * c0.height / c0.width; const hMax = trang.h - trang.le[0] - trang.le[2] - 4;
-        if (h > hMax) { w *= hMax / h; h = hMax; }
-        khoi.push({ t: "anh", du: await CD.canvasByte(c0, "jpeg", .9), loai: "jpeg", w, h, jc: "center", sau: 0, ngat: !!(c.ngat && i > 0) });
-        continue;
-      }
-      const kk = await PT.khoiAI(ds[i].chu, ds[i].tr, TW, { coChu, ngat: c.ngat && i > 0 }); tt.loiCT += kk.loiCT; khoi.push(...kk); }
-  } else {
-    const chung = PT.leTaiLieu(ds); trang = chung.trang; coChu = chung.coChu;
-    for (let i = 0; i < ds.length; i++) { kiemDung(); khoi.push(...await PT.khoiTrang(ds[i], chung, { ngat: c.ngat && i > 0 })); }
+  }
+  const TW = trang.w - trang.le[1] - trang.le[3];
+  for (let i = 0; i < ds.length; i++) {
+    kiemDung();
+    const d = ds[i], ngat = !!(c.ngat && i > 0);
+    if (d.kq) { khoi.push(...await PT.khoiTrang(d, dungChung, { ngat })); continue; }
+    if (d.loi) {                                       // trang Gemini chưa đọc được → ảnh cả trang, vừa khổ chữ
+      const c0 = d.tr.c; let w = TW, h = TW * c0.height / c0.width; const hMax = trang.h - trang.le[0] - trang.le[2] - 4;
+      if (h > hMax) { w *= hMax / h; h = hMax; }
+      khoi.push({ t: "anh", du: await CD.canvasByte(c0, "jpeg", .9), loai: "jpeg", w, h, jc: "center", sau: 0, ngat });
+      continue;
+    }
+    const kk = await PT.khoiAI(d.chu, d.tr, TW, { coChu, ngat }); tt.loiCT += kk.loiCT; khoi.push(...kk);
   }
   if (!khoi.length) throw new Error("Không lấy được nội dung nào từ tệp.");
   const kq = await DG.taoDocx(khoi, { trang, coChu, ten });
@@ -2121,6 +2165,7 @@ async function ketQuaWord(kq, ten, tt, che) {
   if (kq.nCT) bq.push(`<b>${kq.nCT}</b> công thức Equation Word`);
   if (kq.nAnh) bq.push(`${kq.nAnh} ảnh${che === "may" ? " (công thức, hình vẽ cắt nét)" : ""}`);
   let canh = "";
+  if (tt.aiQuet) canh += `<br>✨ ${tt.aiQuet} trang là ảnh chụp / bản scan — Gemini đã đọc và dựng lại thành chữ, bảng, công thức sửa được. Thầy cô soát lại chữ, số liệu so với bản gốc.`;
   if (tt.quet) canh += `<br>ℹ️ ${tt.quet} trang là ảnh quét — máy đã tự nhận chữ; dòng nhận không chắc được giữ dạng ảnh. Muốn sửa được cả công thức, dùng chế độ ✨ Gemini.`;
   if (tt.loiTrang && tt.loiTrang.length) canh += `<br>⚠️ Trang ${tt.loiTrang.join(", ")}: máy chủ Google đang đông nên Gemini chưa đọc được — em giữ các trang đó dạng ảnh. Muốn sửa được chữ, đợi vài phút rồi chuyển riêng các trang đó (ô «Trang cần chuyển»).`;
   if (tt.loiCT) canh += `<br>⚠️ ${tt.loiCT} đoạn có công thức Gemini viết chưa chuẩn — thầy cô soát lại các chỗ đó trong Word.`;
@@ -2135,11 +2180,12 @@ async function ketQuaWord(kq, ten, tt, che) {
 async function pdfExcel(c, che) {
   const X = await CD.xlsx(), bang = [], theoTrang = [], ai = songSong();
   await nguonTrang(c, che, async (tr, i, n) => {
-    if (che === "ai") await ai.them(async () => {
+    // trang ảnh chụp / scan ở chế độ máy: có khoá thì nhờ Gemini đọc bảng
+    if (che === "ai" || (!tr.coChu && CD.layKhoa())) await ai.them(async () => {
       theoTrang[i] = (await PT.aiExcel(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, ai.xong / n))).map(b => Object.assign(b, { trang: tr.so }));
       bao(`Gemini đã đọc xong ${ai.xong + 1}/${n} trang (đọc cùng lúc ${SONG_SONG} trang)…`, (ai.xong + 1) / n);
     });
-    else { if (!tr.coChu) throw new Error(`Trang ${tr.so} là ảnh quét (không có lớp chữ) — chế độ không AI không đọc được bảng; thầy cô chọn «✨ Gemini đọc bảng» ạ.`); PT.bangExcel(tr).forEach(h => bang.push({ ten: "", hang: h, trang: tr.so })); }
+    else { if (!tr.coChu) throw new Error(`Trang ${tr.so} là ảnh chụp / bản scan — cần khoá Gemini để đọc bảng; thầy cô dán khoá (dòng 🔑 phía trên) rồi bấm lại ạ.`); PT.bangExcel(tr).forEach(h => bang.push({ ten: "", hang: h, trang: tr.so })); }
   });
   await ai.cho(); kiemDung();
   theoTrang.forEach(ds => ds && bang.push(...ds));
