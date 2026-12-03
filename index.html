@@ -66,7 +66,22 @@
   (function () {
     const KHOA = 'user_gemini_api_key';
     const MO_HINH = 'user_gemini_model';
-    const DS_MO_HINH = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+    const DS_MO_HINH = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.0-flash'];
+  /* Google hay ngừng đời Gemini cũ (404 «no longer available») → hỏi Google các đời khoá này dùng được, nối Flash mới nhất vào danh sách thử */
+  async function doiGeminiConDung(key, ds) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+      if (!r.ok) return;
+      const so = n => { const k = n.match(/gemini-(\d+(?:\.\d+)?)/); return k ? parseFloat(k[1]) : (/latest/.test(n) ? 99 : 0); };
+      const diem = n => so(n) * 10 - (/lite/.test(n) ? 5 : 0) - (/preview/.test(n) ? 2 : 0);
+      ((await r.json()).models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => String(m.name || "").replace(/^models\//, ""))
+        .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/tts|image|live|audio|embed|thinking|exp/.test(n))
+        .sort((a, b) => diem(b) - diem(a))
+        .forEach(n => { if (!ds.includes(n)) ds.push(n); });
+    } catch (e) {}
+  }
     const HE_THONG = [
       'Bạn là trợ lý chuyên môn cho giáo viên THCS – THPT ở Việt Nam.',
       'Bám Chương trình GDPT 2018. Kế hoạch bài dạy theo Phụ lục IV Công văn 5512/BGDĐT-GDTrH; đề kiểm tra theo định hướng Công văn 7991/BGDĐT-GDTrH (ma trận, bản đặc tả, đề, hướng dẫn chấm; ba mức Biết – Hiểu – Vận dụng).',
@@ -84,7 +99,7 @@
       if (status === 400 && /API key|API_KEY/i.test(msg)) return new LoiAI('KHOA_SAI', 'Khoá Gemini không đúng. Thầy cô kiểm tra lại khoá trong mục 🔑 Kết nối AI.');
       if (status === 403) return new LoiAI('KHOA_SAI', 'Khoá Gemini bị từ chối (403). Thầy cô tạo khoá mới ở aistudio.google.com/apikey.');
       if (status === 429) return new LoiAI('HET_LUOT', 'Đã hết lượt miễn phí của khoá này trong phút/ngày. Thầy cô đợi ít phút rồi thử lại.');
-      if (status === 404 || /not found|not supported|is not available/i.test(msg)) return new LoiAI('MO_HINH', msg || 'Không có mô hình');
+      if (status === 404 || /not found|not supported|is not available|no longer available/i.test(msg)) return new LoiAI('MO_HINH', msg || 'Không có mô hình');
       return new LoiAI('KHAC', 'Gemini báo lỗi ' + status + (msg ? ': ' + msg : ''));
     }
 
@@ -117,7 +132,7 @@
           let data = null; try { data = await resp.json(); } catch (e) {}
           const loi = docLoi(resp.status, data);
           loiCuoi = loi;
-          if (loi.ma === 'MO_HINH' || loi.ma === 'HET_LUOT') { if (daLuu === model) localStorage.removeItem(MO_HINH); continue; }
+          if (loi.ma === 'MO_HINH' || loi.ma === 'HET_LUOT') { if (daLuu === model) localStorage.removeItem(MO_HINH); if (loi.ma === 'MO_HINH' && !dsThu.__hoi) { dsThu.__hoi = 1; await doiGeminiConDung(key, dsThu); } continue; }
           throw loi;
         }
         let text = '', lyDo = '';
