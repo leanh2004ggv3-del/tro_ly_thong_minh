@@ -631,7 +631,21 @@ const CD = (() => {
 
   /* ---------- Gemini (khoá dùng chung với trang chủ) — gửi chữ + ảnh ---------- */
   const KHOA = "user_gemini_api_key", MO_HINH = "user_gemini_model";
-  const DS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
+  const DS = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"];
+  // Google hay ngừng đời cũ → hỏi Google danh sách đời khoá này được dùng, chọn Flash mới nhất (không lite trước, lite sau)
+  async function dsTuGoogle(key) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+      if (!r.ok) return [];
+      const ds = ((await r.json()).models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => String(m.name || "").replace(/^models\//, ""))
+        .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/tts|image|live|audio|embed|thinking|exp/.test(n));
+      const so = n => { const k = n.match(/gemini-(\d+(?:\.\d+)?)/); return k ? parseFloat(k[1]) : (/latest/.test(n) ? 99 : 0); };
+      const diem = n => so(n) * 10 - (/lite/.test(n) ? 5 : 0) - (/preview/.test(n) ? 2 : 0);
+      return ds.sort((a, b) => diem(b) - diem(a));
+    } catch (e) { return []; }
+  }
   const layKhoa = () => { try { return (localStorage.getItem(KHOA) || "").trim(); } catch (e) { return ""; } };
   function datKhoa(v) { try { if (v && v.trim()) localStorage.setItem(KHOA, v.trim()); else { localStorage.removeItem(KHOA); localStorage.removeItem(MO_HINH); } } catch (e) {} }
   let huy = false;
@@ -640,14 +654,18 @@ const CD = (() => {
     o = o || {}; huy = false;
     const key = layKhoa(); if (!key) throw new Error("Chưa có khoá Gemini.");
     let daLuu = ""; try { daLuu = localStorage.getItem(MO_HINH) || ""; } catch (e) {}
-    const ds = daLuu ? [daLuu, ...DS.filter(m => m !== daLuu)] : DS;
+    const ds = daLuu ? [daLuu, ...DS.filter(m => m !== daLuu)] : DS.slice();
+    const boQua = new Set(); let daHoi = false;
     let loiCuoi = "";
     for (let vong = 1; vong <= 2; vong++) {
+      if (vong === 2 && ds.every(m => boQua.has(m))) break;
       if (vong === 2) for (let g = 20; g > 0; g--) { if (huy) throw new Error("Đã dừng."); o.bao && o.bao(`Gemini đang bận — đợi ${g} giây rồi thử lại…`); await ngu(1000); }
-      for (const model of ds) {
+      for (let iM = 0; iM < ds.length; iM++) {
+        const model = ds[iM];
+        if (boQua.has(model)) continue;
         const gen = { temperature: 0.1, maxOutputTokens: 32768 };
         if (o.json) gen.responseMimeType = "application/json";
-        if (/^gemini-2\.5-flash/.test(model)) gen.thinkingConfig = { thinkingBudget: o.nghi || 0 };
+        if (/^gemini-2\.5-flash(?!-lite)/.test(model)) gen.thinkingConfig = { thinkingBudget: o.nghi || 0 };
         for (let lan = 1; lan <= 3; lan++) {
           if (huy) throw new Error("Đã dừng.");
           let r;
@@ -672,7 +690,16 @@ const CD = (() => {
               break;
             }
             loiCuoi = "Gemini báo lỗi " + r.status + (msg ? ": " + msg : "");
-            if (r.status === 404 || /not found|not supported/i.test(msg)) break;
+            if (r.status === 404 || /not found|not supported|no longer available/i.test(msg)) {
+              boQua.add(model);
+              if (model === daLuu) { try { localStorage.removeItem(MO_HINH); } catch (e) {} }
+              if (!daHoi) {                       // hỏi Google đời nào còn dùng được, nối vào cuối danh sách
+                daHoi = true; o.bao && o.bao("Đời Gemini cũ đã ngừng — đang tìm đời mới…");
+                (await dsTuGoogle(key)).forEach(m => { if (!ds.includes(m)) ds.push(m); });
+              }
+              loiCuoi = "Không tìm được đời Gemini nào khoá này dùng được (" + msg.slice(0, 120) + ")";
+              break;
+            }
             throw new Error(loiCuoi);
           }
           const j = await r.json();
