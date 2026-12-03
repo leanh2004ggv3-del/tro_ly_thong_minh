@@ -88,7 +88,7 @@ footer.cuoi .nhap{display:inline-block;background:#fef9c3;color:#713f12;border:1
 
 </style>
 <style>
-.mo{color:var(--mo)} .nho2{font-size:13px} .do{color:#dc2626}
+.mo{color:var(--mo)} .nho2{font-size:13px} .do{color:#dc2626} .nut.do{color:#fff}
 .buoc{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
 .buoc .so{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:linear-gradient(135deg,var(--chinh),var(--chinh2));box-shadow:0 6px 12px -6px rgba(79,70,229,.7)}
 .buoc b{font-size:18px}
@@ -648,10 +648,19 @@ const CD = (() => {
   }
   const layKhoa = () => { try { return (localStorage.getItem(KHOA) || "").trim(); } catch (e) { return ""; } };
   function datKhoa(v) { try { if (v && v.trim()) localStorage.setItem(KHOA, v.trim()); else { localStorage.removeItem(KHOA); localStorage.removeItem(MO_HINH); } } catch (e) {} }
-  let huy = false;
-  const dungAI = () => { huy = true; };
+  let huy = false, ab = new AbortController();
+  const moAI = () => { huy = false; ab = new AbortController(); };          // gọi khi bắt đầu một lượt chuyển
+  const dungAI = () => { huy = true; try { ab.abort(); } catch (e) {} };   // bấm Dừng: cắt ngay lệnh đang gửi
+  const CHO_TOI_DA = 120000;                                               // một trang chờ Gemini tối đa 2 phút
+  function tinHieu() {
+    const t = new AbortController(), me = ab;
+    const hen = setTimeout(() => t.abort("het-gio"), CHO_TOI_DA);
+    if (me.signal.aborted) t.abort("dung"); else me.signal.addEventListener("abort", () => t.abort("dung"), { once: true });
+    return { signal: t.signal, xong: () => clearTimeout(hen) };
+  }
+  const khongNghi = new Set();   // đời Gemini không nhận tuỳ chọn "nghĩ ít"
   async function goiAI(parts, o) {
-    o = o || {}; huy = false;
+    o = o || {};
     const key = layKhoa(); if (!key) throw new Error("Chưa có khoá Gemini.");
     let daLuu = ""; try { daLuu = localStorage.getItem(MO_HINH) || ""; } catch (e) {}
     const ds = daLuu ? [daLuu, ...DS.filter(m => m !== daLuu)] : DS.slice();
@@ -665,23 +674,30 @@ const CD = (() => {
         if (boQua.has(model)) continue;
         const gen = { temperature: 0.1, maxOutputTokens: 32768 };
         if (o.json) gen.responseMimeType = "application/json";
+        // chép chữ từ ảnh không cần "suy nghĩ" lâu — tắt/giảm nghĩ cho nhanh (Gemini web cũng chạy chế độ nhanh)
         if (/^gemini-2\.5-flash(?!-lite)/.test(model)) gen.thinkingConfig = { thinkingBudget: o.nghi || 0 };
+        else if (!/^gemini-(1|2)\./.test(model) && !khongNghi.has(model)) gen.thinkingConfig = { thinkingLevel: "low" };
         for (let lan = 1; lan <= 3; lan++) {
           if (huy) throw new Error("Đã dừng.");
-          let r;
+          let r; const th = tinHieu();
           try {
             r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
               method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-              body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: gen })
+              body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: gen }), signal: th.signal
             });
           } catch (e) {
+            th.xong();
+            if (huy) throw new Error("Đã dừng.");
+            if (th.signal.aborted) { loiCuoi = "Gemini trả lời quá lâu"; o.bao && o.bao(`Gemini (${model}) trả lời quá lâu — chuyển đời khác…`); break; }
             loiCuoi = "Không kết nối được tới Gemini — thầy cô kiểm tra mạng.";
             if (lan < 3) { o.bao && o.bao(`Mạng chập chờn — thử lại (lần ${lan + 1}/3)…`); await ngu(lan * 3000); continue; }
             throw new Error(loiCuoi);
           }
+          th.xong();
           if (!r.ok) {
             let msg = ""; try { msg = ((await r.json()).error || {}).message || ""; } catch (e) {}
             if (r.status === 400 && /API key/i.test(msg)) throw new Error("Khoá Gemini không đúng — bấm «Đổi khoá» để dán lại.");
+            if (r.status === 400 && gen.thinkingConfig && /think/i.test(msg)) { khongNghi.add(model); delete gen.thinkingConfig; lan--; continue; }
             if (r.status === 403) throw new Error("Khoá Gemini bị từ chối — tạo khoá mới ở aistudio.google.com/apikey.");
             if (r.status === 429) { loiCuoi = "Khoá đã hết lượt miễn phí trong phút — đợi ít phút rồi bấm lại."; if (lan < 3) { for (let g = 25; g > 0; g--) { if (huy) throw new Error("Đã dừng."); o.bao && o.bao(`Hết lượt trong phút — đợi ${g} giây…`); await ngu(1000); } continue; } break; }
             if ([500, 502, 503, 504].includes(r.status) || /overloaded|high demand|unavailable/i.test(msg)) {
@@ -716,7 +732,7 @@ const CD = (() => {
     }
     throw new Error((loiCuoi || "Không gọi được Gemini") + " — thầy cô bấm thử lại.");
   }
-  return { pdfjs, jsPDF, xlsx, tess, napJs, taiVe, boDuoi, docBuf, canvasByte, b64, napAnh, anhCanvas, cat, ngu, layKhoa, datKhoa, goiAI, dungAI };
+  return { pdfjs, jsPDF, xlsx, tess, napJs, taiVe, boDuoi, docBuf, canvasByte, b64, napAnh, anhCanvas, cat, ngu, layKhoa, datKhoa, goiAI, dungAI, moAI };
 })();
 
 /* Ghi Word (.docx) cho app Chuyển đổi — Times New Roman, công thức $…$ → Equation Word thật (CT.omml), có ảnh, bảng.
@@ -1892,7 +1908,7 @@ async function lam() {
   if (dangLam || !TEP.length) return;
   const c = docTC(), k = S.kieu, che = S.che[k] || "ai";
   if ((k === "pdf-word" || k === "anh-word" || k === "pdf-excel") && che === "ai" && !CD.layKhoa()) { doiKhoa(); if (!CD.layKhoa()) return TT.toast("Chưa có khoá Gemini — chọn «Không dùng AI» nếu chưa có khoá ạ", "loi"); }
-  dangLam = true; dung = false; veNut();
+  dangLam = true; dung = false; CD.moAI(); veNut();
   try {
     if (k === "word-pdf") await wordPdf(c);
     else if (k === "excel-pdf") await excelPdf(c);
@@ -1901,11 +1917,28 @@ async function lam() {
     else if (k === "pdf-word" || k === "anh-word") await sangWord(c, che);
     else if (k === "pdf-excel") await pdfExcel(c, che);
   } catch (e) {
-    console.error(e);
-    xong("⚠️ " + esc(e.message || String(e)), "loi"); TT.buzz();
+    if (dung) xong("⏹ Đã dừng. Bấm nút chuyển để làm lại.");
+    else { console.error(e); xong("⚠️ " + esc(e.message || String(e)), "loi"); TT.buzz(); }
   } finally { dangLam = false; veNut(); }
 }
 const kiemDung = () => { if (dung) throw new Error("Đã dừng theo yêu cầu."); };
+/* Gửi Gemini nhiều trang cùng lúc (khoá miễn phí ~10 lượt/phút nên chỉ 3) */
+const SONG_SONG = 3;
+function songSong() {
+  const dang = new Set(); let loi = null;
+  const o = {
+    xong: 0,
+    async them(viec) {
+      while (dang.size >= SONG_SONG) await Promise.race(dang);
+      if (loi) throw loi;
+      kiemDung();
+      const p = viec().catch(e => { loi = loi || e; }).finally(() => { dang.delete(p); o.xong++; });
+      dang.add(p);
+    },
+    async cho() { await Promise.all([...dang]); if (loi) throw loi; }
+  };
+  return o;
+}
 
 /* Word → PDF */
 async function wordPdf(c) {
@@ -2015,7 +2048,7 @@ async function nguonTrang(c, che, cb) {
   if (S.kieu === "pdf-word" || S.kieu === "pdf-excel") {
     bao("Đang mở PDF…");
     const pdf = await PT.moPdf(await CD.docBuf(TEP[0])), ds = trangChon(pdf.numPages);
-    for (let i = 0; i < ds.length; i++) { kiemDung(); bao(`Đang đọc trang ${ds[i]} (${i + 1}/${ds.length})…`, i / ds.length); const tr = await PT.trangPdf(pdf, ds[i], che === "nguyen" ? 2 : 3); tr.so = ds[i]; await cb(tr, i, ds.length); }
+    for (let i = 0; i < ds.length; i++) { kiemDung(); bao(`Đang đọc trang ${ds[i]} (${i + 1}/${ds.length})…`, i / ds.length); const tr = await PT.trangPdf(pdf, ds[i], che === "nguyen" ? 2 : che === "ai" ? 2.2 : 3); tr.so = ds[i]; await cb(tr, i, ds.length); }
   } else {
     for (let i = 0; i < TEP.length; i++) { kiemDung(); bao(`Đang đọc ảnh ${i + 1}/${TEP.length}…`, i / TEP.length); const tr = PT.trangAnh(await CD.anhCanvas(TEP[i], 2600)); tr.so = i + 1; await cb(tr, i, TEP.length); }
   }
@@ -2037,24 +2070,28 @@ async function sangWord(c, che) {
     return ketQuaWord(kq, ten, tt, che);
   }
   const ds = [];
+  const ai = songSong();
   await nguonTrang(c, che, async (tr, i, n) => {
     if (che === "ai") {
-      try {
-        const chu = await PT.aiWord(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n));
-        ds.push({ tr, chu });
-        bao(`Gemini đã đọc xong trang ${i + 1}/${n}`, (i + 1) / n);
-      } catch (e) {
-        // lỗi khoá, bấm dừng → dừng hẳn; Google quá tải/lỗi trang → giữ trang này dạng ảnh, làm tiếp trang sau
-        if (/khoá|Khoá|dừng|kết nối/.test(e.message)) throw e;
-        ds.push({ tr, loi: e.message }); tt.loiTrang = (tt.loiTrang || []).concat(tr.so || i + 1);
-        bao(`Trang ${i + 1}/${n}: Gemini chưa đọc được — giữ trang này dạng ảnh, làm tiếp…`, (i + 1) / n);
-      }
+      await ai.them(async () => {
+        try {
+          const chu = await PT.aiWord(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, ai.xong / n));
+          ds[i] = { tr, chu };
+        } catch (e) {
+          // lỗi khoá, bấm dừng → dừng hẳn; Google quá tải/lỗi trang → giữ trang này dạng ảnh, làm tiếp trang sau
+          if (/khoá|Khoá|dừng|kết nối/.test(e.message)) throw e;
+          ds[i] = { tr, loi: e.message }; tt.loiTrang = (tt.loiTrang || []).concat(tr.so || i + 1).sort((a, b) => a - b);
+        }
+        tt.trang++;
+        bao(`Gemini đã đọc xong ${ai.xong + 1}/${n} trang (đọc cùng lúc ${SONG_SONG} trang)…`, (ai.xong + 1) / n);
+      });
     } else {
       if (!tr.coChu) { tt.quet++; await PT.ocr(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n)); }
       ds.push({ tr, kq: PT.phanTich(tr) });
+      tt.trang++;
     }
-    tt.trang++;
   });
+  await ai.cho();
   kiemDung();
   bao("Đang dựng tệp Word…");
   if (che === "ai") {
@@ -2096,11 +2133,16 @@ async function ketQuaWord(kq, ten, tt, che) {
 }
 /* PDF → Excel */
 async function pdfExcel(c, che) {
-  const X = await CD.xlsx(), bang = [];
+  const X = await CD.xlsx(), bang = [], theoTrang = [], ai = songSong();
   await nguonTrang(c, che, async (tr, i, n) => {
-    if (che === "ai") (await PT.aiExcel(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n))).forEach(b => bang.push(Object.assign(b, { trang: tr.so })));
+    if (che === "ai") await ai.them(async () => {
+      theoTrang[i] = (await PT.aiExcel(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, ai.xong / n))).map(b => Object.assign(b, { trang: tr.so }));
+      bao(`Gemini đã đọc xong ${ai.xong + 1}/${n} trang (đọc cùng lúc ${SONG_SONG} trang)…`, (ai.xong + 1) / n);
+    });
     else { if (!tr.coChu) throw new Error(`Trang ${tr.so} là ảnh quét (không có lớp chữ) — chế độ không AI không đọc được bảng; thầy cô chọn «✨ Gemini đọc bảng» ạ.`); PT.bangExcel(tr).forEach(h => bang.push({ ten: "", hang: h, trang: tr.so })); }
   });
+  await ai.cho(); kiemDung();
+  theoTrang.forEach(ds => ds && bang.push(...ds));
   const coDL = bang.filter(b => b.hang.length && b.hang.some(h => h.some(v => v !== "")));
   if (!coDL.length) throw new Error("Không tìm thấy bảng nào trong các trang đã chọn.");
   const wb = X.utils.book_new(), dat = new Set();
