@@ -4057,7 +4057,7 @@ if (typeof module !== 'undefined') module.exports = window.KHBD5512;
     const TL_TEN_MUC = {
       HOME: 'Trang chủ', TO_TRUONG: 'Tổ Trưởng Số', HDTN_TEMPLATE_GENERATOR: 'Soạn GA theo mẫu HĐTN', AI_GENERATOR: 'Soạn KHBD 5512',
       PPCT_GENERATOR: 'Tạo PPCT', EXAM_GENERATOR: 'Đề & Ma trận', APPS_3D: 'App thực hành 3D', ELEARNING: 'Kho E-Learning',
-      IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', VUON_DU_AN: 'Vườn dự án CN9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
+      CHUYEN_DOI: 'Chuyển đổi tệp ⇄ PDF', IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', VUON_DU_AN: 'Vườn dự án CN9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
     };
 
     // TINH_HUONG_678: tab chọn lớp 6/7/8, nhúng app tinh-huong-<lớp>/ (27/11/2026)
@@ -6618,6 +6618,20 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   <span className="bg-orange-100 text-orange-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">NEW</span>
                 </button>
 
+                {/* MỤC RIÊNG: CHUYỂN ĐỔI TỆP ⇄ PDF */}
+                <button
+                  onClick={() => setActiveTab('CHUYEN_DOI')}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    activeTab === 'CHUYEN_DOI' ? 'bg-red-50 text-red-800 font-bold border-l-4 border-red-500 shadow-sm' : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5 truncate">
+                    <i data-lucide="arrow-left-right" className="w-4 h-4 text-red-500 shrink-0"></i>
+                    <span className="truncate">Chuyển đổi tệp ⇄ PDF</span>
+                  </div>
+                  <span className="bg-red-100 text-red-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">NEW</span>
+                </button>
+
                 {/* TAB MỚI: BÀI GIẢNG 3D HÌNH HỌC TOÁN */}
                 <button
                   onClick={() => setActiveTab('HINH_HOC_3D')}
@@ -6721,6 +6735,14 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                 🧪 Hóa Học IUPAC
               </button>
               <button
+                onClick={() => setActiveTab('CHUYEN_DOI')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  activeTab === 'CHUYEN_DOI' ? 'bg-red-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
+                }`}
+              >
+                🔄 Chuyển đổi ⇄ PDF
+              </button>
+              <button
                 onClick={() => setActiveTab('TINH_HUONG_678')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
                   activeTab === 'TINH_HUONG_678' ? 'bg-sky-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
@@ -6817,6 +6839,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         { tab: 'HINH_HOC_3D', bieu: '📐', ten: '3D Hình học Toán', mo: '55 bài Toán 6–9', mau: 'from-blue-500 to-violet-500' },
                         { tab: 'TINH_HUONG_678', bieu: '🎬', ten: 'Tình huống HĐTN 6–9', mo: '110 tình huống SGK có video', mau: 'from-sky-500 to-indigo-500' },
                         { tab: 'IUPAC', bieu: '🧪', ten: 'Hoá học IUPAC', mo: 'Luyện đọc tên chất', mau: 'from-orange-400 to-rose-500' },
+                        { tab: 'CHUYEN_DOI', bieu: '🔄', ten: 'Chuyển đổi tệp ⇄ PDF', mo: 'Word, Excel, ảnh ⇄ PDF', mau: 'from-red-500 to-blue-600' },
                         { tab: 'MATERIALS', bieu: '📂', ten: 'Thư viện học liệu', mo: 'Trò chơi PowerPoint, tư liệu', mau: 'from-amber-400 to-orange-500' }
 
                       ].map((o) => (
@@ -8667,6 +8690,38 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
               {activeTab === 'TINH_HUONG_9' && <TinhHuong678 dau="9" />}
 
               {/* ============================================================================== */}
+              {/* MỤC RIÊNG: CHUYỂN ĐỔI TỆP WORD · EXCEL · ẢNH ⇄ PDF */}
+              {/* ============================================================================== */}
+              {activeTab === 'CHUYEN_DOI' && (
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-red-900 rounded-2xl p-6 text-white shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-red-100 rounded-full text-xs font-semibold border border-white/20 mb-2">
+                          <i data-lucide="arrow-left-right" className="w-3.5 h-3.5"></i>
+                          <span>Word · Excel · Ảnh ⇄ PDF</span>
+                        </div>
+                        <h2 className="text-2xl font-black tracking-tight text-white">Chuyển đổi tệp</h2>
+                        <p className="text-xs text-blue-100/90 mt-1 max-w-2xl">
+                          Word, Excel, ảnh chụp → PDF và PDF → Word, Excel, ảnh. Công thức Toán – Lí – Hoá (Equation, MathType) giữ đúng như bản gốc; chạy ngay trên trình duyệt, tải tệp về luôn.
+                        </p>
+                      </div>
+                      <a
+                        href="chuyen-doi.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 bg-red-500 hover:bg-red-400 text-white font-bold rounded-xl flex items-center gap-2 shadow-lg transition-colors text-sm"
+                      >
+                        <i data-lucide="external-link" className="w-4 h-4"></i>
+                        Mở App Toàn Màn Hình
+                      </a>
+                    </div>
+                  </div>
+                  <iframe src="chuyen-doi.html" title="Chuyển đổi tệp" className="w-full rounded-2xl border border-slate-200 bg-white shadow-sm" style={{ height: '85vh' }}></iframe>
+                </div>
+              )}
+
+              {/* ============================================================================== */}
               {/* TAB MỚI: APP ĐỌC TÊN HÓA HỌC IUPAC */}
               {/* ============================================================================== */}
               {activeTab === 'IUPAC' && (
@@ -9076,14 +9131,6 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     color: "#0d9488",
                     badge: "Mới",
                     icon: "clipboard-list"
-                  },
-                  {
-                    id: "chuyen-doi",
-                    title: "12. Chuyển đổi Word · Excel · Ảnh ⇄ PDF",
-                    desc: "Word, Excel, ảnh chụp → PDF và PDF → Word, Excel, ảnh; công thức Toán – Lí – Hoá (Equation, MathType) giữ đúng như bản gốc, tải tệp về ngay.",
-                    color: "#dc2626",
-                    badge: "Mới",
-                    icon: "arrow-left-right"
                   }
                 ];
 
