@@ -686,7 +686,10 @@ const CD = (() => {
             if (r.status === 429) { loiCuoi = "Khoá đã hết lượt miễn phí trong phút — đợi ít phút rồi bấm lại."; if (lan < 3) { for (let g = 25; g > 0; g--) { if (huy) throw new Error("Đã dừng."); o.bao && o.bao(`Hết lượt trong phút — đợi ${g} giây…`); await ngu(1000); } continue; } break; }
             if ([500, 502, 503, 504].includes(r.status) || /overloaded|high demand|unavailable/i.test(msg)) {
               loiCuoi = "Gemini đang quá tải";
-              if (lan < 3) { o.bao && o.bao(`Gemini (${model}) quá tải — thử lại sau ${lan * 4} giây…`); await ngu(lan * 4000); continue; }
+              // Google đông người: thử lại 1 lần, rồi đổi sang đời Gemini khác ngay cho nhanh
+              if (lan < 2) { o.bao && o.bao(`Máy chủ Google đang đông (${model}) — thử lại sau 3 giây…`); await ngu(3000); continue; }
+              o.bao && o.bao(`Máy chủ Google đang đông (${model}) — chuyển sang đời Gemini khác…`);
+              if (!daHoi) { daHoi = true; (await dsTuGoogle(key)).forEach(m => { if (!ds.includes(m)) ds.push(m); }); }
               break;
             }
             loiCuoi = "Gemini báo lỗi " + r.status + (msg ? ": " + msg : "");
@@ -2036,9 +2039,16 @@ async function sangWord(c, che) {
   const ds = [];
   await nguonTrang(c, che, async (tr, i, n) => {
     if (che === "ai") {
-      const chu = await PT.aiWord(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n));
-      ds.push({ tr, chu });
-      bao(`Gemini đã đọc xong trang ${i + 1}/${n}`, (i + 1) / n);
+      try {
+        const chu = await PT.aiWord(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n));
+        ds.push({ tr, chu });
+        bao(`Gemini đã đọc xong trang ${i + 1}/${n}`, (i + 1) / n);
+      } catch (e) {
+        // lỗi khoá, bấm dừng → dừng hẳn; Google quá tải/lỗi trang → giữ trang này dạng ảnh, làm tiếp trang sau
+        if (/khoá|Khoá|dừng|kết nối/.test(e.message)) throw e;
+        ds.push({ tr, loi: e.message }); tt.loiTrang = (tt.loiTrang || []).concat(tr.so || i + 1);
+        bao(`Trang ${i + 1}/${n}: Gemini chưa đọc được — giữ trang này dạng ảnh, làm tiếp…`, (i + 1) / n);
+      }
     } else {
       if (!tr.coChu) { tt.quet++; await PT.ocr(tr, t => bao(`Trang ${i + 1}/${n}: ${t}`, i / n)); }
       ds.push({ tr, kq: PT.phanTich(tr) });
@@ -2051,7 +2061,15 @@ async function sangWord(c, che) {
     const t0 = ds[0].tr, tl = t0.wPt > t0.hPt;
     trang = { w: tl ? 841.9 : 595.3, h: tl ? 595.3 : 841.9, le: [42, 42, 42, 62] };
     const TW = trang.w - trang.le[1] - trang.le[3];
-    for (let i = 0; i < ds.length; i++) { const kk = await PT.khoiAI(ds[i].chu, ds[i].tr, TW, { coChu, ngat: c.ngat && i > 0 }); tt.loiCT += kk.loiCT; khoi.push(...kk); }
+    if (ds.every(d => d.loi)) throw new Error("Gemini chưa đọc được trang nào (" + ds[0].loi.replace(/ — thầy cô bấm thử lại\.?$/, "") + "). Máy chủ Google đang đông — thầy cô đợi vài phút rồi bấm lại, hoặc chọn «⚙️ Không dùng AI».");
+    for (let i = 0; i < ds.length; i++) {
+      if (ds[i].loi) {                                   // trang Gemini chưa đọc được → ảnh cả trang, vừa khổ chữ
+        const c0 = ds[i].tr.c; let w = TW, h = TW * c0.height / c0.width; const hMax = trang.h - trang.le[0] - trang.le[2] - 4;
+        if (h > hMax) { w *= hMax / h; h = hMax; }
+        khoi.push({ t: "anh", du: await CD.canvasByte(c0, "jpeg", .9), loai: "jpeg", w, h, jc: "center", sau: 0, ngat: !!(c.ngat && i > 0) });
+        continue;
+      }
+      const kk = await PT.khoiAI(ds[i].chu, ds[i].tr, TW, { coChu, ngat: c.ngat && i > 0 }); tt.loiCT += kk.loiCT; khoi.push(...kk); }
   } else {
     const chung = PT.leTaiLieu(ds); trang = chung.trang; coChu = chung.coChu;
     for (let i = 0; i < ds.length; i++) { kiemDung(); khoi.push(...await PT.khoiTrang(ds[i], chung, { ngat: c.ngat && i > 0 })); }
@@ -2067,6 +2085,7 @@ async function ketQuaWord(kq, ten, tt, che) {
   if (kq.nAnh) bq.push(`${kq.nAnh} ảnh${che === "may" ? " (công thức, hình vẽ cắt nét)" : ""}`);
   let canh = "";
   if (tt.quet) canh += `<br>ℹ️ ${tt.quet} trang là ảnh quét — máy đã tự nhận chữ; dòng nhận không chắc được giữ dạng ảnh. Muốn sửa được cả công thức, dùng chế độ ✨ Gemini.`;
+  if (tt.loiTrang && tt.loiTrang.length) canh += `<br>⚠️ Trang ${tt.loiTrang.join(", ")}: máy chủ Google đang đông nên Gemini chưa đọc được — em giữ các trang đó dạng ảnh. Muốn sửa được chữ, đợi vài phút rồi chuyển riêng các trang đó (ô «Trang cần chuyển»).`;
   if (tt.loiCT) canh += `<br>⚠️ ${tt.loiCT} đoạn có công thức Gemini viết chưa chuẩn — thầy cô soát lại các chỗ đó trong Word.`;
   xong(`✅ Xong: ${bq.join(" · ")} (${coTep(kq.blob.size)}). Tệp Word đã tải về — xem trước bên dưới.${canh}`);
   $("nutKq").innerHTML = `<button class="nut xanh" data-tai="1">⬇️ Tải lại tệp Word</button>`;
