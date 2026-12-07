@@ -555,7 +555,7 @@ const MAU_DE = {"tt": {"so": "UBND PHƯỜNG ……………", "truong": "TRƯ�
 const CT = (() => {
   const SYM = {
     cdot: "·", times: "×", div: ":", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", equiv: "≡", sim: "∼", simeq: "≃",
-    infty: "∞", in: "∈", notin: "∉", ni: "∋", subset: "⊂", subseteq: "⊆", supset: "⊃", cup: "∪", cap: "∩", setminus: "∖", emptyset: "∅", varnothing: "∅", forall: "∀", exists: "∃",
+    infty: "∞", leqslant: "≤", geqslant: "≥", leqq: "≤", geqq: "≥", lt: "<", gt: ">", nleq: "≰", ngeq: "≱", nless: "≮", ngtr: "≯", cong: "≅", ncong: "≇", nparallel: "∦", bot: "⊥", square: "□", Box: "□", therefore: "∴", because: "∵", deg: "°", colon: ":", ldotp: ".", cdotp: "·", dotsc: "…", dotsb: "⋯", mathellipsis: "…", varpi: "ϖ", varrho: "ϱ", varsigma: "ς", digamma: "ϝ", aleph: "ℵ", vee: "∨", wedge: "∧", neg: "¬", lnot: "¬", oplus: "⊕", otimes: "⊗", sqcup: "⊔", amalg: "⨿", ast: "∗", dagger: "†", lbrack: "[", rbrack: "]", vert: "|", Vert: "‖", lvert: "|", rvert: "|", lVert: "‖", rVert: "‖", in: "∈", notin: "∉", ni: "∋", subset: "⊂", subseteq: "⊆", supset: "⊃", cup: "∪", cap: "∩", setminus: "∖", emptyset: "∅", varnothing: "∅", forall: "∀", exists: "∃",
     Rightarrow: "⇒", Leftarrow: "⇐", Leftrightarrow: "⇔", rightarrow: "→", to: "→", leftarrow: "←", leftrightarrow: "↔", rightleftharpoons: "⇌", leftrightarrows: "⇄", uparrow: "↑", downarrow: "↓", longrightarrow: "⟶", implies: "⇒", iff: "⇔",
     perp: "⊥", parallel: "∥", angle: "∠", triangle: "△", circ: "∘", degree: "°", prime: "′", ldots: "…", cdots: "⋯", dots: "…", vdots: "⋮", star: "⋆", bullet: "•", mid: "∣", nmid: "∤", propto: "∝", ell: "ℓ", hbar: "ℏ", partial: "∂", nabla: "∇", backslash: "\\",
     alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", upsilon: "υ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
@@ -566,8 +566,8 @@ const CT = (() => {
   const NARY = { sum: "∑", prod: "∏", int: "∫", iint: "∬", iiint: "∭", oint: "∮" };
   const ACC = { widehat: "̂", hat: "̂", vec: "⃗", overrightarrow: "⃗", tilde: "̃", widetilde: "̃", dot: "̇" };
   const BB = { R: "ℝ", N: "ℕ", Z: "ℤ", Q: "ℚ", C: "ℂ" };
-  const BO_QUA = new Set(["displaystyle", "textstyle", "limits", "nolimits", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "nonumber", "notag"]);
-  const CHU = new Set(["text", "textrm", "mbox", "mathrm", "operatorname", "textit", "textbf", "textnormal", "rm"]);
+  const BO_QUA = new Set(["left.", "right.", "limits", "scriptstyle", "scriptscriptstyle", "small", "large", "Large", "normalsize", "displaystyle", "textstyle", "limits", "nolimits", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "nonumber", "notag"]);
+  const CHU = new Set(["text", "textrm", "mbox", "mathrm", "operatorname", "textit", "textbf", "textnormal", "rm", "textup", "textsf", "mathsf", "mathtt", "texttt"]);
   const xe = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   /* ---------- đọc LaTeX thành cây ---------- */
@@ -765,10 +765,24 @@ const CT = (() => {
     });
     return [...new Set(loi)];
   }
+  /* «Tự sửa lỗi»: thay lệnh lạ trong $…$ — lệnh có trong bảng kí hiệu → kí hiệu; còn lại → bỏ dấu \ giữ chữ */
+  const DOI = { leqslant: "\\le", geqslant: "\\ge", leqq: "\\le", geqq: "\\ge", lt: "<", gt: ">", dfrac: "\\frac", tfrac: "\\frac", cfrac: "\\frac", bigl: "", bigr: "", Bigl: "", Bigr: "", left: "\\left", right: "\\right" };
+  function suaLenh(chu) {
+    return tach(chu).map(p => {
+      if (p.t !== "ct") return p.s.replace(/\$/g, "\\$");
+      let src = p.src;
+      cay(src).loi.forEach(l => {
+        const m = l.match(/lệnh lạ \\([a-zA-Z]+)/); if (!m) return;
+        const ten = m[1], moi = DOI[ten] != null ? DOI[ten] : (SYM[ten] != null ? SYM[ten] : "\\text{" + ten + "}");
+        src = src.replace(new RegExp("\\\\" + ten + "(?![a-zA-Z])", "g"), () => moi + (/^\\[a-z]+$/i.test(moi) ? " " : ""));
+      });
+      return "$" + src + "$";
+    }).join("");
+  }
   const coCT = s => /\$[^$]+\$/.test(String(s || ""));
   const htmlChu = s => tach(s).map(p => p.t === "ct" ? html(p.src) : xe(p.s).replace(/([\^_])(\{([^{}]*)\}|[+\-−]?[0-9]+|[A-Za-z])/g, (m, a, b, c) => `<${a === "^" ? "sup" : "sub"}>${c != null ? c : b}</${a === "^" ? "sup" : "sub"}>`)).join("");
   const thuan = s => htmlChu(s).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-  return { tach, omml, html, htmlChu, kiem, thuan, coCT, laHoa };
+  return { tach, omml, html, htmlChu, kiem, thuan, coCT, laHoa, suaLenh };
 })();
 if (typeof module !== "undefined") module.exports = CT;
 
@@ -1227,8 +1241,8 @@ const MD = (() => {
   const TEN = { B: "Biết", H: "Hiểu", V: "Vận dụng" };
   /* định nghĩa cho câu lệnh AI */
   const DINH_NGHIA = `MỨC ĐỘ NHẬN THỨC — BẮT BUỘC ĐÚNG MỨC GHI Ở TỪNG CÂU (phụ lục CV 7991, Chương trình GDPT 2018):
-- BIẾT (nhận biết): học sinh nhắc lại, nhận ra, gọi tên, nêu đúng kiến thức đã học (khái niệm, định nghĩa, sự kiện, số liệu, quy tắc, công thức, kí hiệu) ĐÚNG NHƯ SÁCH; không cần suy luận, không cần tính toán nhiều bước, không có tình huống mới. Động từ: nêu, kể tên, nhận biết, chỉ ra, phát biểu, viết được (công thức), trình bày. Câu mức Biết KHÔNG hỏi «vì sao», «giải thích», «so sánh», «tính», «đề xuất», «xử lí tình huống».
-- HIỂU (thông hiểu): học sinh diễn đạt lại theo cách của mình, giải thích, so sánh, phân biệt, phân loại, lấy ví dụ, suy luận MỘT bước, tính toán trực tiếp theo công thức/quy tắc trong tình huống QUEN THUỘC như trong bài. Động từ: giải thích, phân biệt, so sánh, phân loại, lấy ví dụ, chứng minh đơn giản, thực hiện được phép tính trực tiếp.
+- BIẾT (nhận biết): học sinh nhắc lại, nhận ra, gọi tên, nêu đúng kiến thức đã học (khái niệm, định nghĩa, sự kiện, số liệu, quy tắc, công thức, kí hiệu) ĐÚNG NHƯ SÁCH; không cần suy luận, không có tình huống mới; với Toán, KHTN: thay số tính ngay MỘT bước theo công thức/quy tắc vừa học, khi YCCĐ mức Biết ghi «Tính được…», «Nhận biết nghiệm…», vẫn là BIẾT. Động từ: nêu, kể tên, nhận biết, chỉ ra, phát biểu, viết được (công thức), trình bày. Câu mức Biết KHÔNG hỏi «vì sao», «giải thích», «so sánh», «tính», «đề xuất», «xử lí tình huống».
+- HIỂU (thông hiểu): học sinh diễn đạt lại theo cách của mình, giải thích, so sánh, phân biệt, phân loại, lấy ví dụ, suy luận MỘT bước, tính toán theo công thức/quy tắc HAI bước trở lên hoặc phải biến đổi trước khi tính, trong tình huống QUEN THUỘC như trong bài. Động từ: giải thích, phân biệt, so sánh, phân loại, lấy ví dụ, chứng minh đơn giản, thực hiện được phép tính trực tiếp.
 - VẬN DỤNG: học sinh dùng kiến thức để giải quyết tình huống MỚI hoặc gắn với THỰC TIỄN, bài toán NHIỀU BƯỚC, phải tự chọn cách làm (lập phương trình, tính toán nhiều bước, đề xuất giải pháp, xử lí tình huống, đánh giá, thiết kế). Câu Vận dụng PHẢI có tình huống/bối cảnh hoặc dữ kiện mới, KHÔNG được chỉ hỏi lại kiến thức.
 - Câu Đúng – Sai: từng ý a), b), c), d) đúng mức ghi cho ý đó (ý Biết: nhận định về kiến thức có sẵn; ý Hiểu: nhận định cần giải thích/suy luận một bước; ý Vận dụng: nhận định cần tính toán/xử lí tình huống trong câu dẫn).
 - Độ khó tăng dần: trong cùng một nội dung, câu Vận dụng khó hơn câu Hiểu, câu Hiểu khó hơn câu Biết.`;
@@ -1787,7 +1801,7 @@ function soat(P, t) {
   P.phan.forEach(d => P[d].forEach(s => {
     const q = S.cau[s.k]; if (!q || !String(q.de || "").trim()) return;
     nCo++;
-    const km = q.km && q.km.h === MD.bam(tomCau(q, s.d)) ? q.km : null;
+    const km = q.km && q.km.h === MD.bam(tomMuc(q, s.d)) ? q.km : null;
     let sai = "";
     if (km && !km.ok) {
       if (s.d === "DS") { const l = s.ys.map((m, i) => km.y && km.y[i] && km.y[i] !== m ? `${"abcd"[i]}) cần ${TENM[m]} nhưng là ${TENM[km.y[i]]}` : "").filter(Boolean); if (l.length) sai = "ý " + l.join("; "); }
@@ -1810,7 +1824,7 @@ function soat(P, t) {
   P.phan.forEach(d => P[d].forEach(s => {
     const q = S.cau[s.k]; if (!q) return;
     const o = [["câu hỏi", q.de], ...(q.pa || []).map((p, i) => ["phương án " + "ABCD"[i], p]), ...(q.y || []).map((y, i) => ["ý " + "abcd"[i] + ")", y && y.t]), ["đáp án", q.da], ...(q.hdc || []).map((h, i) => ["HDC ý " + (i + 1), h && h.nd])];
-    o.forEach(([ten, chu]) => { if (!chu) return; nCT += CT.tach(chu).filter(p => p.t === "ct").length; CT.kiem(chu).forEach(l => them("loi", `Câu ${s.la}.${s.so} (${ten}): công thức ${l}.`, "den:" + s.k)); });
+    o.forEach(([ten, chu]) => { if (!chu) return; nCT += CT.tach(chu).filter(p => p.t === "ct").length; CT.kiem(chu).forEach(l => them("loi", `Câu ${s.la}.${s.so} (${ten}): công thức ${l}.`, (/lệnh lạ/.test(l) ? "ct:" : "den:") + s.k)); });
   }));
   if (nCT) them("ok", `${nCT} công thức đọc được — xuất ra thành công thức Word (Equation), sửa được trong Word.`);
   const dai = P.NLC.filter(s => daiNhat(S.cau[s.k]));
@@ -1841,6 +1855,11 @@ function canDapAn() {
 const ycDong = (c, m) => String((c.yc || {})[m] || "").split("\n").map(x => x.trim()).filter(x => x.replace(/^[-–•\s]+/, ""));
 /* mỗi câu đo MỘT yêu cầu cần đạt cụ thể: các câu cùng ô lần lượt nhận các dòng YCCĐ của mức đó */
 const ycKhe = (c, m, i) => { const l = ycDong(c, m); return l.length ? l[i % l.length].replace(/^[-–•]\s*/, "").replace(/\.$/, "") : ""; };
+function ycCuaCau(s) {   // [{m, yc}] — câu thường 1 phần tử, câu Đúng – Sai 4 phần tử (từng ý)
+  const c = s.cd;
+  if (s.d === "DS") { const o = oCua(c.id), j = +s.k.split("|")[2], dau = { B: 0, H: o.DS.B || 0, V: (o.DS.B || 0) + (o.DS.H || 0) }; return s.ys.map((m, p) => ({ m, yc: ycKhe(c, m, j * 4 + p - dau[m]) })); }
+  return [{ m: s.m, yc: ycKhe(c, s.m, +s.k.split("|")[3] || 0) }];
+}
 function moTaO(s) {
   const c = s.cd, ten = (c.chuong ? c.chuong + " — " : "") + c.ten;
   const nd = ndDong(c).length ? " | Nội dung: " + ndDong(c).join("; ") : "";
@@ -1852,6 +1871,16 @@ function moTaO(s) {
   }
   const yc = ycKhe(c, s.m, +s.k.split("|")[3] || 0);
   return `[${s.la}.${s.so}] Chủ đề: ${ten}${nd} | Mức: ${TENM[s.m]}${s.d === "TL" ? " | " + f2(s.diem) + " điểm" : ""} | YCCĐ của câu này: ${yc || "(theo nội dung bài, đúng mức " + TENM[s.m] + ")"}${lech ? ` | ⚠ LẦN TRƯỚC câu này bị xếp mức ${TENM[lech.m] || "khác"}${lech.ly ? " (" + lech.ly + ")" : ""} — lần này PHẢI đúng mức ${TENM[s.m]}` : ""}`;
+}
+/* phần của câu quyết định MỨC ĐỘ: câu hỏi + nội dung phương án/ý (không tính thứ tự A–D, chữ đáp án, điểm HDC)
+   → cân đáp án, khớp điểm hướng dẫn chấm xong vẫn giữ kết quả kiểm mức */
+function tomMuc(q, d) {
+  const g = x => DF.gon(String(x || "")).toLowerCase();
+  let t = g(q.de);
+  if (d === "NLC" && q.pa) t += " | " + q.pa.map(g).sort().join(" | ");
+  if (d === "DS" && q.y) t += " | " + q.y.map(y => g(y && y.t)).join(" | ");
+  if (d === "TL" && q.hdc) t += " | " + q.hdc.map(h => g(h.nd)).join(" | ");
+  return t;
 }
 /* tóm tắt một câu đã soạn thành 1 dòng để làm mẫu cho đề tương đương */
 function tomCau(q, d) {
@@ -2500,6 +2529,7 @@ const NUT_SUA = {
   lam: [["✨ Soạn lại câu này", "lam"], ["👁 Đến câu", "den"]],
   hdc: [["🔧 Khớp điểm hướng dẫn chấm", "hdc"], ["👁 Đến câu", "den"]],
   den: [["👁 Đến câu", "den"]],
+  ct: [["🔧 Thay lệnh lạ", "ct"], ["👁 Đến câu", "den"]],
   muc: [["✨ Soạn lại đúng mức", "lam-muc"], ["✔ Đúng mức (thầy cô xác nhận)", "giu-muc"], ["👁 Đến câu", "den"]],
   kiemmuc: [["🎯 Kiểm mức độ (Gemini)", "kiemmuc"]],
   khoiphuc: [["↩ Khôi phục đúng ma trận của tổ", "khoiphuc"]],
@@ -2539,9 +2569,10 @@ function suaLoi(a, k) {
   if (a === "den") return denCau(k);
   if (a === "hdc") return khopHdc(k);
   if (a === "kiemmuc") return aiKiemMuc(null);
+  if (a === "ct") { const q = S.cau[k], s2 = timKhe(k); if (!q) return; q.de = CT.suaLenh(q.de); if (q.pa) q.pa = q.pa.map(CT.suaLenh); if (q.y) q.y.forEach(y => { if (y) y.t = CT.suaLenh(y.t); }); if (q.da) q.da = CT.suaLenh(q.da); if (q.hdc) q.hdc.forEach(h => { if (h) h.nd = CT.suaLenh(h.nd); }); luu(); giuFocus(veSoan); veKiem(); veXem(); TT.ting(); TT.toast(`Câu ${s2 ? s2.la + "." + s2.so : ""}: đã thay lệnh công thức lạ — thầy cô xem lại phần xem trước`, "ok"); return; }
   if (a === "khoiphuc") return khoiPhucMT();
   if (a === "xemyc") { const el = document.querySelector(`[data-f="cyB-${k}"]`); if (el) { el.closest("details").open = true; el.closest(".cd").scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
-  if (a === "giu-muc") { const s = timKhe(k), q = S.cau[k]; if (!s || !q) return; q.km = { h: MD.bam(tomCau(q, s.d)), m: s.m || "", y: s.ys || null, ly: "thầy cô xác nhận đúng mức", ok: true }; if (S.lechMuc) delete S.lechMuc[k]; luu(); giuFocus(veSoan); veKiem(); TT.toast(`Câu ${s.la}.${s.so}: đã ghi nhận đúng mức ${s.d === "DS" ? "" : TENM[s.m]}`, "ok"); return; }
+  if (a === "giu-muc") { const s = timKhe(k), q = S.cau[k]; if (!s || !q) return; q.km = { h: MD.bam(tomMuc(q, s.d)), m: s.m || "", y: s.ys || null, ly: "thầy cô xác nhận đúng mức", ok: true }; if (S.lechMuc) delete S.lechMuc[k]; luu(); giuFocus(veSoan); veKiem(); TT.toast(`Câu ${s.la}.${s.so}: đã ghi nhận đúng mức ${s.d === "DS" ? "" : TENM[s.m]}`, "ok"); return; }
   if (a === "lam-muc") {
     const s = timKhe(k), q = S.cau[k]; if (!s) return;
     if (q && !confirm(`Soạn lại câu ${s.la}.${s.so} cho đúng mức ${s.d === "DS" ? "từng ý" : TENM[s.m]}? (câu hiện tại bị thay)`)) return;
@@ -2630,6 +2661,8 @@ async function tuSua() {
   if (co.includes("khung")) viec.push("Chia lại ma trận cho đủ 10 điểm, đúng tỉ lệ (giữ số câu từng phần)");
   if (co.includes("muc")) viec.push(coKhoa ? "Gemini soạn lại các câu sai mức độ nhận thức" : "Chép câu lệnh soạn lại các câu sai mức độ (máy này chưa có khoá Gemini)");
   if (co.includes("kiemmuc") && coKhoa) viec.push("Gemini kiểm mức độ Biết / Hiểu / Vận dụng từng câu");
+  const ctLa = kq.filter(x => x.m === "loi" && x.sua && x.sua.startsWith("ct:")).map(x => x.sua.slice(3));
+  if (ctLa.length) viec.push(`Thay lệnh công thức lạ (VD \\leqslant → ≤) ở ${new Set(ctLa).size} câu`);
   if (co.includes("hdc")) viec.push("Khớp điểm hướng dẫn chấm với điểm câu");
   if (co.includes("lam")) viec.push("Xoá câu trùng/sai dạng để soạn lại");
   if (co.includes("trong") || co.includes("lam")) viec.push(coKhoa ? "Gemini soạn các câu còn trống" : "Chép câu lệnh cho câu còn trống (máy này chưa có khoá Gemini)");
@@ -2640,6 +2673,10 @@ async function tuSua() {
   if (!viec.length) { TT.toast("Không có lỗi nào máy tự sửa được — lỗi công thức thầy cô bấm «Đến câu» để sửa tay", ""); return; }
   if (!confirm("Máy sẽ làm lần lượt:\n• " + viec.join("\n• ") + "\n\nTiếp tục?")) return;
   const daLam = [];
+  if (ctLa.length) {
+    const sua = q => { if (!q) return; q.de = CT.suaLenh(q.de); if (q.pa) q.pa = q.pa.map(CT.suaLenh); if (q.y) q.y.forEach(y => { if (y) y.t = CT.suaLenh(y.t); }); if (q.da) q.da = CT.suaLenh(q.da); if (q.hdc) q.hdc.forEach(h => { if (h) h.nd = CT.suaLenh(h.nd); }); };
+    new Set(ctLa).forEach(k => sua(S.cau[k])); daLam.push(`thay lệnh công thức lạ ở ${new Set(ctLa).size} câu`);
+  }
   if (co.includes("khoiphuc")) { khoiPhucMT(); daLam.push("khôi phục ma trận của tổ"); }
   if (co.includes("khung")) { chiaGiuSoCau(true); daLam.push("chia lại ma trận"); }
   const sMuc = [...new Set(soat(khe(), tinh(khe())).filter(x => x.m === "loi" && x.sua && x.sua.startsWith("muc:")).map(x => x.sua.slice(4)))];
@@ -3206,7 +3243,7 @@ function ghepNoiDung(ds, tenTep) {
 
 /* ---------- 4. Gemini kiểm mức độ nhận thức từng câu (độc lập, không cho biết mức đã giao) ---------- */
 function trangThaiMuc(s) {
-  const q = S.cau[s.k]; if (!q || !q.km || q.km.h !== MD.bam(tomCau(q, s.d))) return null;
+  const q = S.cau[s.k]; if (!q || !q.km || q.km.h !== MD.bam(tomMuc(q, s.d))) return null;
   const km = q.km; let sai = "";
   if (!km.ok) {
     if (s.d === "DS") { if (km.y && s.ys.some((m, i) => km.y[i] && km.y[i] !== m)) sai = "lệch mức ở ý " + s.ys.map((m, i) => km.y[i] && km.y[i] !== m ? "abcd"[i] : "").filter(Boolean).join(", "); }
@@ -3219,10 +3256,14 @@ function lenhKiemMuc(ds) {
   return `Bạn là chuyên gia khảo thí, đánh giá theo Chương trình GDPT 2018 và phụ lục Công văn 7991/BGDĐT-GDTrH. Hãy XẾP MỨC ĐỘ NHẬN THỨC cho từng câu hỏi${tt.mon ? " môn " + tt.mon : ""}${tt.lop ? " lớp " + tt.lop : ""} dưới đây — ĐỘC LẬP, dựa vào việc học sinh THỰC SỰ phải làm để trả lời đúng (nhớ lại? giải thích/suy luận một bước? hay vận dụng vào tình huống mới, nhiều bước?), không dựa vào tên chủ đề.
 ${MD.DINH_NGHIA}
 Câu Đúng – Sai: xếp mức TỪNG Ý a), b), c), d).
+CĂN CỨ QUAN TRỌNG NHẤT là YÊU CẦU CẦN ĐẠT (YCCĐ) và mức mà TỔ CHUYÊN MÔN đã xếp, ghi kèm mỗi câu/ý:
+- Câu/ý chỉ đòi hỏi ĐÚNG việc YCCĐ mô tả (kể cả thay số tính ngay MỘT bước, áp dụng trực tiếp công thức, quy tắc mà YCCĐ nêu) → xếp ĐÚNG mức của YCCĐ đó. VD YCCĐ mức Biết «Tính được giá trị của đa thức…»: câu thay số tính giá trị đa thức vẫn là BIẾT.
+- Chỉ xếp khác mức YCCĐ khi câu RÕ RÀNG vượt quá (cần nhiều bước, tình huống mới, phải tự chọn cách làm → cao hơn) hoặc thấp hơn hẳn (chỉ nhắc lại một kí hiệu, một từ khi YCCĐ là Vận dụng → thấp hơn).
+- Câu không kèm YCCĐ: xếp theo định nghĩa ở trên.
 Chỉ trả về JSON, mức chỉ dùng "B", "H", "V": [{"nhan":"I.1","muc":"B","ly":"lí do ngắn ≤ 20 từ"},{"nhan":"II.1","y":["B","B","H","V"],"ly":"…"}]
 
 CÁC CÂU:
-${ds.map(s => `[${s.la}.${s.so}] (${TEN[s.d]}; nội dung: ${s.cd.ten}) ${tomCau(S.cau[s.k], s.d)}`).join("\n")}`;
+${ds.map(s => { const y = ycCuaCau(s); return `[${s.la}.${s.so}] (${TEN[s.d]}; nội dung: ${s.cd.ten}) ${tomCau(S.cau[s.k], s.d)}\n   ↳ YCCĐ của tổ: ${s.d === "DS" ? y.map((x, i) => `${"abcd"[i]}) ${x.yc || "(không ghi)"} — mức ${TENM[x.m]}`).join("; ") : `${y[0].yc || "(không ghi)"} — mức ${TENM[y[0].m]}`}`; }).join("\n")}`;
 }
 async function aiKiemMuc(chiK, imLang) {
   const P = khe(), can = P.phan.flatMap(d => P[d]).filter(s => daXong(s) && (!chiK || chiK.has(s.k)) && !trangThaiMuc(s));
@@ -3240,7 +3281,7 @@ async function aiKiemMuc(chiK, imLang) {
       (Array.isArray(a) ? a : []).forEach(r => {
         const s = phan.find(z => z.la + "." + z.so === String(r.nhan || "").replace(/[\[\]\s]/g, "")); if (!s) return;
         const q = S.cau[s.k]; if (!q) return;
-        q.km = { h: MD.bam(tomCau(q, s.d)), m: MD.tuNhan(r.muc || "") || "", y: Array.isArray(r.y) ? r.y.map(v => MD.tuNhan(v) || "") : null, ly: String(r.ly || "").slice(0, 160) };
+        q.km = { h: MD.bam(tomMuc(q, s.d)), m: MD.tuNhan(r.muc || "") || "", y: Array.isArray(r.y) ? r.y.map(v => MD.tuNhan(v) || "") : null, ly: String(r.ly || "").slice(0, 160) };
         kiem++;
         const tm = trangThaiMuc(s); if (tm && !tm.sai && S.lechMuc) delete S.lechMuc[s.k];
       });
