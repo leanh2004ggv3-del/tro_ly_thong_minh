@@ -168,6 +168,12 @@ details.hop summary{cursor:pointer;font-weight:700;font-size:14.5px}
 .che-doc .luoi.l2{grid-template-columns:1fr}
 .tu-bang td,.tu-bang th{padding:5px 8px}
 .tu-bang tr.thieu td{background:#fff7ed}
+.tu-bang td.tu-doc{white-space:nowrap;text-align:right}
+.tu-bang .nut-tu{display:inline-flex;gap:2px}
+.tu-bang .nut-tu .loa{font-size:16px;padding:2px 4px;border-radius:8px}
+.tu-bang .nut-tu .loa:hover{background:#e0f2fe}
+.tu-bang .tt-doc{display:block;font-size:12px;color:#0369a1;min-height:0}
+.tu-bang tr.dang td{background:#e0f2fe}
 button.chip{font:13.5px var(--font);min-height:32px;color:var(--chu)}
 button.chip:hover{border-color:#60a5fa;background:#eff6ff}
 @media (max-width:640px){.chedo{grid-template-columns:1fr}}
@@ -231,7 +237,7 @@ button.chip:hover{border-color:#60a5fa;background:#eff6ff}
     <div class="buoc"><span class="so" id="soBuocTu">3</span><b id="tenBuocTu">Từ cần lồng ghép song ngữ</b><span class="nhan n-tt"><span id="soTu">0</span> từ có tiếng Anh</span></div>
     <label class="o">Gõ hoặc dán các từ — mỗi dòng một từ: <span style="font-weight:500">tiếng Việt = English</span>
       <textarea id="oTuNhap" rows="6" placeholder="phân số = fraction&#10;mẫu số = denominator&#10;tử số          ← bỏ trống English: app tự tra từ điển&#10;photosynthesis ← chỉ gõ tiếng Anh cũng được"></textarea></label>
-    <div class="mo nho2" style="margin:4px 0 6px">Dán được cả danh sách từ Excel/Word (cột Việt – cột Anh). Bấm 🔊 để nghe từng từ.</div>
+    <div class="mo nho2" style="margin:4px 0 6px">Dán được cả danh sách từ Excel/Word (cột Việt – cột Anh). Mỗi từ: 🔊 nghe 1 lần · 🐢 đọc chậm · 🔁 đọc lặp lại chậm dần, nghỉ cho thầy cô đọc theo (số lần, tốc độ chỉnh ở phần Luyện đọc).</div>
     <div id="dsTuNhap"></div>
     <div class="hang chi-soan" style="margin-top:8px"><label class="o" style="flex:1 1 260px">Thêm (English) sau từ trong giáo án<select id="chonLong"><option value="dau">ở lần đầu từ xuất hiện</option><option value="moi">ở mọi chỗ từ xuất hiện</option></select></label></div>
     <details class="hop" open><summary>💡 Gợi ý: thuật ngữ có trong giáo án (<span id="soGoiY">0</span>) — bấm để thêm</summary><div id="dsTu" style="margin-top:6px"></div></details>
@@ -1780,7 +1786,7 @@ function cumTu(chu) {
 }
 const soTu = s => (s.match(/[A-Za-z0-9']+/g) || []).length;
 function nghiTheo(chu, rate) { return SN.doc.nghi === "tu" ? Math.min(15, Math.max(2, 1.2 + soTu(chu) * .55 / rate)) : +SN.doc.nghi; }
-function dungDoc() { PHIEN++; if (CO_DOC) speechSynthesis.cancel(); document.querySelectorAll(".cau.dang").forEach(e => e.classList.remove("dang")); document.querySelectorAll(".tt-doc").forEach(e => e.textContent = ""); }
+function dungDoc() { PHIEN++; if (CO_DOC) speechSynthesis.cancel(); document.querySelectorAll(".cau.dang, tr.dang").forEach(e => e.classList.remove("dang")); document.querySelectorAll(".tt-doc").forEach(e => e.textContent = ""); }
 function sangTu(el, vt) { if (!el) return; let chon = null; el.querySelectorAll(".w").forEach(w => { w.classList.remove("sang"); if (+w.dataset.c <= vt) chon = w; }); if (chon) chon.classList.add("sang"); }
 async function docLap(item, el, motLan) {
   if (!CO_DOC) { TT.toast("Trình duyệt này không có giọng đọc. Thầy cô dùng Chrome hoặc Edge ạ.", "loi"); return; }
@@ -1789,7 +1795,7 @@ async function docLap(item, el, motLan) {
   if (!giongDung()) { TT.toast("Máy chưa có giọng tiếng Anh — xem hướng dẫn cài giọng ở mục 6.", "loi"); TT.buzz(); $("khongGiong").hidden = false; return; }
   const phien = ++PHIEN; speechSynthesis.cancel(); await cho(80);
   const o = el && el.querySelector(".tt-doc"), hop = el && el.querySelector(".en");
-  document.querySelectorAll(".cau.dang").forEach(e => e.classList.remove("dang"));
+  document.querySelectorAll(".cau.dang, tr.dang").forEach(e => e.classList.remove("dang"));
   if (el) { el.classList.add("dang"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   const lap = motLan ? 1 : Math.max(1, +SN.doc.lap || 1), chu = item.en;
   for (let k = 0; k < lap; k++) {
@@ -1927,7 +1933,7 @@ function veKhung() {
 }
 function veTu() {
   const ds = dsTuNhap();
-  $("dsTuNhap").innerHTML = ds.length ? `<table class="bang tu-bang"><tr><th>Tiếng Việt</th><th>English</th><th></th></tr>${ds.map(x => `<tr class="${x.en ? "" : "thieu"}"><td>${TT.esc(x.vi || "—")}</td><td>${x.en ? "<b>" + TT.esc(x.en) + "</b>" + (x.nguon === "tra" ? ' <span class="nhan n-tt">từ điển</span>' : "") : '<span class="do">chưa có — ghi thêm “= English”</span>'}</td><td>${x.en ? `<button class="loa" data-nghe="${TT.esc(x.en)}" title="Nghe">🔊</button>` : ""}</td></tr>`).join("")}</table>` : '<p class="mo nho2">Chưa có từ nào.</p>';
+  $("dsTuNhap").innerHTML = ds.length ? `<table class="bang tu-bang"><tr><th>Tiếng Việt</th><th>English</th><th></th></tr>${ds.map(x => `<tr class="${x.en ? "" : "thieu"}"><td>${TT.esc(x.vi || "—")}</td><td>${x.en ? '<b class="en">' + TT.esc(x.en) + "</b>" + (x.nguon === "tra" ? ' <span class="nhan n-tt">từ điển</span>' : "") : '<span class="do">chưa có — ghi thêm “= English”</span>'}</td><td class="tu-doc">${x.en ? `<span class="nut-tu"><button class="loa" data-nghe="${TT.esc(x.en)}" title="Nghe 1 lần">🔊</button><button class="loa cham" data-cham="${TT.esc(x.en)}" title="Đọc chậm 1 lần">🐢</button><button class="loa lap" data-lap="${TT.esc(x.en)}" title="Đọc ${SN.doc.lap} lần, chậm dần, nghỉ cho thầy cô đọc theo">🔁</button></span><span class="tt-doc"></span>` : ""}</td></tr>`).join("")}</table>` : '<p class="mo nho2">Chưa có từ nào.</p>';
   $("soTu").textContent = ds.filter(x => x.en).length;
   const goiY = $("dsTu");
   if (!GA || !GA.tim.length) { goiY.innerHTML = '<p class="mo nho2">' + (GA ? "Chưa thấy thuật ngữ nào của từ điển trong bài." : "Đưa giáo án lên — app gợi ý thuật ngữ có trong bài.") + "</p>"; $("soGoiY").textContent = "0"; return; }
@@ -2132,6 +2138,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = e.target.closest(".cau"), b = e.target.closest("button"); if (!el || !b) return;
     const it = MUC_HIEN[+el.dataset.n];
     if ("doc" in b.dataset) docLap(it, el); else if ("cham" in b.dataset) docLap(it, el, "cham"); else if ("thu" in b.dataset) thuDoc(it, el);
+  });
+  $("dsTuNhap").addEventListener("click", e => {   // từ lồng ghép: đọc chậm / lặp lại chậm dần ngay tại bảng
+    const b = e.target.closest("[data-cham],[data-lap]"); if (!b) return;
+    const tr = b.closest("tr"), en = b.dataset.cham || b.dataset.lap;
+    docLap({ en }, tr, b.dataset.cham ? "cham" : undefined);
   });
   $("bDocHet").onclick = docCaDs; $("bDung").onclick = dungDoc;
   $("bDocTu").onclick = () => { const v = norm($("oTuDo").value); if (!v) return; const el = $("cauTuDo"); el.querySelector(".en").innerHTML = veChu(v); docLap({ en: v }, el); };
