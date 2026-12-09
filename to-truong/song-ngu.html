@@ -133,6 +133,7 @@ details.hop summary{cursor:pointer;font-weight:700;font-size:14.5px}
 .a4 p.moi{background:#eff6ff;border-radius:4px;padding:1px 6px}
 .a4 p.sua{border-left:3px solid #60a5fa;padding-left:6px}
 .a4 .bo{color:#9ca3af;text-align:center;letter-spacing:4px}
+.a4 .slide-so{font:700 12px var(--font);color:#7c3aed;background:#f5f3ff;border-radius:6px;padding:2px 8px;margin:10px 0 4px;display:inline-block}
 .a4 .ct{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;background:#f5f3ff;border:1px dashed #a78bfa;border-radius:4px;padding:0 4px;color:#4c1d95}
 .a4 .vat{font:600 12px var(--font);background:#ecfeff;border:1px dashed #22d3ee;border-radius:4px;padding:0 5px;color:#0e7490;white-space:nowrap}
 #canhBao div{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13.5px}
@@ -184,7 +185,7 @@ button.chip:hover{border-color:#60a5fa;background:#eff6ff}
 </header>
 
 <div class="chedo" role="tablist" aria-label="Chọn việc">
-  <button data-chedo="soan" role="tab"><span class="bt">✍️</span><span><b>Soạn song ngữ vào giáo án</b><small>Thêm tiếng Anh chữ xanh vào giáo án cũ, xuất Word</small></span></button>
+  <button data-chedo="soan" role="tab"><span class="bt">✍️</span><span><b>Soạn song ngữ vào giáo án</b><small>Thêm tiếng Anh chữ xanh vào giáo án cũ (Word hoặc PowerPoint), xuất lại đúng loại file</small></span></button>
   <button data-chedo="doc" role="tab"><span class="bt">🔊</span><span><b>Chỉ đọc song ngữ</b><small>Giáo án đã có tiếng Anh — không soạn lại, chỉ nghe mẫu và luyện đọc</small></span></button>
 </div>
 
@@ -194,9 +195,9 @@ button.chip:hover{border-color:#60a5fa;background:#eff6ff}
     <div id="oTha" tabindex="0" role="button" aria-label="Chọn file giáo án">
       <div class="to">📄</div>
       <div style="font-weight:700;margin-top:6px">Kéo thả file vào đây, hoặc bấm để chọn</div>
-      <div class="mo nho2">Word (.docx) — giữ nguyên 100% bảng, phông, công thức · PDF — dựng lại thành Word</div>
+      <div class="mo nho2">Word (.docx) hoặc PowerPoint (.pptx) — giữ nguyên 100% bảng, phông, hình, công thức, xuất lại đúng loại file · PDF — dựng lại thành Word</div>
     </div>
-    <input type="file" id="chonFile" accept=".docx,.pdf,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="an" hidden>
+    <input type="file" id="chonFile" accept=".docx,.pptx,.pdf,.doc,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="an" hidden>
     <div id="trangThai">Chưa có file.</div>
     <div class="hang" style="margin-top:10px">
       <label class="o" style="flex:1 1 170px">Môn<select id="chonMon"></select></label>
@@ -253,7 +254,7 @@ button.chip:hover{border-color:#60a5fa;background:#eff6ff}
 </div>
 
 <div class="the chi-soan" style="margin-bottom:16px">
-  <div class="buoc"><span class="so">5</span><b>Xem trước và xuất Word</b>
+  <div class="buoc"><span class="so">5</span><b>Xem trước và xuất file</b>
     <span style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label class="tick nho2" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chiQuanh" checked> Chỉ hiện quanh chỗ thêm</label>
       <button class="nut xanh" id="bWord2">📝 Tải giáo án song ngữ (.docx)</button></span></div>
@@ -529,7 +530,7 @@ function layDoan(doc) {
 /* ---------- nhận ra khung giáo án ---------- */
 const RE = {
   mt: /^(I\s*[.\-–:)]\s*)?M[ỤU]C TI[ÊE]U\b/,
-  mt2: /^I\s*[.\-–:)]\s*Mục tiêu/i,
+  mt2: /^I\s*[.\-–:)]\s*Mục tiêu|^Mục tiêu (bài học|cần đạt)(?![\p{L}])/iu,
   tb: /^II\s*[.\-–:)]|^(THIẾT BỊ|CHUẨN BỊ|ĐỒ DÙNG)/,
   tt: /^III\s*[.\-–:)]|^TIẾN TRÌNH|^Tiến trình dạy học/,
   nl: /^((\d+|[a-dđ])\s*[.)]\s*)?(Về\s+)?(năng lực|NĂNG LỰC)\b/i,
@@ -929,6 +930,370 @@ const LENH_MAC_DINH = {
 };
 const LENH_MO_HD = { kd: ["Let's start with a warm-up activity.", "Chúng ta bắt đầu bằng hoạt động khởi động."], lt: ["Now, let's practice.", "Bây giờ chúng ta luyện tập."], vd: ["Let's apply what we have learned.", "Chúng ta vận dụng điều đã học."] };
 
+/* ===== Giáo án PowerPoint (.pptx): đọc chữ từng slide thành "Word ảo" để dùng chung bộ máy song ngữ,
+   rồi đưa phần tiếng Anh mới về đúng ô chữ trên slide — chữ, hình, công thức, hiệu ứng cũ giữ nguyên ===== */
+const ANS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const PNS = "http://schemas.openxmlformats.org/presentationml/2006/main";
+const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const PKG = "http://schemas.openxmlformats.org/package/2006/relationships";
+const VAT_PPT = { pic: "hình ảnh", graphicFrame: "bảng, biểu đồ, SmartArt", oMath: "công thức (Equation)", AlternateContent: "đối tượng đặc biệt", timing: "hiệu ứng", sp: "khung hình, ô chữ" };
+
+/* thứ tự slide theo presentation.xml */
+async function dsSlide(zip) {
+  const pres = new DOMParser().parseFromString(await zip.file("ppt/presentation.xml").async("string"), "application/xml");
+  const rels = new DOMParser().parseFromString(await zip.file("ppt/_rels/presentation.xml.rels").async("string"), "application/xml");
+  const dich = {};
+  for (const r of rels.getElementsByTagNameNS(PKG, "Relationship")) dich[r.getAttribute("Id")] = r.getAttribute("Target");
+  const ds = [];
+  for (const s of pres.getElementsByTagNameNS(PNS, "sldId")) {
+    const t = dich[s.getAttributeNS(RNS, "id")];
+    if (!t) continue;
+    const duong = t.startsWith("/") ? t.slice(1) : "ppt/" + t.replace(/^\.\//, "");
+    if (zip.file(duong)) ds.push(duong);
+  }
+  return ds;
+}
+/* các đoạn chữ a:p trên slide (ô chữ, bảng, nhóm) — theo thứ tự trong file */
+function doanSlide(doc) {
+  const ra = [];
+  for (const p of doc.getElementsByTagNameNS(ANS, "p")) {
+    let a = p.parentNode, ok = false;
+    while (a) { if (a.localName === "txBody") { ok = true; } if (a.localName === "Fallback") { ok = false; break; } a = a.parentNode; }
+    if (ok) ra.push(p);
+  }
+  return ra;
+}
+const laTatDam = rpr => !!rpr && /^(1|true)$/i.test(rpr.getAttribute("b") || "");
+/* dựng Word ảo: mỗi a:p → w:p; mỗi con của a:p (trừ pPr, endParaRPr) → một w:r mang số thứ tự data-r */
+function pptThanhXml(slides) {
+  const doc = document.implementation.createDocument(W, "w:document", null);
+  const body = doc.createElementNS(W, "w:body"); doc.documentElement.appendChild(body);
+  slides.forEach((sl, s) => {
+    sl.ps.forEach((ap, k) => {
+      const wp = doc.createElementNS(W, "w:p");
+      wp.setAttribute("data-s", s); wp.setAttribute("data-p", k);
+      let o = body, tc = null;
+      for (let a = ap.parentNode; a; a = a.parentNode) if (a.localName === "tc") { tc = a; break; }
+      if (tc) {   // ô bảng: dựng w:tbl/w:tr/w:tc tương ứng để bộ máy biết đoạn nằm trong bảng
+        const tbl = tc.parentNode.parentNode, khoa = s + ":" + [...tbl.parentNode.childNodes].indexOf(tbl);
+        sl.bang = sl.bang || {};
+        let b = sl.bang[khoa];
+        if (!b) { b = sl.bang[khoa] = { wtbl: body.appendChild(doc.createElementNS(W, "w:tbl")), tr: new Map(), tc: new Map() }; }
+        const tr = tc.parentNode;
+        if (!b.tr.has(tr)) b.tr.set(tr, b.wtbl.appendChild(doc.createElementNS(W, "w:tr")));
+        if (!b.tc.has(tc)) b.tc.set(tc, b.tr.get(tr).appendChild(doc.createElementNS(W, "w:tc")));
+        o = b.tc.get(tc);
+      }
+      [...ap.childNodes].forEach((c, j) => {
+        if (c.nodeType !== 1 || ["pPr", "endParaRPr"].includes(c.localName)) return;
+        const wr = doc.createElementNS(W, "w:r"); wr.setAttribute("data-r", j);
+        const rp = [...c.childNodes].find(x => x.localName === "rPr");
+        if (laTatDam(rp)) { const wrp = doc.createElementNS(W, "w:rPr"); wrp.appendChild(doc.createElementNS(W, "w:b")); wr.appendChild(wrp); }
+        if (c.localName === "r") { const t = doc.createElementNS(W, "w:t"); t.setAttributeNS(XNS, "xml:space", "preserve"); t.textContent = [...c.childNodes].filter(x => x.localName === "t").map(x => x.textContent).join(""); wr.appendChild(t); }
+        else if (c.localName === "br") wr.appendChild(doc.createElementNS(W, "w:br"));
+        wp.appendChild(wr);
+      });
+      o.appendChild(wp);
+    });
+  });
+  return new XMLSerializer().serializeToString(doc);
+}
+async function docPptx(zip) {
+  const duong = await dsSlide(zip);
+  if (!duong.length) throw new Error("File PowerPoint này không có slide nào.");
+  const slides = [];
+  for (const d of duong) {
+    const xml = await zip.file(d).async("string");
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    slides.push({ duong: d, xml, ps: doanSlide(doc) });
+  }
+  return { slides, xml: pptThanhXml(slides) };
+}
+
+/* ---------- đưa phần mới từ Word ảo về slide ---------- */
+const BO_RPR_PPT = ["ln", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "effectLst", "effectDag", "highlight", "uLnTx", "uLn", "uFillTx", "uFill", "hlinkClick", "hlinkMouseOver", "rtl"];
+/* chữ gốc sáng (trên nền tối) → dùng xanh nhạt cho dễ đọc */
+const MAU_SANG = { xanh: "9DD9FF", la: "8EF0A8" };
+function chuSang(rp) {
+  const f = rp && [...rp.childNodes].find(c => c.localName === "solidFill"), c = f && [...f.childNodes].find(x => x.nodeType === 1);
+  if (!c) return false;
+  if (c.localName === "schemeClr") return /^(bg1|lt1|bg2|lt2)$/.test(c.getAttribute("val") || "");
+  if (c.localName !== "srgbClr") return false;
+  const v = c.getAttribute("val") || "000000", [r, g, b] = [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
+}
+function rprPpt(doc, mau, dam, va, ep) {
+  const sang = ep || chuSang(mau);
+  const rp = mau ? mau.cloneNode(true) : doc.createElementNS(ANS, "a:rPr");
+  if (rp.localName !== "rPr") { const r2 = doc.createElementNS(ANS, "a:rPr"); [...rp.attributes].forEach(a => r2.setAttribute(a.name, a.value)); [...rp.childNodes].forEach(c => r2.appendChild(c.cloneNode(true))); const kq = rprPpt(doc, r2, dam, va); if (sang) [...kq.getElementsByTagNameNS(ANS, "srgbClr")][0].setAttribute("val", MAU_SANG[SN.mau] || MAU_SANG.xanh); return kq; }
+  for (const c of [...rp.childNodes]) if (BO_RPR_PPT.includes(c.localName)) rp.removeChild(c);
+  ["i", "u", "strike", "cap", "baseline", "err", "dirty", "noProof", "smtClean"].forEach(a => rp.removeAttribute(a));
+  rp.setAttribute("lang", "en-US");
+  if (dam) rp.setAttribute("b", "1"); else rp.removeAttribute("b");
+  if (va === "subscript") rp.setAttribute("baseline", "-25000"); else if (va === "superscript") rp.setAttribute("baseline", "30000");
+  const fill = doc.createElementNS(ANS, "a:solidFill"), clr = doc.createElementNS(ANS, "a:srgbClr");
+  clr.setAttribute("val", sang ? (MAU_SANG[SN.mau] || MAU_SANG.xanh) : (MAU_SN[SN.mau] || MAU_SN.xanh)); fill.appendChild(clr);
+  rp.insertBefore(fill, rp.firstChild);
+  return rp;
+}
+function rprDauCua(ap) {
+  for (const c of ap.childNodes) if (c.localName === "r") { const t = [...c.childNodes].find(x => x.localName === "t"); if (t && t.textContent.trim()) return [...c.childNodes].find(x => x.localName === "rPr") || null; }
+  return [...ap.childNodes].find(c => c.localName === "endParaRPr") || null;
+}
+/* đổi các w:r mới (chữ xanh) thành a:r */
+/* dòng tiêu đề của bảng (chữ trắng do kiểu bảng) */
+function laDauBang(ap) {
+  let tc = ap.parentNode; while (tc && tc.localName !== "tc") tc = tc.parentNode; if (!tc) return false;
+  const tr = tc.parentNode, tbl = tr.parentNode, pr = [...tbl.childNodes].find(c => c.localName === "tblPr");
+  return !!pr && /^(1|true)$/.test(pr.getAttribute("firstRow") || "") && [...tbl.childNodes].find(c => c.localName === "tr") === tr && !chuToi(rprDauCua(ap));
+}
+const chuToi = rp => { const f = rp && [...rp.childNodes].find(c => c.localName === "solidFill"); return !!f && !chuSang(rp); };
+function runsPpt(doc, wp, mau, moiRun, ep) {
+  const ra = [];
+  for (const wr of wp.getElementsByTagNameNS(W, "r")) {
+    if (moiRun && !moiRun.has(wr)) continue;
+    const t = [...wr.childNodes].find(c => c.localName === "t"); if (!t || !t.textContent) continue;
+    const wrp = [...wr.childNodes].find(c => c.localName === "rPr");
+    const dam = !!(wrp && [...wrp.childNodes].some(c => c.localName === "b"));
+    const vaE = wrp && [...wrp.childNodes].find(c => c.localName === "vertAlign");
+    const ar = doc.createElementNS(ANS, "a:r");
+    ar.appendChild(rprPpt(doc, mau, dam, vaE ? (vaE.getAttributeNS(W, "val") || vaE.getAttribute("w:val")) : "", ep));
+    const at = doc.createElementNS(ANS, "a:t"); at.textContent = t.textContent; ar.appendChild(at);
+    ra.push(ar);
+  }
+  return ra;
+}
+const chuApGoc = (ap, boQua) => [...ap.childNodes].filter(c => c.localName === "r" && !(boQua && boQua.has(c))).map(r => [...r.childNodes].filter(x => x.localName === "t").map(x => x.textContent).join("")).join("");
+function demPpt(doc) { const kq = {}; Object.keys(VAT_PPT).forEach(k => kq[k] = 0); for (const e of doc.getElementsByTagName("*")) if (e.localName in kq) kq[e.localName]++; return kq; }
+
+/* khung chứa đoạn: kích thước (EMU) nếu ghi trên slide */
+function khungCua(ap) {
+  let sp = ap.parentNode; while (sp && !["sp", "graphicFrame"].includes(sp.localName)) sp = sp.parentNode;
+  const spPr = sp && [...sp.childNodes].find(c => c.localName === "spPr"), x = spPr && [...spPr.childNodes].find(c => c.localName === "xfrm"), e = x && [...x.childNodes].find(c => c.localName === "ext");
+  return { sp, cx: e ? +e.getAttribute("cx") : 0, cy: e ? +e.getAttribute("cy") : 0, trongBang: !!(sp && sp.localName === "graphicFrame") };
+}
+const laKhungNho = (ap, chat) => { const k = khungCua(ap); return !k.trongBang && k.cx > 0 && (k.cy < (chat ? 900000 : 600000) || k.cx < 1200000); };
+/* dòng mới nằm ở ô tí hon (nhãn A/B/C, ô số…) → dời sang ô chữ lớn gần nhất trên cùng slide */
+function mocLon(ap, dsAp, chat) {   // chat: lời GV — tránh cả ô đáp án, ô tiêu đề thấp
+  if (!laKhungNho(ap, chat)) return ap;
+  const i = dsAp.indexOf(ap);
+  for (let j = i - 1; j >= 0; j--) if (!laKhungNho(dsAp[j], chat) && chuApGoc(dsAp[j]).trim()) return dsAp[j];
+  for (let j = i + 1; j < dsAp.length; j++) if (!laKhungNho(dsAp[j], chat) && chuApGoc(dsAp[j]).trim()) return dsAp[j];
+  return null;
+}
+/* ô chữ dài thêm: ước lượng sức chứa theo cỡ khung, cỡ chữ → đặt tỉ lệ thu nhỏ chữ (PowerPoint dùng ngay khi mở) */
+function coChu(tb) {
+  for (const r of tb.getElementsByTagNameNS(ANS, "rPr")) if (r.getAttribute("sz")) return +r.getAttribute("sz");
+  for (const r of tb.getElementsByTagNameNS(ANS, "endParaRPr")) if (r.getAttribute("sz")) return +r.getAttribute("sz");
+  return 1800;
+}
+function thuNhoChu(tb, dsGoc) {
+  const bp = [...tb.childNodes].find(c => c.localName === "bodyPr"); if (!bp) return;
+  if ([...bp.childNodes].some(c => c.localName === "spAutoFit")) return;
+  const cu = [...bp.childNodes].find(c => c.localName === "normAutofit"), f0 = cu && cu.getAttribute("fontScale") ? +cu.getAttribute("fontScale") / 100000 : 1;
+  const ps = [...tb.childNodes].filter(c => c.localName === "p"), dai = p => [...p.getElementsByTagNameNS(ANS, "t")].map(t => t.textContent).join("").length;
+  const k = khungCua(ps[0]), sz = coChu(tb) / 100 * 12700;
+  let s;
+  if (k.cx > 0 && k.cy > 0) {   // biết cỡ khung: tìm tỉ lệ lớn nhất để chữ vừa khung
+    const rong = Math.max(1, k.cx - 182880), cao = Math.max(1, k.cy - 91440), can = t => ps.reduce((a, p) => a + Math.max(1, Math.ceil(dai(p) * .5 * sz * t / rong)), 0) * 1.25 * sz * t;
+    if (can(f0) <= cao) return;
+    for (s = f0; s > .5 && can(s) > cao; s -= .05);
+  } else {   // không ghi cỡ khung (ô mẫu): giữ diện tích chữ như cũ
+    const A = arr => arr.reduce((a, p) => a + dai(p) + 25, 0), a0 = A(dsGoc), a1 = A(ps);
+    if (a1 <= a0) return;
+    s = f0 * Math.sqrt(a0 / a1);
+  }
+  s = Math.max(.5, Math.min(f0, s));
+  for (const c of [...bp.childNodes]) if (["normAutofit", "noAutofit"].includes(c.localName)) bp.removeChild(c);
+  const n = tb.ownerDocument.createElementNS(ANS, "a:normAutofit");
+  n.setAttribute("fontScale", Math.round(s * 1000) * 100);
+  if (s < .9) n.setAttribute("lnSpcReduction", s < .7 ? "20000" : "10000");
+  bp.insertBefore(n, [...bp.childNodes].find(c => ["scene3d", "sp3d", "flatTx", "extLst"].includes(c.localName)) || null);
+}
+
+/* đưa gói pptx trong bộ nhớ về đúng như file gốc sau khi xuất */
+function traLai(them, giuGoc) {
+  GA.slides.forEach(sl => GA.zip.file(sl.duong, sl.xml));
+  Object.keys(them).forEach(t => { if (t in giuGoc) GA.zip.file(t, giuGoc[t]); else GA.zip.remove(t); });
+}
+/* r = kết quả apSongNgu(…, true) trên Word ảo → các slide đã thêm tiếng Anh (đã kiểm) */
+function apVaoPptx(r) {
+  const docs = GA.slides.map(sl => new DOMParser().parseFromString(sl.xml, "application/xml"));
+  const aps = docs.map(doanSlide);
+  const moiA = new Set(), moiAR = new Set(), daSua = new Set(), sauMoc = new Map();
+  let soDong = 0, soSua = 0;
+  const chamTb = new Set(), gocTb = new Map();
+  aps.forEach(ds => ds.forEach(p => { if (!gocTb.has(p.parentNode)) gocTb.set(p.parentNode, []); gocTb.get(p.parentNode).push(p.cloneNode(true)); }));
+  const goc = wp => wp && wp.hasAttribute && wp.hasAttribute("data-s") ? aps[+wp.getAttribute("data-s")][+wp.getAttribute("data-p")] : null;
+  const slCua = wp => +wp.getAttribute("data-s");
+  const nhomCua = new Map(); r.muc.forEach(m => { if (m.p && !nhomCua.has(m.p)) nhomCua.set(m.p, m.nhom); });
+  let tuVung = null;   // bảng từ vựng → slide riêng ngay sau slide Mục tiêu (không nhồi vào ô chữ cũ)
+  for (const wp of r.doc.getElementsByTagNameNS(W, "p")) {
+    if (r.moi.has(wp)) {   // dòng tiếng Anh mới: thêm a:p ngay dưới đoạn gốc đứng trên nó
+      let truoc = wp.previousSibling;
+      while (truoc && !(truoc.hasAttribute && truoc.hasAttribute("data-s"))) truoc = truoc.previousSibling;
+      const ap0 = goc(truoc); if (!ap0) continue;
+      const nhom = nhomCua.get(wp);
+      if (nhom === "tu") {
+        if (!tuVung) tuVung = { sau: slCua(truoc), mau: rprDauCua(ap0), dong: [] };
+        tuVung.dong.push([...wp.getElementsByTagNameNS(W, "r")].map(wr => ({ t: [...wr.childNodes].filter(c => c.localName === "t").map(c => c.textContent).join(""), dam: [...wr.getElementsByTagNameNS(W, "b")].length > 0 })).filter(x => x.t));
+        soDong++; continue;
+      }
+      const ap = mocLon(ap0, aps[slCua(truoc)], nhom === "lenh"); if (!ap) continue;
+      const doc = ap.ownerDocument, np = doc.createElementNS(ANS, "a:p");
+      const ppr = [...ap.childNodes].find(c => c.localName === "pPr");
+      const ppr2 = ppr ? ppr.cloneNode(true) : doc.createElementNS(ANS, "a:pPr");
+      for (const c of [...ppr2.childNodes]) if (/^bu/.test(c.localName)) ppr2.removeChild(c);
+      ppr2.insertBefore(doc.createElementNS(ANS, "a:buNone"), [...ppr2.childNodes].find(c => !["lnSpc", "spcBef", "spcAft"].includes(c.localName)) || null);
+      np.appendChild(ppr2);
+      const mau = rprDauCua(ap);
+      chamTb.add(ap.parentNode);
+      runsPpt(doc, wp, mau, null, laDauBang(ap)).forEach(ar => { np.appendChild(ar); moiAR.add(ar); });
+      if (mau) { const e = doc.createElementNS(ANS, "a:endParaRPr"); [...mau.attributes].forEach(a => e.setAttribute(a.name, a.value)); e.setAttribute("lang", "en-US"); np.appendChild(e); }
+      const moc = sauMoc.get(ap) || ap;
+      moc.parentNode.insertBefore(np, moc.nextSibling); sauMoc.set(ap, np);
+      moiA.add(np); daSua.add(slCua(truoc)); soDong++;
+      continue;
+    }
+    if (!r.sua.has(wp)) continue;
+    // đề mục / từ lồng ghép: thêm chữ xanh vào giữa đoạn — dựng lại thứ tự con của a:p, chữ cũ giữ nguyen
+    const ap = goc(wp); if (!ap) continue;
+    const doc = ap.ownerDocument, con = [...ap.childNodes], daDung = new Set(), moi = [];
+    let mauGan = rprDauCua(ap);
+    for (const wr of [...wp.childNodes].filter(c => c.localName === "r")) {
+      if (r.moiRun.has(wr)) { runsPpt(doc, { getElementsByTagNameNS: () => [wr] }, mauGan, null, laDauBang(ap)).forEach(ar => { moi.push(ar); moiAR.add(ar); }); continue; }
+      const k = +wr.getAttribute("data-r"), c = con[k]; if (!c) continue;
+      if (c.localName !== "r") { if (!daDung.has(c)) { moi.push(c); daDung.add(c); } continue; }
+      const t = [...wr.childNodes].find(x => x.localName === "t"), chu = t ? t.textContent : "";
+      const ar = daDung.has(c) ? c.cloneNode(true) : c; daDung.add(c);
+      const ts = [...ar.childNodes].filter(x => x.localName === "t");
+      ts.forEach((x, j) => { if (j) ar.removeChild(x); });
+      if (ts[0]) ts[0].textContent = chu;
+      mauGan = [...ar.childNodes].find(x => x.localName === "rPr") || mauGan;
+      moi.push(ar);
+    }
+    con.forEach(c => { if (c.nodeType === 1 && !daDung.has(c) && c.localName !== "pPr" && c.localName !== "endParaRPr" && !moi.includes(c)) moi.push(c); });
+    const het = [...ap.childNodes].find(c => c.localName === "endParaRPr") || null;
+    con.forEach(c => { if (c !== het && c.localName !== "pPr") ap.removeChild(c); });
+    moi.forEach(c => ap.insertBefore(c, het));
+    chamTb.add(ap.parentNode); daSua.add(slCua(wp)); soSua++;
+  }
+  // ô chữ dài thêm: thu nhỏ chữ cho vừa khung (bảng thì để nguyên — ô bảng tự giãn)
+  chamTb.forEach(tb => { if (!khungCua(tb.firstChild || tb).trongBang) thuNhoChu(tb, gocTb.get(tb) || []); });
+  // KIỂM: từng đoạn gốc còn nguyên chữ, hình/bảng/công thức/hiệu ứng đủ như cũ
+  const ra = [];
+  daSua.forEach(s => {
+    const docGoc = new DOMParser().parseFromString(GA.slides[s].xml, "application/xml");
+    const apGoc = doanSlide(docGoc), apMoi = doanSlide(docs[s]).filter(p => !moiA.has(p));
+    if (apGoc.length !== apMoi.length || apGoc.some((p, i) => chuApGoc(p) !== chuApGoc(apMoi[i], moiAR)))
+      throw new Error("Slide " + (s + 1) + ": chữ gốc bị thay đổi — em dừng, không xuất.");
+    const a = demPpt(docGoc), b = demPpt(docs[s]), lech = Object.keys(a).filter(k => a[k] !== b[k]);
+    if (lech.length) throw new Error("Slide " + (s + 1) + " bị thay đổi ở: " + lech.map(k => VAT_PPT[k]).join(", ") + " — em dừng, không xuất.");
+    let x = new XMLSerializer().serializeToString(docs[s]);
+    if (!/^<\?xml/.test(x)) x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + x;
+    if (new DOMParser().parseFromString(x, "application/xml").getElementsByTagName("parsererror").length) throw new Error("Slide " + (s + 1) + " ghi ra bị lỗi cấu trúc — em dừng, không xuất.");
+    ra.push({ duong: GA.slides[s].duong, xml: x });
+  });
+  return { slides: ra, soDong, soSua, tuVung };
+}
+
+/* thêm slide «Key vocabulary» ngay sau slide tuVung.sau — sửa đúng 4 chỗ khai báo của gói pptx */
+async function themSlideTu(zip, tv) {
+  const P = (d, x) => new DOMParser().parseFromString(x, "application/xml"), S = d => { let x = new XMLSerializer().serializeToString(d); return /^<\?xml/.test(x) ? x : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + x; };
+  const doi = {};
+  const docF = async t => P(null, await zip.file(t).async("string"));
+  const pres = await docF("ppt/presentation.xml"), prel = await docF("ppt/_rels/presentation.xml.rels"), ct = await docF("[Content_Types].xml");
+  const duongSau = GA.slides[tv.sau].duong, tenSau = duongSau.split("/").pop();
+  // bố cục: mượn bố cục (layout) của slide Mục tiêu
+  const relSau = zip.file("ppt/slides/_rels/" + tenSau + ".rels");
+  let layout = "";
+  if (relSau) for (const r of (await docF("ppt/slides/_rels/" + tenSau + ".rels")).getElementsByTagNameNS(PKG, "Relationship")) if (/slideLayout$/.test(r.getAttribute("Type"))) layout = r.getAttribute("Target");
+  if (!layout) throw new Error("Không tìm thấy bố cục slide để thêm slide từ vựng.");
+  let n = 1; while (zip.file("ppt/slides/slide" + n + ".xml")) n++;
+  const ten = "slide" + n + ".xml";
+  // kích thước slide
+  const sz = pres.getElementsByTagNameNS(PNS, "sldSz")[0], Wd = sz ? +sz.getAttribute("cx") : 12192000, Hd = sz ? +sz.getAttribute("cy") : 6858000;
+  const doc = document.implementation.createDocument(PNS, "p:sld", null), E = (ns, t) => doc.createElementNS(ns, t);
+  doc.documentElement.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:a", ANS); doc.documentElement.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:r", RNS);
+  const cSld = doc.documentElement.appendChild(E(PNS, "p:cSld")), tree = cSld.appendChild(E(PNS, "p:spTree"));
+  const g = tree.appendChild(E(PNS, "p:nvGrpSpPr")); const c1 = g.appendChild(E(PNS, "p:cNvPr")); c1.setAttribute("id", "1"); c1.setAttribute("name", ""); g.appendChild(E(PNS, "p:cNvGrpSpPr")); g.appendChild(E(PNS, "p:nvPr")); tree.appendChild(E(PNS, "p:grpSpPr"));
+  const sp = tree.appendChild(E(PNS, "p:sp")), nv = sp.appendChild(E(PNS, "p:nvSpPr")), c2 = nv.appendChild(E(PNS, "p:cNvPr"));
+  c2.setAttribute("id", "2"); c2.setAttribute("name", "Key vocabulary"); nv.appendChild(E(PNS, "p:cNvSpPr")).setAttribute("txBox", "1"); nv.appendChild(E(PNS, "p:nvPr"));
+  const spPr = sp.appendChild(E(PNS, "p:spPr")), xf = spPr.appendChild(E(ANS, "a:xfrm")), off = xf.appendChild(E(ANS, "a:off")), ext = xf.appendChild(E(ANS, "a:ext"));
+  off.setAttribute("x", Math.round(Wd * .07)); off.setAttribute("y", Math.round(Hd * .08)); ext.setAttribute("cx", Math.round(Wd * .86)); ext.setAttribute("cy", Math.round(Hd * .84));
+  const geo = spPr.appendChild(E(ANS, "a:prstGeom")); geo.setAttribute("prst", "rect"); geo.appendChild(E(ANS, "a:avLst"));
+  const tb = sp.appendChild(E(PNS, "p:txBody")), bp = tb.appendChild(E(ANS, "a:bodyPr")); bp.setAttribute("wrap", "square"); tb.appendChild(E(ANS, "a:lstStyle"));
+  tv.dong.forEach((dong, k) => {
+    const p = tb.appendChild(E(ANS, "a:p")), ppr = p.appendChild(E(ANS, "a:pPr"));
+    if (k === 0) { const sa = ppr.appendChild(E(ANS, "a:spcAft")); sa.appendChild(E(ANS, "a:spcPts")).setAttribute("val", "1200"); }
+    ppr.appendChild(E(ANS, "a:buNone"));
+    dong.forEach(x => {
+      const ar = p.appendChild(E(ANS, "a:r")), rp = rprPpt(doc, tv.mau, k === 0 ? true : x.dam, "");
+      rp.setAttribute("sz", k === 0 ? "3600" : "2800"); rp.removeAttribute("kern");
+      ar.appendChild(rp); ar.appendChild(E(ANS, "a:t")).textContent = x.t.replace(/^\* /, "");
+    });
+  });
+  const cm = doc.documentElement.appendChild(E(PNS, "p:clrMapOvr")); cm.appendChild(E(ANS, "a:masterClrMapping"));
+  thuNhoChu(tb, []);
+  doi["ppt/slides/" + ten] = S(doc);
+  doi["ppt/slides/_rels/" + ten + ".rels"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="' + layout + '"/></Relationships>';
+  // [Content_Types].xml
+  const ov = ct.createElementNS("http://schemas.openxmlformats.org/package/2006/content-types", "Override");
+  ov.setAttribute("PartName", "/ppt/slides/" + ten); ov.setAttribute("ContentType", "application/vnd.openxmlformats-officedocument.presentationml.slide+xml");
+  ct.documentElement.appendChild(ov); doi["[Content_Types].xml"] = S(ct);
+  // quan hệ của presentation.xml
+  const ids = new Set([...prel.getElementsByTagNameNS(PKG, "Relationship")].map(r => r.getAttribute("Id")));
+  let rid = "rIdSN1"; for (let k = 1; ids.has(rid); k++) rid = "rIdSN" + k;
+  const rr = prel.createElementNS(PKG, "Relationship"); rr.setAttribute("Id", rid); rr.setAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide"); rr.setAttribute("Target", "slides/" + ten);
+  prel.documentElement.appendChild(rr); doi["ppt/_rels/presentation.xml.rels"] = S(prel);
+  // thứ tự slide: chèn ngay sau slide Mục tiêu
+  const lst = [...pres.getElementsByTagNameNS(PNS, "sldId")], idMoi = Math.max(255, ...lst.map(x => +x.getAttribute("id"))) + 1;
+  const sid = pres.createElementNS(PNS, "p:sldId"); sid.setAttribute("id", idMoi); sid.setAttributeNS(RNS, "r:id", rid);
+  const moc = lst[tv.sau]; moc.parentNode.insertBefore(sid, moc.nextSibling);
+  doi["ppt/presentation.xml"] = S(pres);
+  return doi;
+}
+
+async function xuatPpt() {
+  $("giuNguyen").innerHTML = "⏳ Đang thêm tiếng Anh vào từng slide và kiểm lại chữ gốc…"; await new Promise(ok => setTimeout(ok, 30));
+  let kq;
+  try {
+    const r = apSongNgu(GA.xml, true);
+    kq = apVaoPptx(r);
+    if (!kq.slides.length && !kq.tuVung) throw new Error("Chưa có nội dung song ngữ nào để thêm");
+  } catch (e) { TT.toast(e.message, "loi"); TT.buzz(); $("canhBao").innerHTML = `<div>❌ ${TT.esc(e.message)}</div>`; return; }
+  const doi = new Set(kq.slides.map(x => x.duong));
+  let blob, them = {}, giuGoc = {};
+  try {
+    if (kq.tuVung) {
+      them = await themSlideTu(GA.zip, kq.tuVung);
+      for (const t of Object.keys(them)) { doi.add(t); if (GA.zip.file(t)) giuGoc[t] = await GA.zip.file(t).async("string"); }
+    }
+    kq.slides.forEach(x => GA.zip.file(x.duong, x.xml));
+    Object.keys(them).forEach(t => GA.zip.file(t, them[t]));
+    blob = await GA.zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation", compression: "DEFLATE" });
+    const z2 = await JSZip.loadAsync(blob), thieu = [];
+    for (const ten of Object.keys(GA.zip.files)) {
+      if (GA.zip.files[ten].dir || doi.has(ten)) continue;
+      const f2 = z2.file(ten);
+      if (!f2) { thieu.push(ten); continue; }
+      const [a, b] = await Promise.all([GA.zip.file(ten).async("uint8array"), f2.async("uint8array")]);
+      if (a.length !== b.length) thieu.push(ten);
+    }
+    if (thieu.length) throw new Error("Thiếu hoặc hỏng " + thieu.length + " phần trong file (" + thieu.slice(0, 3).join(", ") + ") — em dừng, không xuất.");
+    if (kq.tuVung) {   // các slide cũ vẫn đủ, đúng thứ tự
+      const truoc = GA.slides.map(x => x.duong), sau = await dsSlide(z2);
+      if (sau.length !== truoc.length + 1 || sau.filter(d => truoc.includes(d)).join() !== truoc.join()) throw new Error("Thứ tự slide bị lệch — em dừng, không xuất.");
+    }
+  } catch (e) { TT.toast(e.message, "loi"); TT.buzz(); $("canhBao").innerHTML = `<div>❌ ${TT.esc(e.message)}</div>`; traLai(them, giuGoc); return; }
+  traLai(them, giuGoc);
+  $("giuNguyen").innerHTML = `🛡️ Đã kiểm file tải về: ${kq.slides.length}/${GA.slides.length} slide được thêm tiếng Anh, mọi đoạn chữ gốc còn nguyên; hình, bảng, công thức, hiệu ứng giữ đủ. Thêm ${kq.soDong} dòng tiếng Anh và ${kq.soSua} chỗ song ngữ trong dòng${kq.tuVung ? `; từ vựng trọng tâm ở <b>slide mới ngay sau slide ${kq.tuVung.sau + 1}</b>` : ""}.`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = GA.ten + " - song ngu.pptx";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  TT.ting(); TT.phaoGiay(); TT.toast(`Đã xuất PowerPoint song ngữ: ${kq.soDong + kq.soSua} chỗ`, "ok");
+  return blob;
+}
+
 /* SONG NGỮ VIỆT – ANH CHO GIÁO ÁN — giữ nguyên giáo án cũ, chỉ THÊM tiếng Anh (chữ xanh):
    đề mục khung, tên bài, lời GV trên lớp từng bước, từ vựng trọng tâm, câu dịch (thầy cô tự gõ hoặc nhờ AI dịch rồi dán lại).
    Có bộ đọc mẫu: mỗi câu đọc lặp lại nhiều lần, lần sau chậm hơn lần trước, nghỉ để thầy cô đọc theo.
@@ -1126,7 +1491,8 @@ function apSongNgu(xmlGoc, chiXem) {
     let moc = -1;
     if (cau.mt >= 0) {
       moc = (cau.tb > cau.mt ? cau.tb : cau.tt > cau.mt ? cau.tt : Math.min(ps.length, cau.mt + 30)) - 1;
-      while (moc > cau.mt && (!ps[moc].text || ps[moc].cha !== ps[cau.mt].cha)) moc--;
+      const slide = x => x.p.getAttribute("data-s");   // PowerPoint: giữ trong slide Mục tiêu
+      while (moc > cau.mt && (!ps[moc].text || ps[moc].cha !== ps[cau.mt].cha || slide(ps[moc]) !== slide(ps[cau.mt]))) moc--;
     } else if (cau.tt > 0) { moc = cau.tt - 1; while (moc > 0 && !ps[moc].text) moc--; }
     if (moc >= 0) {
       const np0 = chen(moc, [["* Key vocabulary", true], [" (Từ vựng trọng tâm):", false]], moc);
@@ -1197,7 +1563,7 @@ function apSongNgu(xmlGoc, chiXem) {
     const np = chen(i, [[d, false]], i, laDam(x.p) && x.text.length <= 90);
     ghi(d, x.text, "dich", np);
   });
-  if (chiXem) return { doc, moi, sua, muc, canhBao };
+  if (chiXem) return { doc, moi, sua, moiRun, muc, canhBao };
   let s = new XMLSerializer().serializeToString(doc);
   if (!/^<\?xml/.test(s)) s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + s;
   // KIỂM 1: từng đoạn gốc còn nguyên từng chữ
@@ -1493,12 +1859,17 @@ function thuDoc(item, el) {
 async function napFile(f) {
   const ten = f.name, duoi = (ten.split(".").pop() || "").toLowerCase();
   if (duoi === "doc") { TT.toast("File .doc đời cũ: mở bằng Word → Lưu thành (Save As) → chọn .docx rồi đưa lên lại ạ.", "loi"); TT.buzz(); return; }
-  if (!["docx", "pdf"].includes(duoi)) { TT.toast("App nhận file Word (.docx) hoặc PDF.", "loi"); TT.buzz(); return; }
+  if (duoi === "ppt") { TT.toast("File .ppt đời cũ: mở bằng PowerPoint → Lưu thành (Save As) → chọn .pptx rồi đưa lên lại ạ.", "loi"); TT.buzz(); return; }
+  if (!["docx", "pdf", "pptx"].includes(duoi)) { TT.toast("App nhận file Word (.docx), PowerPoint (.pptx) hoặc PDF.", "loi"); TT.buzz(); return; }
   $("trangThai").innerHTML = "⏳ Đang đọc <b>" + TT.esc(ten) + "</b>…";
   try {
     const buf = await f.arrayBuffer();
-    let zip, xml, ghiChu = "";
-    if (duoi === "docx") {
+    let zip, xml, ghiChu = "", slides = null;
+    if (duoi === "pptx") {
+      zip = await JSZip.loadAsync(buf);
+      if (!zip.file("ppt/presentation.xml")) throw new Error("File này không phải bài PowerPoint hợp lệ.");
+      const r = await docPptx(zip); xml = r.xml; slides = r.slides;
+    } else if (duoi === "docx") {
       zip = await JSZip.loadAsync(buf);
       const f2 = zip.file("word/document.xml");
       if (!f2) throw new Error("File này không phải giáo án Word hợp lệ.");
@@ -1507,7 +1878,7 @@ async function napFile(f) {
       const r = await docPdf(buf); zip = r.zip; xml = r.xml;
       ghiChu = `PDF ${r.trang} trang đã được dựng lại thành Word (Times New Roman 13). Bảng, hình, khung trong PDF <b>không giữ được</b>; công thức nhiều tầng sẽ vỡ. Muốn giữ đúng cấu trúc giáo án cũ, thầy cô đưa <b>file Word gốc</b>.`;
     }
-    GA = { ten: ten.replace(/\.(docx|pdf)$/i, ""), nguon: duoi, zip, xml, ghiChu, themMoc: [], phien: [] };
+    GA = { ten: ten.replace(/\.(docx|pdf|pptx)$/i, ""), nguon: duoi, zip, xml, slides, ghiChu, themMoc: [], phien: [] };
     await phanTichLai(true);
     TT.ting(); TT.toast("Đã đọc xong giáo án", "ok");
   } catch (e) { GA = null; $("trangThai").textContent = "❌ " + (e.message || "Không đọc được file."); TT.buzz(); veHet(); }
@@ -1590,10 +1961,12 @@ function veXem() {
   const ps = layDoan(r.doc), chiMoi = $("chiQuanh").checked, giu = new Set();
   const enCua = new Map(); r.muc.forEach(m => { if (m.p) enCua.set(m.p, (enCua.get(m.p) || []).concat(m.en)); });
   if (chiMoi) ps.forEach((p, i) => { if (r.moi.has(p.p) || r.sua.has(p.p)) for (let j = i - 1; j <= i + 1; j++) giu.add(j); });
-  let html = "", bo = false;
+  let html = "", bo = false, slTruoc = -1;
   ps.forEach((p, i) => {
     if (chiMoi && !giu.has(i)) { if (!bo) { html += '<div class="bo">⋯</div>'; bo = true; } return; }
     bo = false;
+    const sl = p.p.hasAttribute("data-s") ? +p.p.getAttribute("data-s") : -1;
+    if (sl > slTruoc) { html += `<div class="slide-so">🖼️ Slide ${sl + 1}</div>`; slTruoc = sl; }
     const la = r.moi.has(p.p), en = enCua.get(p.p);
     html += `<p class="${la ? "moi" : ""}${r.sua.has(p.p) ? " sua" : ""}${p.cha && p.cha.localName === "tc" ? " o-bang" : ""}">${chuCoDam(p.p) || "&nbsp;"}${en ? ` <button class="loa" data-nghe="${TT.esc(en.join(" "))}" title="Nghe đọc mẫu">🔊</button>` : ""}</p>`;
   });
@@ -1638,7 +2011,12 @@ function veGiong() {
   $("khongDoc").hidden = CO_DOC;
   $("dsTocDo").textContent = Array.from({ length: Math.max(1, +SN.doc.lap) }, (_, k) => `Lần ${k + 1}: ${tocDo(k)}×`).join(" · ");
 }
-function veHet() { veKhung(); veTu(); if (SN.cheDo !== "doc") veDich(); veXem(); }
+function veHet() {
+  const ppt = !!(GA && GA.nguon === "pptx");
+  $("bWord").innerHTML = ppt ? "📊 Xuất PowerPoint" : "📝 Xuất Word";
+  $("bWord2").innerHTML = ppt ? "📊 Tải bài song ngữ (.pptx)" : "📝 Tải giáo án song ngữ (.docx)";
+  veKhung(); veTu(); if (SN.cheDo !== "doc") veDich(); veXem();
+}
 function apCheDo() {
   const doc = SN.cheDo === "doc";
   document.body.classList.toggle("che-doc", doc);
@@ -1651,6 +2029,7 @@ function apCheDo() {
 /* ---------- xuất Word ---------- */
 async function xuatWord() {
   if (!GA) { TT.toast("Đưa giáo án lên trước ạ", "loi"); TT.buzz(); return; }
+  if (GA.nguon === "pptx") return xuatPpt();
   $("giuNguyen").innerHTML = "⏳ Đang thêm tiếng Anh và kiểm lại từng đoạn gốc…"; await new Promise(ok => setTimeout(ok, 30));
   let r;
   try { r = apSongNgu(GA.xml, false); } catch (e) { TT.toast(e.message, "loi"); TT.buzz(); $("canhBao").innerHTML = `<div>❌ ${TT.esc(e.message)}</div>`; return; }
