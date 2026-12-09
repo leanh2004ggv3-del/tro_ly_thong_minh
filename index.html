@@ -4072,7 +4072,7 @@ if (typeof module !== 'undefined') module.exports = window.KHBD5512;
     const TL_TEN_MUC = {
       HOME: 'Trang chủ', TO_TRUONG: 'Tổ Trưởng Số', HDTN_TEMPLATE_GENERATOR: 'Soạn GA theo mẫu HĐTN', AI_GENERATOR: 'Soạn KHBD 5512',
       PPCT_GENERATOR: 'Tạo PPCT', EXAM_GENERATOR: 'Đề & Ma trận', APPS_3D: 'App thực hành 3D', ELEARNING: 'Kho E-Learning',
-      CHUYEN_DOI: 'Chuyển đổi tệp ⇄ PDF', GOI_TEN: 'Gọi tên ngẫu nhiên', IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', VUON_DU_AN: 'Vườn dự án CN9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
+      CHUYEN_DOI: 'Chuyển đổi tệp ⇄ PDF', GOI_TEN: 'Gọi tên ngẫu nhiên', KEO_CO: 'Kéo co tri thức', IUPAC: 'Hoá học IUPAC', TINH_HUONG_9: 'Tình huống HĐTN 9', TINH_HUONG_678: 'Tình huống HĐTN 6–9', VUON_DU_AN: 'Vườn dự án CN9', HINH_HOC_3D: '3D Hình học Toán', MATERIALS: 'Thư viện học liệu', BAO_CAO_THAT: 'Báo cáo sử dụng'
     };
 
     // TINH_HUONG_678: tab chọn lớp 6/7/8, nhúng app tinh-huong-<lớp>/ (27/11/2026)
@@ -6633,6 +6633,20 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   <span className="bg-orange-100 text-orange-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">NEW</span>
                 </button>
 
+                {/* MỤC RIÊNG: KÉO CO TRI THỨC (09/12/2026) */}
+                <button
+                  onClick={() => setActiveTab('KEO_CO')}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    activeTab === 'KEO_CO' ? 'bg-sky-50 text-sky-800 font-bold border-l-4 border-sky-500 shadow-sm' : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5 truncate">
+                    <i data-lucide="trophy" className="w-4 h-4 text-sky-500 shrink-0"></i>
+                    <span className="truncate">Kéo co tri thức</span>
+                  </div>
+                  <span className="bg-rose-100 text-rose-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">AI</span>
+                </button>
+
                 {/* MỤC RIÊNG: GỌI TÊN NGẪU NHIÊN — 10 TRÒ CHƠI (09/12/2026) */}
                 <button
                   onClick={() => setActiveTab('GOI_TEN')}
@@ -6780,6 +6794,14 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                 🎲 Gọi tên ngẫu nhiên
               </button>
               <button
+                onClick={() => setActiveTab('KEO_CO')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  activeTab === 'KEO_CO' ? 'bg-sky-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
+                }`}
+              >
+                🪢 Kéo co tri thức
+              </button>
+              <button
                 onClick={() => setActiveTab('TINH_HUONG_678')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
                   activeTab === 'TINH_HUONG_678' ? 'bg-sky-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
@@ -6876,6 +6898,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         { tab: 'HINH_HOC_3D', bieu: '📐', ten: '3D Hình học Toán', mo: '55 bài Toán 6–9', mau: 'from-blue-500 to-violet-500' },
                         { tab: 'TINH_HUONG_678', bieu: '🎬', ten: 'Tình huống HĐTN 6–9', mo: '110 tình huống SGK có video', mau: 'from-sky-500 to-indigo-500' },
                         { tab: 'IUPAC', bieu: '🧪', ten: 'Hoá học IUPAC', mo: 'Luyện đọc tên chất', mau: 'from-orange-400 to-rose-500' },
+                        { tab: 'KEO_CO', bieu: '🏆', ten: 'Kéo co tri thức', mo: 'Hai đội trả lời, kéo dây; AI soạn câu hỏi', mau: 'from-sky-500 to-rose-500' },
                         { tab: 'GOI_TEN', bieu: '🎲', ten: 'Gọi tên ngẫu nhiên', mo: '10 trò chơi: vòng quay, đua ngựa…', mau: 'from-fuchsia-500 to-orange-400' },
                         { tab: 'CHUYEN_DOI', bieu: '🔄', ten: 'Chuyển đổi tệp ⇄ PDF', mo: 'Word, Excel, ảnh ⇄ PDF', mau: 'from-red-500 to-blue-600' },
                         { tab: 'MATERIALS', bieu: '📂', ten: 'Thư viện học liệu', mo: 'Trò chơi PowerPoint, tư liệu', mau: 'from-amber-400 to-orange-500' }
@@ -8788,6 +8811,38 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     </div>
                   </div>
                   <iframe src="goi-ten.html" title="Gọi tên ngẫu nhiên" allow="fullscreen; autoplay" allowFullScreen className="w-full rounded-2xl border border-slate-200 shadow-sm" style={{ height: '85vh', background: '#1e1065' }}></iframe>
+                </div>
+              )}
+
+              {/* ============================================================================== */}
+              {/* MỤC RIÊNG: KÉO CO TRI THỨC (09/12/2026) */}
+              {/* ============================================================================== */}
+              {activeTab === 'KEO_CO' && (
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="bg-gradient-to-r from-sky-700 via-indigo-700 to-rose-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-sky-100 rounded-full text-xs font-semibold border border-white/20 mb-2">
+                          <i data-lucide="trophy" className="w-3.5 h-3.5"></i>
+                          <span>Trò chơi 3D · hai đội thi đua · AI soạn câu hỏi</span>
+                        </div>
+                        <h2 className="text-2xl font-black tracking-tight text-white">Kéo co tri thức</h2>
+                        <p className="text-xs text-sky-100/90 mt-1 max-w-2xl">
+                          Hai đội thay nhau trả lời, đúng thì kéo dây về đội mình. Thầy cô tự nhập câu hỏi, dán nhanh từ Word, hoặc nhờ AI Gemini soạn từ nội dung / mục tiêu bài học rồi duyệt lại. Câu hỏi chỉ lưu trên máy này.
+                        </p>
+                      </div>
+                      <a
+                        href="keo-co.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-xl flex items-center gap-2 shadow-lg transition-colors text-sm"
+                      >
+                        <i data-lucide="external-link" className="w-4 h-4"></i>
+                        Mở Toàn Màn Hình (chiếu lên TV)
+                      </a>
+                    </div>
+                  </div>
+                  <iframe src="keo-co.html" title="Kéo co tri thức" allow="fullscreen; autoplay" allowFullScreen className="w-full rounded-2xl border border-slate-200 shadow-sm" style={{ height: '85vh', background: '#7ec8ea' }}></iframe>
                 </div>
               )}
 
