@@ -263,7 +263,7 @@ button.chip:hover{border-color:#60a5fa;background:#eff6ff}
   <div class="buoc"><span class="so">5</span><b>Xem trước và xuất file</b>
     <span style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label class="tick nho2" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chiQuanh" checked> Chỉ hiện quanh chỗ thêm</label>
-      <label class="tick nho2" id="oLoa" style="display:none;gap:6px;align-items:center" title="Mỗi ô chữ có tiếng Anh mới được gắn một loa; trình chiếu bấm loa là nghe đọc tiếng Anh (âm thanh nằm sẵn trong file, không cần mạng)"><input type="checkbox" id="coLoa" checked> 🔊 Gắn loa đọc tiếng Anh vào slide</label>
+      <label class="tick nho2" id="oLoa" style="display:none;gap:6px;align-items:center" title="Mỗi cụm tiếng Anh mới có một loa ngay phía sau; trình chiếu bấm loa là nghe đọc tiếng Anh (âm thanh nằm sẵn trong file, không cần mạng)"><input type="checkbox" id="coLoa" checked> 🔊 Gắn loa đọc tiếng Anh vào slide</label>
       <button class="nut xanh" id="bWord2">📝 Tải giáo án song ngữ (.docx)</button></span></div>
   <div class="chu-giai"><span style="--m:#0070c0">tiếng Anh — chữ xanh</span><span style="--m:#eff6ff">dòng mới</span><span style="--m:#60a5fa">đề mục được thêm tiếng Anh</span><span style="--m:#e5e7eb">nội dung cũ — giữ nguyên</span><span>Đã thêm: <b id="soMoi">0</b></span></div>
   <div id="canhBao"></div>
@@ -1008,25 +1008,49 @@ function pptThanhXml(slides) {
   });
   return new XMLSerializer().serializeToString(doc);
 }
-/* vị trí các ô mẫu (placeholder) của bố cục + slide cái — ô chữ trên slide không ghi vị trí thì lấy ở đây */
+/* ngữ cảnh của slide: ô mẫu (placeholder) của bố cục + slide cái (vị trí, kiểu chữ), kiểu chữ chung, phông chủ đề */
+const _kieuNho = new WeakMap();
 async function khungMau(zip, duong, relsXml) {
-  const ra = [], P = x => new DOMParser().parseFromString(x, "application/xml");
+  const P = x => new DOMParser().parseFromString(x, "application/xml");
   const dich = (tu, t) => { const ds = tu.split("/").slice(0, -1); t.split("/").forEach(x => { if (x === "..") ds.pop(); else if (x !== ".") ds.push(x); }); return ds.join("/"); };
   const timRel = (xml, loai) => { if (!xml) return null; for (const r of P(xml).getElementsByTagNameNS(PKG, "Relationship")) if (r.getAttribute("Type").endsWith("/" + loai)) return r.getAttribute("Target"); return null; };
-  const doc1 = async (tep, cap) => {
-    const f = zip.file(tep); if (!f) return;
-    for (const sp of P(await f.async("string")).getElementsByTagNameNS(PNS, "sp")) {
-      const ph = sp.getElementsByTagNameNS(PNS, "ph")[0], k = viTriKhungGoc(sp); if (!ph || !k) continue;
-      ra.push({ cap, type: ph.getAttribute("type") || "body", idx: ph.getAttribute("idx") || "0", k });
-    }
-  };
+  const ctx = { ph: [], tieuDe: null, than: null, khac: null, mac: null, font: { mj: "Calibri Light", mn: "Calibri" } };
   try {
-    const tLayout = timRel(relsXml, "slideLayout"); if (!tLayout) return ra;
-    const layout = dich(duong, tLayout); await doc1(layout, 1);
-    const lr = zip.file(layout.replace(/([^/]+)$/, "_rels/$1.rels")), tMaster = lr && timRel(await lr.async("string"), "slideMaster");
-    if (tMaster) await doc1(dich(layout, tMaster), 2);
+    const tLayout = timRel(relsXml, "slideLayout"); if (!tLayout) return ctx;
+    const layout = dich(duong, tLayout);
+    if (!_kieuNho.has(zip)) _kieuNho.set(zip, new Map());
+    const nho = _kieuNho.get(zip); if (nho.has(layout)) return nho.get(layout);
+    const doc1 = async (tep, cap) => {
+      const f = zip.file(tep); if (!f) return null;
+      const d = P(await f.async("string"));
+      for (const sp of d.getElementsByTagNameNS(PNS, "sp")) {
+        const ph = sp.getElementsByTagNameNS(PNS, "ph")[0]; if (!ph) continue;
+        ctx.ph.push({ cap, type: ph.getAttribute("type") || "body", idx: ph.getAttribute("idx") || "0", k: viTriKhungGoc(sp), sp });
+      }
+      return d;
+    };
+    await doc1(layout, 1);
+    const lr = zip.file(layout.replace(/([^/]+)$/, "_rels/$1.rels")), lrXml = lr && await lr.async("string"), tMaster = timRel(lrXml, "slideMaster");
+    if (tMaster) {
+      const master = dich(layout, tMaster), md = await doc1(master, 2);
+      if (md) { const tx = md.getElementsByTagNameNS(PNS, "txStyles")[0]; if (tx) for (const c of tx.childNodes) { if (c.localName === "titleStyle") ctx.tieuDe = c; if (c.localName === "bodyStyle") ctx.than = c; if (c.localName === "otherStyle") ctx.khac = c; } }
+      const mr = zip.file(master.replace(/([^/]+)$/, "_rels/$1.rels")), tTheme = mr && timRel(await mr.async("string"), "theme");
+      const ft = tTheme && zip.file(dich(master, tTheme));
+      if (ft) { const th = P(await ft.async("string")), lay = t => { const e = th.getElementsByTagNameNS(ANS, t)[0], l = e && [...e.childNodes].find(c => c.localName === "latin"); return l && l.getAttribute("typeface"); }; ctx.font.mj = lay("majorFont") || ctx.font.mj; ctx.font.mn = lay("minorFont") || ctx.font.mn; }
+    }
+    const pr = zip.file("ppt/presentation.xml");
+    if (pr) ctx.mac = P(await pr.async("string")).getElementsByTagNameNS(PNS, "defaultTextStyle")[0] || null;
+    nho.set(layout, ctx);
   } catch (e) { }
-  return ra;
+  return ctx;
+}
+/* ô mẫu của bố cục (l) và slide cái (m) ứng với ô chữ trên slide */
+function phCua(p, ph) {
+  const type = p.getAttribute("type") || "body", idx = p.getAttribute("idx") || "0", nhom = t => /title/i.test(t) ? "title" : t;
+  const l = ph.find(x => x.cap === 1 && idx !== "0" && x.idx === idx) || ph.find(x => x.cap === 1 && nhom(x.type) === nhom(type));
+  const loai = l ? l.type : type;
+  const m = ph.find(x => x.cap === 2 && nhom(x.type) === nhom(loai)) || (nhom(loai) !== "title" ? ph.find(x => x.cap === 2 && x.type === "body") : null);
+  return { l: l || null, m: m || null };
 }
 function viTriKhungGoc(sh) {
   const spPr = [...sh.childNodes].find(c => c.localName === "spPr");
@@ -1036,10 +1060,8 @@ function viTriKhungGoc(sh) {
 }
 function khungTuMau(sh, ph) {
   const p = sh && sh.getElementsByTagNameNS(PNS, "ph")[0]; if (!p || !ph || !ph.length) return null;
-  const type = p.getAttribute("type") || "body", idx = p.getAttribute("idx") || "0", nhom = t => /title/i.test(t) ? "title" : t;
-  const hop = ph.find(x => x.cap === 1 && idx !== "0" && x.idx === idx) || ph.find(x => x.cap === 1 && nhom(x.type) === nhom(type)) ||
-    ph.find(x => x.cap === 2 && nhom(x.type) === nhom(type)) || ph.find(x => x.cap === 2 && nhom(type) !== "title" && x.type === "body");
-  return hop ? hop.k : null;
+  const { l, m } = phCua(p, ph);
+  return (l && l.k) || (m && m.k) || null;
 }
 async function docPptx(zip) {
   const duong = await dsSlide(zip);
@@ -1050,7 +1072,7 @@ async function docPptx(zip) {
     const doc = new DOMParser().parseFromString(xml, "application/xml");
     const relsDuong = d.replace(/([^/]+)$/, "_rels/$1.rels"), fr = zip.file(relsDuong);
     const rels = fr ? await fr.async("string") : null;
-    slides.push({ duong: d, xml, ps: doanSlide(doc), relsDuong, rels, ph: await khungMau(zip, d, rels) });
+    slides.push({ duong: d, xml, ps: doanSlide(doc), relsDuong, rels, kieu: await khungMau(zip, d, rels) });
   }
   const pres = new DOMParser().parseFromString(await zip.file("ppt/presentation.xml").async("string"), "application/xml"), sz = pres.getElementsByTagNameNS(PNS, "sldSz")[0];
   const co = { W: sz ? +sz.getAttribute("cx") : 12192000, H: sz ? +sz.getAttribute("cy") : 6858000 };
@@ -1182,9 +1204,8 @@ function apVaoPptx(r) {
   const goc = wp => wp && wp.hasAttribute && wp.hasAttribute("data-s") ? aps[+wp.getAttribute("data-s")][+wp.getAttribute("data-p")] : null;
   const slCua = wp => +wp.getAttribute("data-s");
   const nhomCua = new Map(); r.muc.forEach(m => { if (m.p && !nhomCua.has(m.p)) nhomCua.set(m.p, m.nhom); });
-  const loaKhung = new Map();   // khung (ô chữ/bảng) → các câu tiếng Anh mới trong khung, để gắn loa
-  const khungOf = ap => { let sh = ap.parentNode; while (sh && !["sp", "graphicFrame"].includes(sh.localName)) sh = sh.parentNode; return sh || ap.parentNode; };
-  const ghiLoa = (ap, s, chu) => { const c = chuDoc(chu); if (!c) return; const k = khungOf(ap); if (!loaKhung.has(k)) loaKhung.set(k, { s, cau: [] }); loaKhung.get(k).cau.push(c); };
+  const loaDich = new Map();   // slide → các cụm tiếng Anh mới cần gắn loa ngay sau
+  const ghiLoa = (s, p, cuoi, chu, giuCho) => { const c = chuDoc(chu); if (!c || !cuoi) return; if (!loaDich.has(s)) loaDich.set(s, []); loaDich.get(s).push({ p, cuoi, text: c, giuCho }); };
   let tuVung = null;   // bảng từ vựng → slide riêng ngay sau slide Mục tiêu (không nhồi vào ô chữ cũ)
   for (const wp of r.doc.getElementsByTagNameNS(W, "p")) {
     if (r.moi.has(wp)) {   // dòng tiếng Anh mới: thêm a:p ngay dưới đoạn gốc đứng trên nó
@@ -1206,21 +1227,28 @@ function apVaoPptx(r) {
       np.appendChild(ppr2);
       const mau = rprDauCua(ap);
       chamTb.add(ap.parentNode);
-      runsPpt(doc, wp, mau, null, laDauBang(ap)).forEach(ar => { np.appendChild(ar); moiAR.add(ar); });
+      let arCuoi = null;
+      runsPpt(doc, wp, mau, null, laDauBang(ap)).forEach(ar => { np.appendChild(ar); moiAR.add(ar); if (ar.localName === "r") arCuoi = ar; });
       if (mau) { const e = doc.createElementNS(ANS, "a:endParaRPr"); [...mau.attributes].forEach(a => e.setAttribute(a.name, a.value)); e.setAttribute("lang", "en-US"); np.appendChild(e); }
       const moc = sauMoc.get(ap) || ap;
       moc.parentNode.insertBefore(np, moc.nextSibling); sauMoc.set(ap, np);
       moiA.add(np); daSua.add(slCua(truoc)); soDong++;
-      if (LOA) ghiLoa(ap, slCua(truoc), nhom === "lenh" ? ((wp.textContent.match(/“([^”]*)”/) || [])[1] || wp.textContent) : wp.textContent);
+      if (LOA) ghiLoa(slCua(truoc), np, arCuoi, nhom === "lenh" ? ((wp.textContent.match(/“([^”]*)”/) || [])[1] || wp.textContent) : wp.textContent, false);
       continue;
     }
     if (!r.sua.has(wp)) continue;
     // đề mục / từ lồng ghép: thêm chữ xanh vào giữa đoạn — dựng lại thứ tự con của a:p, chữ cũ giữ nguyen
     const ap = goc(wp); if (!ap) continue;
     const doc = ap.ownerDocument, con = [...ap.childNodes], daDung = new Set(), moi = [];
-    let mauGan = rprDauCua(ap);
+    let mauGan = rprDauCua(ap), cum = null;   // cum: cụm chữ tiếng Anh mới liền nhau → một loa ngay sau
+    const dongCum = giuCho => { if (cum && LOA) ghiLoa(slCua(wp), ap, cum.cuoi, cum.chu, giuCho); cum = null; };
     for (const wr of [...wp.childNodes].filter(c => c.localName === "r")) {
-      if (r.moiRun.has(wr)) { if (LOA) ghiLoa(ap, slCua(wp), wr.textContent); runsPpt(doc, { getElementsByTagNameNS: () => [wr] }, mauGan, null, laDauBang(ap)).forEach(ar => { moi.push(ar); moiAR.add(ar); }); continue; }
+      if (r.moiRun.has(wr)) {
+        if (!cum) cum = { chu: "", cuoi: null }; cum.chu += wr.textContent;
+        runsPpt(doc, { getElementsByTagNameNS: () => [wr] }, mauGan, null, laDauBang(ap)).forEach(ar => { moi.push(ar); moiAR.add(ar); if (ar.localName === "r") cum.cuoi = ar; });
+        continue;
+      }
+      dongCum(true);
       const k = +wr.getAttribute("data-r"), c = con[k]; if (!c) continue;
       if (c.localName !== "r") { if (!daDung.has(c)) { moi.push(c); daDung.add(c); } continue; }
       const t = [...wr.childNodes].find(x => x.localName === "t"), chu = t ? t.textContent : "";
@@ -1231,6 +1259,7 @@ function apVaoPptx(r) {
       mauGan = [...ar.childNodes].find(x => x.localName === "rPr") || mauGan;
       moi.push(ar);
     }
+    dongCum(false);
     con.forEach(c => { if (c.nodeType === 1 && !daDung.has(c) && c.localName !== "pPr" && c.localName !== "endParaRPr" && !moi.includes(c)) moi.push(c); });
     const het = [...ap.childNodes].find(c => c.localName === "endParaRPr") || null;
     con.forEach(c => { if (c !== het && c.localName !== "pPr") ap.removeChild(c); });
@@ -1242,10 +1271,9 @@ function apVaoPptx(r) {
   // loa đọc tiếng Anh: mỗi khung có tiếng Anh mới một loa
   const moiLoa = new Set(), relsMoi = {};
   if (LOA) {
-    const theoSlide = new Map();
-    loaKhung.forEach((v, k) => { if (!theoSlide.has(v.s)) theoSlide.set(v.s, []); theoSlide.get(v.s).push({ k, text: gopCau(v.cau) }); });
-    theoSlide.forEach((ds, s) => {
-      const daDat = [], dsL = ds.filter(x => x.text).map(x => Object.assign({ text: x.text }, choDatLoa(viTriKhung(x.k) || khungTuMau(x.k, GA.slides[s].ph), daDat, GA.co.W)));
+    loaDich.forEach((ds, s) => {
+      const { loa: dsL, giuCho } = viTriLoa(ds, GA.slides[s].kieu, GA.co.W, GA.co.H);
+      giuCho.forEach(n => moiAR.add(n));
       const rels = phanTichXml(GA.slides[s].rels || `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PKG}"/>`);
       ganLoa(docs[s], rels, dsL).forEach(n => moiLoa.add(n));
       let x = new XMLSerializer().serializeToString(rels); if (!/^<\?xml/.test(x)) x = XML_DAU + x;
@@ -1295,27 +1323,25 @@ async function themSlideTu(zip, tv) {
   off.setAttribute("x", Math.round(Wd * .07)); off.setAttribute("y", Math.round(Hd * .08)); ext.setAttribute("cx", Math.round(Wd * .86)); ext.setAttribute("cy", Math.round(Hd * .84));
   const geo = spPr.appendChild(E(ANS, "a:prstGeom")); geo.setAttribute("prst", "rect"); geo.appendChild(E(ANS, "a:avLst"));
   const tb = sp.appendChild(E(PNS, "p:txBody")), bp = tb.appendChild(E(ANS, "a:bodyPr")); bp.setAttribute("wrap", "square"); tb.appendChild(E(ANS, "a:lstStyle"));
+  const dichTu = [];
   tv.dong.forEach((dong, k) => {
-    const p = tb.appendChild(E(ANS, "a:p")), ppr = p.appendChild(E(ANS, "a:pPr"));
+    const p = tb.appendChild(E(ANS, "a:p")), ppr = p.appendChild(E(ANS, "a:pPr")), ars = [];
     if (k === 0) { const sa = ppr.appendChild(E(ANS, "a:spcAft")); sa.appendChild(E(ANS, "a:spcPts")).setAttribute("val", "1200"); }
     ppr.appendChild(E(ANS, "a:buNone"));
     dong.forEach(x => {
       const ar = p.appendChild(E(ANS, "a:r")), rp = rprPpt(doc, tv.mau, k === 0 ? true : x.dam, "");
-      rp.setAttribute("sz", k === 0 ? "3600" : "2800"); rp.removeAttribute("kern");
-      ar.appendChild(rp); ar.appendChild(E(ANS, "a:t")).textContent = x.t.replace(/^\* /, "");
+      rp.setAttribute("sz", k === 0 ? "3200" : "2800"); rp.removeAttribute("kern");
+      ar.appendChild(rp); ar.appendChild(E(ANS, "a:t")).textContent = x.t.replace(/^\* /, ""); ars.push({ ar, t: x.t.replace(/^\* /, "") });
     });
+    let i = -1; ars.forEach((x, q) => { if (chuDoc(x.t) && !CO_CHU_VIET.test(x.t)) i = q; });
+    if (i < 0) ars.forEach((x, q) => { if (chuDoc(x.t)) i = q; });
+    if (i >= 0) dichTu.push({ p, cuoi: ars[i].ar, text: chuDoc(ars[i].t), giuCho: i < ars.length - 1 });
   });
   const cm = doc.documentElement.appendChild(E(PNS, "p:clrMapOvr")); cm.appendChild(E(ANS, "a:masterClrMapping"));
   thuNhoChu(tb, []);
   const relsXml = XML_DAU + '<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="' + layout + '"/></Relationships>';
-  if (LOA) {   // loa: mỗi dòng một loa bên trái (chữ không bị thu nhỏ), nếu bị thu nhỏ thì một loa đọc cả danh sách
-    const docDong = d => chuDoc(d.filter(x => x.dam).map(x => x.t.replace(/^\* /, "")).join(" ") || d.map(x => x.t).join(" "));
-    const fs = bp.getElementsByTagNameNS(ANS, "normAutofit")[0], x0 = Math.round(Wd * .07), y0 = Math.round(Hd * .08) + 45720, pt = 12700;
-    let ds;
-    if (!fs || !fs.getAttribute("fontScale")) {
-      const h0 = 1.2 * 36 * pt, h = 1.2 * 28 * pt;
-      ds = tv.dong.map((d, k) => ({ text: docDong(d), x: x0 - CO_LOA - KHE_LOA, y: Math.round(k === 0 ? y0 + (h0 - CO_LOA) / 2 : y0 + h0 + 12 * pt + (k - 1) * h + (h - CO_LOA) / 2) }));
-    } else ds = [{ text: gopCau(tv.dong.map(docDong)), x: x0 - CO_LOA - KHE_LOA, y: y0 }];
+  if (LOA) {   // loa ngay sau từ tiếng Anh của từng dòng
+    const { loa: ds } = viTriLoa(dichTu, await khungMau(zip, "ppt/slides/" + ten, relsXml), Wd, Hd);
     const rels = phanTichXml(relsXml);
     ganLoa(doc, rels, ds.filter(x => x.text));
     doi["ppt/slides/_rels/" + ten + ".rels"] = S(rels);
@@ -1383,7 +1409,7 @@ async function xuatPpt() {
     }
   } catch (e) { TT.toast(e.message, "loi"); TT.buzz(); $("canhBao").innerHTML = `<div>❌ ${TT.esc(e.message)}</div>`; traLai(them, giuGoc); return; }
   traLai(them, giuGoc);
-  $("giuNguyen").innerHTML = `🛡️ Đã kiểm file tải về: ${kq.slides.length}/${GA.slides.length} slide được thêm tiếng Anh, mọi đoạn chữ gốc còn nguyên; hình, bảng, công thức, hiệu ứng giữ đủ. Thêm ${kq.soDong} dòng tiếng Anh và ${kq.soSua} chỗ song ngữ trong dòng${LOA && LOA.so ? `; gắn <b>${LOA.cache.size} loa 🔊</b> đọc tiếng Anh (bấm loa khi trình chiếu)` : ""}${kq.tuVung ? `; từ vựng trọng tâm ở <b>slide mới ngay sau slide ${kq.tuVung.sau + 1}</b>` : ""}.`;
+  $("giuNguyen").innerHTML = `🛡️ Đã kiểm file tải về: ${kq.slides.length}/${GA.slides.length} slide được thêm tiếng Anh, mọi đoạn chữ gốc còn nguyên; hình, bảng, công thức, hiệu ứng giữ đủ. Thêm ${kq.soDong} dòng tiếng Anh và ${kq.soSua} chỗ song ngữ trong dòng${LOA && LOA.so ? `; gắn <b>${LOA.dem || LOA.cache.size} loa 🔊</b> ngay sau các cụm tiếng Anh (bấm loa khi trình chiếu là nghe đọc)` : ""}${kq.tuVung ? `; từ vựng trọng tâm ở <b>slide mới ngay sau slide ${kq.tuVung.sau + 1}</b>` : ""}.`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = GA.ten + " - song ngu.pptx";
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   TT.ting(); TT.phaoGiay(); TT.toast(`Đã xuất PowerPoint song ngữ: ${kq.soDong + kq.soSua} chỗ`, "ok");
@@ -1478,8 +1504,8 @@ function ganLoa(doc, rels, ds) {
     const rA = themRel(R + "audio", ten), rM = themRel("http://schemas.microsoft.com/office/2007/relationships/media", ten);
     if (!ridAnh) ridAnh = themRel(R + "image", "../media/" + LOA.anhTen);
     const sid = ++id;
-    const pic = doc.importNode(phanTichXml(`<w ${NSX}><p:pic><p:nvPicPr><p:cNvPr id="${sid}" name="Loa doc tieng Anh ${sid}" descr="${escXml(L.text.slice(0, 250))}"><a:hlinkClick r:id="" action="ppaction://media"/></p:cNvPr><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr><a:audioFile r:link="${rA}"/><p:extLst><p:ext uri="{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}"><p14:media r:embed="${rM}"/></p:ext></p:extLst></p:nvPr></p:nvPicPr><p:blipFill><a:blip r:embed="${ridAnh}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(L.x)}" y="${Math.round(L.y)}"/><a:ext cx="${CO_LOA}" cy="${CO_LOA}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></w>`).documentElement.firstChild, true);
-    tree.insertBefore(pic, cuoi); moi.push(pic); tg.push({ sid, ms: w.ms });
+    const pic = doc.importNode(phanTichXml(`<w ${NSX}><p:pic><p:nvPicPr><p:cNvPr id="${sid}" name="Loa doc tieng Anh ${sid}" descr="${escXml(L.text.slice(0, 250))}"><a:hlinkClick r:id="" action="ppaction://media"/></p:cNvPr><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr><a:audioFile r:link="${rA}"/><p:extLst><p:ext uri="{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}"><p14:media r:embed="${rM}"/></p:ext></p:extLst></p:nvPr></p:nvPicPr><p:blipFill><a:blip r:embed="${ridAnh}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(L.x)}" y="${Math.round(L.y)}"/><a:ext cx="${L.co || CO_LOA}" cy="${L.co || CO_LOA}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></w>`).documentElement.firstChild, true);
+    tree.insertBefore(pic, cuoi); moi.push(pic); tg.push({ sid, ms: w.ms }); LOA.dem = (LOA.dem || 0) + 1;
   });
   if (tg.length) moi.push(...hieuUngLoa(doc, tg));
   return moi;
@@ -1515,6 +1541,210 @@ function khaiBaoLoai(ctXml) {
   [["wav", "audio/x-wav"], ["png", "image/png"]].forEach(([e, t]) => { if (co.has(e)) return; const d = ct.createElementNS(NS, "Default"); d.setAttribute("Extension", e); d.setAttribute("ContentType", t); ct.documentElement.insertBefore(d, ct.documentElement.firstChild); });
   let x = new XMLSerializer().serializeToString(ct);
   return /^<\?xml/.test(x) ? x : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + x;
+}
+
+/* ===== Đặt loa ngay SAU từng cụm tiếng Anh: ước lượng bố cục chữ như PowerPoint (cỡ chữ kế thừa từ ô mẫu,
+   slide cái; thụt lề, căn lề, giãn dòng, tự thu nhỏ; xuống dòng theo từ) rồi chèn khoảng trống giữ chỗ cho loa ===== */
+const EMU_PT = 12700, LOA_MIN = 274320, LOA_MAX = 548640;   // loa 0,3–0,6 inch, bằng khoảng 1,25 lần cỡ chữ
+const coThat = (sz, fs) => fs < 1 ? Math.max(1, Math.round(sz * fs)) : sz;   // PowerPoint tự co chữ thì làm tròn cỡ chữ về số nguyên
+const conTen = (el, t) => el ? [...el.childNodes].find(c => c.localName === t) || null : null;
+const _doRong = new Map(); let _cv = null;
+function doRong(ch, font) {   // bề rộng 1 ký tự ở cỡ 100px
+  const k = font + "\u0001" + ch; let w = _doRong.get(k);
+  if (w == null) { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = font; w = _cv.measureText(ch).width; _doRong.set(k, w); }
+  return w;
+}
+function apRPr(o, el) {
+  if (!el) return o;
+  if (el.hasAttribute("sz")) o.sz = +el.getAttribute("sz") / 100;
+  if (el.hasAttribute("b")) o.b = /^(1|true)$/.test(el.getAttribute("b"));
+  if (el.hasAttribute("i")) o.i = /^(1|true)$/.test(el.getAttribute("i"));
+  const l = conTen(el, "latin"); if (l && l.getAttribute("typeface")) o.font = l.getAttribute("typeface");
+  return o;
+}
+function apPPr(o, el) {
+  if (!el) return o;
+  ["marL", "indent"].forEach(a => { if (el.hasAttribute(a)) o[a] = +el.getAttribute(a); });
+  if (el.hasAttribute("algn")) o.algn = el.getAttribute("algn");
+  for (const c of el.childNodes) {
+    const n = c.localName;
+    if (n === "lnSpc" || n === "spcBef" || n === "spcAft") { const v = [...c.childNodes].find(x => x.nodeType === 1); if (v) o[n] = v.localName === "spcPts" ? { pt: +v.getAttribute("val") / 100 } : { pct: +v.getAttribute("val") / 100000 }; }
+    else if (n === "buNone") o.bu = false;
+    else if (/^bu(Char|AutoNum|Blip)$/.test(n)) o.bu = true;
+    else if (n === "defRPr") apRPr(o, c);
+  }
+  return o;
+}
+const phCuaSp = sp => sp && sp.localName === "sp" ? sp.getElementsByTagNameNS(PNS, "ph")[0] || null : null;
+function kieuDoan(p, sp, ctx) {
+  const ppr = conTen(p, "pPr"), lvl = ppr && ppr.hasAttribute("lvl") ? +ppr.getAttribute("lvl") + 1 : 1;
+  const o = { sz: 18, marL: 0, indent: 0, algn: "l", bu: false, lnSpc: null, spcBef: null, spcAft: null, font: "+mn-lt", b: false, i: false };
+  const lv = st => st ? conTen(st, "lvl" + lvl + "pPr") : null, lst = e => conTen(conTen(e, "txBody"), "lstStyle");
+  const phEl = phCuaSp(sp);
+  if (phEl) {
+    const t = phEl.getAttribute("type") || "body";
+    apPPr(o, lv(/title/i.test(t) ? ctx.tieuDe : /^(body|obj|subTitle)$/.test(t) ? ctx.than : ctx.khac));
+    const { l, m } = phCua(phEl, ctx.ph); [m, l].forEach(e => e && apPPr(o, lv(lst(e.sp))));
+  } else apPPr(o, lv(ctx.mac));
+  if (sp && sp.localName === "sp") apPPr(o, lv(lst(sp)));
+  return apPPr(o, ppr);
+}
+function kieuThan(sp, tb, ctx) {
+  const b = { l: 91440, r: 91440, t: 45720, b: 45720, anchor: "t", fs: 1, red: 0, doc: false };
+  const ap = el => { if (!el) return; [["lIns", "l"], ["rIns", "r"], ["tIns", "t"], ["bIns", "b"]].forEach(([a, k]) => { if (el.hasAttribute(a)) b[k] = +el.getAttribute(a); }); if (el.hasAttribute("anchor")) b.anchor = el.getAttribute("anchor"); if (el.hasAttribute("vert") && el.getAttribute("vert") !== "horz") b.doc = true; };
+  const phEl = phCuaSp(sp);
+  if (phEl) { const { l, m } = phCua(phEl, ctx.ph); [m, l].forEach(e => e && ap(conTen(conTen(e.sp, "txBody"), "bodyPr"))); }
+  const bp = conTen(tb, "bodyPr"); ap(bp);
+  const na = conTen(bp, "normAutofit");
+  if (na) { if (na.hasAttribute("fontScale")) b.fs = +na.getAttribute("fontScale") / 100000; if (na.hasAttribute("lnSpcReduction")) b.red = +na.getAttribute("lnSpcReduction") / 100000; }
+  return b;
+}
+const fontCss = (o, ctx) => { let f = o.font || "+mn-lt"; if (/^\+mj/.test(f)) f = ctx.font.mj; else if (/^\+mn/.test(f)) f = ctx.font.mn; return `${o.i ? "italic " : ""}${o.b ? "bold " : ""}100px "${f}", Calibri, Arial, sans-serif`; };
+/* khung chữ của một đoạn: ô chữ (kể cả ô mẫu không ghi vị trí) hoặc ô bảng → { sp, tb, box, b } */
+function khungDoan(p, ctx) {
+  const tb = p.parentNode; let sp = tb;
+  while (sp && !["sp", "graphicFrame"].includes(sp.localName)) sp = sp.parentNode;
+  if (!sp || (sp.parentNode && sp.parentNode.localName === "grpSp")) return null;
+  if (tb.parentNode && tb.parentNode.localName === "tc") {   // ô bảng
+    const tc = tb.parentNode, tr = tc.parentNode, tbl = tr.parentNode, k = viTriKhung(sp); if (!k) return null;
+    const cot = [...(conTen(tbl, "tblGrid") || { childNodes: [] }).childNodes].filter(c => c.localName === "gridCol").map(c => +c.getAttribute("w"));
+    const hang = [...tbl.childNodes].filter(c => c.localName === "tr");
+    let x = k.x, ci = 0; for (const c of tr.childNodes) { if (c.localName !== "tc") continue; const span = +(c.getAttribute("gridSpan") || 1); if (c === tc) break; for (let q = 0; q < span; q++) x += cot[ci++] || 0; }
+    let cx = 0; for (let q = 0; q < +(tc.getAttribute("gridSpan") || 1); q++) cx += cot[ci + q] || 0;
+    let y = k.y; for (const h of hang) { if (h === tr) break; y += +h.getAttribute("h") || 0; }
+    const pr = conTen(tc, "tcPr"), g = (a, d) => pr && pr.hasAttribute(a) ? +pr.getAttribute(a) : d;
+    return { sp, tb, box: { x, y, cx, cy: +tr.getAttribute("h") || 0 }, b: { l: g("marL", 91440), r: g("marR", 91440), t: g("marT", 45720), b: g("marB", 45720), anchor: pr && pr.getAttribute("anchor") || "t", fs: 1, red: 0, doc: false } };
+  }
+  const box = viTriKhung(sp) || khungTuMau(sp, ctx.ph); if (!box) return null;
+  const b = kieuThan(sp, tb, ctx); if (b.doc) return null;
+  const geo = sp.getElementsByTagNameNS(ANS, "prstGeom")[0], hinh = geo && geo.getAttribute("prst");
+  if (hinh === "roundRect" || hinh === "round2SameRect") {   // vùng chữ của hình bo góc lùi vào theo bán kính góc
+    const gd = geo.getElementsByTagNameNS(ANS, "gd")[0], adj = gd ? +((gd.getAttribute("fmla") || "").replace(/^val\s*/, "")) || 16667 : 16667;
+    const lui = Math.min(box.cx, box.cy) * adj / 100000 * .29289; b.l += lui; b.r += lui; b.t += lui; b.b += lui;
+  } else if (hinh === "ellipse") { b.l += box.cx * .14645; b.r += box.cx * .14645; b.t += box.cy * .14645; b.b += box.cy * .14645; }
+  return { sp, tb, box, b };
+}
+/* bố cục cả khung chữ → vị trí cuối từng đoạn chữ (a:r): { x, top, h, s(cỡ chữ pt) } */
+function boCucThan(kh, ctx) {
+  const { sp, tb, box, b } = kh, L = box.x + b.l, rong = Math.max(1, box.cx - b.l - b.r), ket = new Map();
+  let y = 0, dau = true, sau = 0;
+  const tatCa = [];
+  for (const p of [...tb.childNodes].filter(c => c.localName === "p")) {
+    const o = kieuDoan(p, sp, ctx), szP = coThat(o.sz, b.fs);
+    y += sau; sau = o.spcAft ? (o.spcAft.pt != null ? o.spcAft.pt * EMU_PT : o.spcAft.pct * szP * EMU_PT) : 0;
+    const lnH = s => (o.lnSpc && o.lnSpc.pt != null ? o.lnSpc.pt * b.fs : 1.2 * s * (o.lnSpc ? o.lnSpc.pct : 1)) * (1 - b.red) * EMU_PT;
+    if (!dau && o.spcBef) y += o.spcBef.pt != null ? o.spcBef.pt * EMU_PT : o.spcBef.pct * szP * EMU_PT;
+    dau = false;
+    const kt = [];
+    for (const c of p.childNodes) {
+      if (c.localName === "br") { kt.push({ br: true }); continue; }
+      if (c.localName === "AlternateContent" || (c.localName === "m" && /drawing\/2010/.test(c.namespaceURI || ""))) {   // công thức (a14:m): mỗi phần một khối, ngắt dòng được trước dấu = + − …
+        const m = c.localName === "m" ? c : [...c.getElementsByTagName("*")].find(x => x.localName === "m" && /drawing\/2010/.test(x.namespaceURI || ""));
+        if (!m) continue;
+        const s = coThat(o.sz, b.fs);
+        [...m.getElementsByTagName("*")].filter(x => x.localName === "oMath" && !(x.parentNode && x.parentNode.localName === "oMath")).forEach(om => {
+          [...om.childNodes].filter(x => x.nodeType === 1 && x.localName !== "ctrlPr").forEach(x => {
+            const ct = x.textContent.trim();
+            if (/^[=+−\-<>≤≥≠×÷]/.test(ct)) kt.push({ w: 0, cach: true, run: null, s });
+            const r = rongToan(x, s); kt.push({ w: r.w, cach: false, run: null, s, hx: r.h });
+          });
+        });
+        continue;
+      }
+      if (c.localName !== "r" && c.localName !== "fld") continue;
+      const rp = conTen(c, "rPr"), ro = apRPr(Object.assign({}, o), rp), f = fontCss(ro, ctx);
+      const s = coThat(ro.sz, b.fs) * (rp && +rp.getAttribute("baseline") ? .67 : 1);
+      const t = [...c.childNodes].filter(x => x.localName === "t").map(x => x.textContent).join("");
+      for (const ch of t) kt.push({ w: doRong(ch, f) / 100 * s * EMU_PT, cach: ch === " " || ch === "\t", run: c, s: coThat(ro.sz, b.fs) });
+    }
+    const dong = [], x0 = o.marL, x0dau = o.marL + (o.bu ? 0 : o.indent);
+    let ln = { x0: x0dau, w: 0, wN: 0, s: 0, it: [] };
+    const xuong = () => { dong.push(ln); ln = { x0, w: 0, wN: 0, s: 0, it: [] }; };
+    let i = 0;
+    while (i < kt.length) {
+      if (kt[i].br) { xuong(); i++; continue; }
+      let j = i; while (j < kt.length && !kt[j].br && !kt[j].cach) j++;
+      let k = j; while (k < kt.length && kt[k].cach) k++;
+      let wW = 0; for (let m = i; m < j; m++) wW += kt[m].w;
+      if (ln.it.length && ln.x0 + ln.w + wW > rong) xuong();
+      for (let m = i; m < k; m++) { kt[m].x = ln.w; ln.w += kt[m].w; if (m < j) ln.wN = ln.w; ln.s = Math.max(ln.s, kt[m].s); ln.hx = Math.max(ln.hx || 1, kt[m].hx || 1); ln.it.push(kt[m]); }
+      i = k;
+    }
+    dong.push(ln); tatCa.push(...dong);
+    dong.forEach(d => {
+      d.top = y; d.h = lnH(d.s || szP) * (d.hx || 1); y += d.h;
+      const du = rong - d.x0 - d.wN, lech = o.algn === "ctr" ? du / 2 : o.algn === "r" ? du : 0;
+      d.it.forEach(c => c.run && ket.set(c.run, { x: L + d.x0 + lech + c.x + c.w, top: d.top, h: d.h, s: d.s || szP }));
+    });
+  }
+  const trong = box.cy - b.t - b.b, lechY = box.y + b.t + (b.anchor === "ctr" ? (trong - y) / 2 : b.anchor === "b" ? trong - y : 0);
+  ket.forEach(v => { v.top += lechY; });
+  ket.cao = y; ket.trong = trong; ket.dong = tatCa.map(d => ({ top: d.top + lechY, h: d.h, w: d.wN, n: d.it.length }));
+  return ket;
+}
+/* dsDich = [{ p, cuoi(a:r cuối cụm tiếng Anh), text, giuCho(có chữ gốc đứng sau → chèn khoảng trống) }]
+   → chèn khoảng trống giữ chỗ, tính vị trí loa; trả { loa:[{text,x,y,co}], giuCho:[a:r mới] } */
+function viTriLoa(dsDich, ctx, Wd, Hd) {
+  const ra = [], giuCho = [], theoKhung = new Map(), daDat = [];
+  dsDich.forEach(d => { const kh = d.p.parentNode && khungDoan(d.p, ctx); d.kh = kh; if (kh) { if (!theoKhung.has(kh.tb)) theoKhung.set(kh.tb, kh); d.kh = theoKhung.get(kh.tb); } });
+  // khoảng trống (dấu cách không ngắt dòng) ngay sau cụm tiếng Anh, rộng vừa cái loa
+  dsDich.forEach(d => {
+    if (!d.kh) return;
+    const ro = apRPr(kieuDoan(d.p, d.kh.sp, ctx), conTen(d.cuoi, "rPr")), s = coThat(ro.sz, d.kh.b.fs) * EMU_PT;
+    const co = Math.min(LOA_MAX, Math.max(LOA_MIN, s * 1.25)), wCach = Math.max(.15, doRong(" ", fontCss(ro, ctx)) / 100) * s;
+    const ar = d.cuoi.cloneNode(false), rp = conTen(d.cuoi, "rPr");
+    if (rp) ar.appendChild(rp.cloneNode(true));
+    const t = ar.appendChild(d.cuoi.ownerDocument.createElementNS(ANS, "a:t")); t.textContent = " ".repeat(Math.max(2, Math.ceil(co * 1.3 / wCach)));
+    d.cuoi.parentNode.insertBefore(ar, d.cuoi.nextSibling); giuCho.push(ar);
+  });
+  theoKhung.forEach(kh => vuaKhung(kh, ctx));
+  dsDich.forEach((d, q) => {   // cỡ chữ đã đổi → đo lại khoảng trống
+    const ar = d.kh ? d.cuoi.nextSibling : null; if (!ar || !giuCho.includes(ar)) return;
+    const ro = apRPr(kieuDoan(d.p, d.kh.sp, ctx), conTen(d.cuoi, "rPr")), s = coThat(ro.sz, d.kh.b.fs) * EMU_PT;
+    const co = Math.min(LOA_MAX, Math.max(LOA_MIN, s * 1.25)), wCach = Math.max(.15, doRong(" ", fontCss(ro, ctx)) / 100) * s;
+    conTen(ar, "t").textContent = " ".repeat(Math.max(2, Math.ceil(co * 1.3 / wCach)));
+  });
+  const boCuc = new Map(); theoKhung.forEach((kh, tb) => boCuc.set(tb, boCucThan(kh, ctx)));
+  dsDich.forEach(d => {
+    const v = d.kh && boCuc.get(d.kh.tb).get(d.cuoi);
+    if (!v) {   // không tính được (hình nhóm, chữ dọc…): đặt cạnh khung như trước
+      let sh = d.p.parentNode; while (sh && !["sp", "graphicFrame"].includes(sh.localName)) sh = sh.parentNode;
+      ra.push(Object.assign({ text: d.text }, choDatLoa(viTriKhung(sh) || khungTuMau(sh, ctx.ph), daDat, Wd))); return;
+    }
+    const co = Math.round(Math.min(LOA_MAX, Math.max(LOA_MIN, v.s * EMU_PT * 1.25))), khe = co * .15;
+    const x = Math.min(Wd - co, v.x + khe), y = Math.max(0, Math.min(Hd - co, v.top + (v.h - co) / 2));
+    ra.push({ text: d.text, x, y, co }); daDat.push({ x, y });
+  });
+  return { loa: ra, giuCho };
+}
+/* ô chữ "tự co chữ cho vừa khung": tìm tỉ lệ co lớn nhất để chữ vừa khung (như PowerPoint), ghi lại vào bodyPr */
+function vuaKhung(kh, ctx) {
+  const bp = conTen(kh.tb, "bodyPr"), na = conTen(bp, "normAutofit");
+  if (!na || !kh.box.cy || (kh.tb.parentNode && kh.tb.parentNode.localName === "tc")) return;
+  let fs = 1, red = 0, vua = false;   // như PowerPoint: co giãn dòng (tới 20%) trước, rồi mới co chữ
+  for (; fs > .25 && !vua; fs -= .025) for (red of [0, .1, .2]) {
+    Object.assign(kh.b, { fs, red });
+    const k = boCucThan(kh, ctx); if (k.cao <= k.trong * 1.02) { vua = true; break; }
+  }
+  if (vua) fs += .025;
+  fs = Math.max(.25, Math.round(fs * 1000) / 1000); Object.assign(kh.b, { fs, red });
+  if (fs >= 1) na.removeAttribute("fontScale"); else na.setAttribute("fontScale", Math.round(fs * 1000) * 100);
+  if (red) na.setAttribute("lnSpcReduction", Math.round(red * 100000)); else na.removeAttribute("lnSpcReduction");
+}
+/* bề rộng (EMU) và độ cao (lần dòng thường) ước lượng của một phần công thức OMML */
+function rongToan(el, s) {
+  const em = s * EMU_PT, con = t => [...el.childNodes].filter(x => x.nodeType === 1 && x.localName === t)[0] || null;
+  const tong = e => { let w = 0, h = 1; if (e) [...e.childNodes].filter(x => x.nodeType === 1).forEach(x => { const r = rongToan(x, s); w += r.w; h = Math.max(h, r.h); }); return { w, h }; };
+  switch (el.localName) {
+    case "t": { let w = 0; for (const ch of el.textContent) w += doRong(ch, /[A-Za-z]/.test(ch) ? 'italic 100px "Cambria Math", "Times New Roman"' : '100px "Cambria Math", "Times New Roman"') / 100 * em; return { w, h: 1 }; }
+    case "f": { const a = tong(con("num")), b = tong(con("den")); return { w: Math.max(a.w, b.w) * .8 + .2 * em, h: .45 + .6 * (a.h + b.h) }; }
+    case "sSup": case "sSub": case "sSubSup": { const e = tong(con("e")), u = tong(con("sup")), d = tong(con("sub")); return { w: e.w + .65 * Math.max(u.w, d.w), h: Math.max(e.h, 1.15) }; }
+    case "rad": { const e = tong(con("e")); return { w: e.w + .8 * em, h: Math.max(1.1, e.h) }; }
+    case "d": { const e = tong(con("e")); return { w: e.w + .7 * em, h: e.h }; }
+    case "nary": { const e = tong(con("e")), u = tong(con("sup")), d = tong(con("sub")); return { w: e.w + 1.1 * em + .6 * Math.max(u.w, d.w), h: Math.max(1.6, e.h) }; }
+    case "rPr": case "ctrlPr": case "fPr": case "sSupPr": case "sSubPr": case "radPr": case "dPr": case "naryPr": case "deg": return { w: 0, h: 1 };
+    default: return tong(el);
+  }
 }
 
 /* SONG NGỮ VIỆT – ANH CHO GIÁO ÁN — giữ nguyên giáo án cũ, chỉ THÊM tiếng Anh (chữ xanh):
