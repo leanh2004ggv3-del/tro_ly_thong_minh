@@ -4380,7 +4380,7 @@ if (typeof module !== 'undefined') module.exports = window.KHBD5512;
       const [activeTab, setActiveTab] = useState(() => isHdtnFullscreen ? 'HDTN_TEMPLATE_GENERATOR' : 'HOME');
       const tl = useTL();
       useEffect(() => { if (tl) TL.ghi('Xem mục', TL_TEN_MUC[activeTab] || activeTab); }, [activeTab, tl && tl.tenDN]);
-      // Chế độ xem Tổ Trưởng Số: 'GRID' (Lưới 10 công cụ mở toàn màn hình mượt mà, chống treo) hoặc 'IFRAME'
+      // Chế độ xem Tổ Trưởng Số: 'GRID' (Lưới 6 công cụ mở toàn màn hình mượt mà, chống treo) hoặc 'IFRAME'
       const [toTruongViewMode, setToTruongViewMode] = useState('GRID');
 
       // STATE CHO APP THỰC HÀNH 3D & KHO E-LEARNING
@@ -6726,7 +6726,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   activeTab === 'TO_TRUONG' ? 'bg-violet-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
                 }`}
               >
-                🧑‍💼 Tổ Trưởng Số (10)
+                🧑‍💼 Tổ Trưởng Số (6)
               </button>
               <button
                 onClick={() => setActiveTab('HDTN_TEMPLATE_GENERATOR')}
@@ -6888,7 +6888,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Thầy cô cần gì hôm nay?</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                       {[
-                        { tab: 'TO_TRUONG', bieu: '🧑‍💼', ten: 'Tổ Trưởng Số', mo: '10 công cụ cho tổ trưởng', mau: 'from-violet-500 to-fuchsia-500' },
+                        { tab: 'TO_TRUONG', bieu: '🧑‍💼', ten: 'Tổ Trưởng Số', mo: '6 công cụ cho tổ trưởng', mau: 'from-violet-500 to-fuchsia-500' },
                         { tab: 'HDTN_TEMPLATE_GENERATOR', bieu: '🌟', ten: 'Soạn GA theo mẫu', mo: 'HĐTN – HN, đúng mẫu tổ', mau: 'from-emerald-500 to-teal-500' },
                         { tab: 'AI_GENERATOR', bieu: '🤖', ten: 'KHBD 5512 mọi môn', mo: 'Đúng mẫu tổ, tải Word', mau: 'from-cyan-500 to-sky-500' },
                         { tab: 'PPCT_GENERATOR', bieu: '📅', ten: 'Phân phối CT', mo: 'PPCT 7 cột', mau: 'from-blue-500 to-indigo-500' },
@@ -9202,56 +9202,16 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     icon: "cpu"
                   },
                   {
-                    id: "lich-nam",
-                    title: "5. Lịch việc tổ",
-                    desc: "Vòng 12 tháng công việc của tổ chuyên môn; tích đánh dấu việc đã hoàn thành; hỗ trợ xuất lịch nhắc sang Google Calendar.",
-                    color: "#4f46e5",
-                    badge: "Tổ trưởng",
-                    icon: "calendar"
-                  },
-                  {
-                    id: "phan-cong",
-                    title: "6. Phân công tiết",
-                    desc: "Tính toán tiết dạy, tiết giảm định mức từng giáo viên trong tổ; thấy ngay ai thừa, ai thiếu giờ dạy; xuất bảng đề xuất phân công.",
-                    color: "#d97706",
-                    badge: "Tổ trưởng",
-                    icon: "users"
-                  },
-                  {
                     id: "bien-ban",
-                    title: "7. Biên bản họp tổ",
+                    title: "5. Biên bản họp tổ",
                     desc: "Soạn thảo theo khung chuẩn sổ biên bản họp tổ chuyên môn, xem trước khổ A4, kiểm đủ các mục quy định và xuất file Word.",
                     color: "#0d9488",
                     badge: "Hành chính",
                     icon: "file-text"
                   },
                   {
-                    id: "tien-do",
-                    title: "8. Tiến độ chương trình",
-                    desc: "So sánh số tiết đã dạy với số tiết quy định theo tuần; tự động phát hiện lớp chạy chậm; nút bấm +1 cập nhật nhanh tiến độ.",
-                    color: "#0284c7",
-                    badge: "Quản lý",
-                    icon: "trending-up"
-                  },
-                  {
-                    id: "ket-qua-kt",
-                    title: "9. Kết quả kiểm tra",
-                    desc: "Dán bảng điểm học sinh (mã hoá) → tự vẽ biểu đồ phổ điểm, so sánh phổ điểm giữa các lớp, phát hiện câu nhiều học sinh làm sai.",
-                    color: "#db2777",
-                    badge: "Thống kê",
-                    icon: "bar-chart-2"
-                  },
-                  {
-                    id: "ma-tran-de",
-                    title: "10. Kiểm ma trận đề",
-                    desc: "Nhập thông tin câu hỏi → tự kiểm tra tỉ lệ Biết - Hiểu - Vận dụng, tổng điểm 10 và độ bao phủ chủ đề kiến thức theo quy định.",
-                    color: "#7c3aed",
-                    badge: "Khảo thí",
-                    icon: "grid"
-                  },
-                  {
                     id: "nhan-xet",
-                    title: "11. Nhận xét học sinh TT 22",
+                    title: "6. Nhận xét học sinh TT 22",
                     desc: "Bộ môn và lớp chủ nhiệm THCS: tải file điểm (Excel, Word, PDF) hoặc điền điểm → tự tính ĐTB, mức học tập theo TT 22 → lời nhận xét theo phẩm chất, năng lực → xuất Word, Excel.",
                     color: "#0d9488",
                     badge: "Mới",
@@ -9268,7 +9228,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <div className="space-y-2 max-w-2xl">
                           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-semibold border border-violet-400/30">
                             <i data-lucide="shield-check" className="w-3.5 h-3.5 text-violet-300"></i>
-                            Bộ 11 Ứng Dụng Chuyên Biệt Cho Tổ Chuyên Môn
+                            Bộ 6 Ứng Dụng Chuyên Biệt Cho Tổ Chuyên Môn
                           </div>
                           <h2 className="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
                             <i data-lucide="briefcase" className="w-7 h-7 text-violet-400"></i>
@@ -9306,7 +9266,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
-                            Danh Sách 11 Ứng Dụng (Bấm Để Mở Toàn Màn Hình Mượt Mà)
+                            Danh Sách 6 Ứng Dụng (Bấm Để Mở Toàn Màn Hình Mượt Mà)
                           </h3>
                           <span className="text-xs text-slate-500">Chống treo máy · Tối ưu hiệu năng 100%</span>
                         </div>
