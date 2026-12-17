@@ -4380,7 +4380,7 @@ if (typeof module !== 'undefined') module.exports = window.KHBD5512;
       const [activeTab, setActiveTab] = useState(() => isHdtnFullscreen ? 'HDTN_TEMPLATE_GENERATOR' : 'HOME');
       const tl = useTL();
       useEffect(() => { if (tl) TL.ghi('Xem mục', TL_TEN_MUC[activeTab] || activeTab); }, [activeTab, tl && tl.tenDN]);
-      // Chế độ xem Tổ Trưởng Số: 'GRID' (Lưới 6 công cụ mở toàn màn hình mượt mà, chống treo) hoặc 'IFRAME'
+      // Chế độ xem Tổ Trưởng Số: 'GRID' (Lưới 7 công cụ mở toàn màn hình mượt mà, chống treo) hoặc 'IFRAME'
       const [toTruongViewMode, setToTruongViewMode] = useState('GRID');
 
       // STATE CHO APP THỰC HÀNH 3D & KHO E-LEARNING
@@ -6726,7 +6726,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                   activeTab === 'TO_TRUONG' ? 'bg-violet-600 text-white font-bold' : 'bg-white text-slate-700 border border-slate-200'
                 }`}
               >
-                🧑‍💼 Tổ Trưởng Số (6)
+                🧑‍💼 Tổ Trưởng Số (7)
               </button>
               <button
                 onClick={() => setActiveTab('HDTN_TEMPLATE_GENERATOR')}
@@ -6888,7 +6888,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Thầy cô cần gì hôm nay?</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                       {[
-                        { tab: 'TO_TRUONG', bieu: '🧑‍💼', ten: 'Tổ Trưởng Số', mo: '6 công cụ cho tổ trưởng', mau: 'from-violet-500 to-fuchsia-500' },
+                        { tab: 'TO_TRUONG', bieu: '🧑‍💼', ten: 'Tổ Trưởng Số', mo: '7 công cụ cho tổ trưởng', mau: 'from-violet-500 to-fuchsia-500' },
                         { tab: 'HDTN_TEMPLATE_GENERATOR', bieu: '🌟', ten: 'Soạn GA theo mẫu', mo: 'HĐTN – HN, đúng mẫu tổ', mau: 'from-emerald-500 to-teal-500' },
                         { tab: 'AI_GENERATOR', bieu: '🤖', ten: 'KHBD 5512 mọi môn', mo: 'Đúng mẫu tổ, tải Word', mau: 'from-cyan-500 to-sky-500' },
                         { tab: 'PPCT_GENERATOR', bieu: '📅', ten: 'Phân phối CT', mo: 'PPCT 7 cột', mau: 'from-blue-500 to-indigo-500' },
@@ -9216,6 +9216,14 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                     color: "#0d9488",
                     badge: "Mới",
                     icon: "clipboard-list"
+                  },
+                  {
+                    id: "ngan-hang",
+                    title: "7. Ngân hàng câu hỏi CV 7991",
+                    desc: "Mọi môn: tải YCCĐ, SGK, giáo án (Word/PDF/Excel/ảnh) → AI soạn câu 4 dạng × Biết – Hiểu – Vận dụng, bám từng phần của bài → kiểm lại mức độ → xuất Word (công thức Equation), PDF, Excel và trộn đề thử.",
+                    color: "#0ea5e9",
+                    badge: "Mới",
+                    icon: "library"
                   }
                 ];
 
@@ -9228,7 +9236,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <div className="space-y-2 max-w-2xl">
                           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-semibold border border-violet-400/30">
                             <i data-lucide="shield-check" className="w-3.5 h-3.5 text-violet-300"></i>
-                            Bộ 6 Ứng Dụng Chuyên Biệt Cho Tổ Chuyên Môn
+                            Bộ 7 Ứng Dụng Chuyên Biệt Cho Tổ Chuyên Môn
                           </div>
                           <h2 className="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
                             <i data-lucide="briefcase" className="w-7 h-7 text-violet-400"></i>
@@ -9266,7 +9274,7 @@ Yêu cầu: đáp án chính xác, không trùng ý giữa các câu, phương �
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
-                            Danh Sách 6 Ứng Dụng (Bấm Để Mở Toàn Màn Hình Mượt Mà)
+                            Danh Sách 7 Ứng Dụng (Bấm Để Mở Toàn Màn Hình Mượt Mà)
                           </h3>
                           <span className="text-xs text-slate-500">Chống treo máy · Tối ưu hiệu năng 100%</span>
                         </div>
