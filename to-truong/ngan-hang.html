@@ -176,6 +176,11 @@ table.sl tfoot td{background:#f8fafc;font-weight:700}
 .nut-mini:disabled{opacity:.5;cursor:wait}
 .xem-ct{margin-top:6px;background:#fff;border:1.5px dashed #c4b5fd;border-radius:12px;padding:6px 12px;font-family:"Times New Roman",Times,serif;font-size:16.5px;line-height:1.8;color:#111}
 .xem-ct:empty{display:none}
+.hinh-o{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;background:#fff;border:1.5px solid #bae6fd;border-radius:12px;padding:8px 10px}
+.hinh-o.trong{background:#f0f9ff;border-style:dashed;align-items:center}
+.hinh-ve svg{max-width:300px;height:auto;display:block}
+.hinh-nut{display:flex;flex-direction:column;gap:5px;align-items:flex-start;font-size:13px}
+@media (max-width:640px){.hinh-ve svg{max-width:100%}}
 .xem-nhan{font:700 11.5px var(--font);color:#6d28d9}
 .canh-cau{margin-top:6px;display:flex;flex-direction:column;gap:3px}
 .canh-cau div{font-size:12.5px;border-radius:8px;padding:3px 8px}
@@ -293,7 +298,7 @@ details.hop summary{cursor:pointer;font-weight:700;font-size:14.5px}
 </section>
 
 <section class="the" id="b4">
-  <div class="buoc"><span class="so">4</span><b>Soạn câu hỏi vào ngân hàng</b><span class="nhan n-tt" id="demCau">0 câu</span><span class="phai"><button class="nut xanh nut-ai" id="bSoanHet">✨ Gemini soạn các câu còn thiếu</button><button class="nut phu nho nut-ai" id="bDung" hidden>⏹ Dừng</button></span></div>
+  <div class="buoc"><span class="so">4</span><b>Soạn câu hỏi vào ngân hàng</b><span class="nhan n-tt" id="demCau">0 câu</span><span class="phai"><button class="nut xanh nut-ai" id="bSoanHet">✨ Gemini soạn các câu còn thiếu</button><button class="nut phu nho nut-ai" id="bVeHinh" hidden title="Gemini vẽ hình cho các câu Toán, KHTN cần hình mà chưa có, và vẽ lại hình chưa khớp đề">📐 Vẽ hình còn thiếu</button><button class="nut phu nho nut-ai" id="bDung" hidden>⏹ Dừng</button></span></div>
   <div class="khoa-ai nho2" style="margin:-4px 0 8px"></div>
   <div class="tien-trinh" id="tienTrinh" hidden><i></i></div>
   <div id="nhatKy"></div>
@@ -931,6 +936,367 @@ const DX = (() => {
   return { chu, P, taoDocx, xemHtml, docXml, cm };
 })();
 
+/* Hình vẽ cho câu hỏi (Toán, Vật lí, KHTN…): Gemini ghi TOẠ ĐỘ dạng JSON → app tự vẽ SVG (xem trước) và PNG (Word).
+   App tự kiểm hình có khớp giả thiết của ĐỀ không (vuông góc, song song, trung điểm, bằng nhau, số đo góc, tỉ lệ độ dài, đồ thị đúng hàm số).
+   Không dùng eval: biểu thức hàm số đọc bằng bộ phân tích riêng. */
+const HV = (() => {
+  const N = "[A-Z]'?";                       // tên điểm: A, B', …
+  const GOC_SAI = 2.5, TL_SAI = 0.04;        // sai số cho phép: 2,5° và 4 %
+
+  /* ---------- biểu thức an toàn ---------- */
+  const HAM = { sqrt: Math.sqrt, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log, exp: Math.exp };
+  function bieuThuc(src) {
+    const s = String(src).replace(/Math\./g, "").replace(/\*\*/g, "^").replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/\s+/g, "");
+    const tok = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/[0-9.]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const v = parseFloat(s.slice(i, j)); if (!isFinite(v)) throw new Error("số"); tok.push({ t: "n", v }); i = j; continue; }
+      if (/[a-zA-Z]/.test(c)) {
+        let j = i; while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+        let w = s.slice(i, j).toLowerCase();
+        while (w) {   // «2xsqrt» → x, sqrt ; «pix» → pi, x
+          const k = Object.keys(HAM).concat(["pi", "x", "e"]).sort((a, b) => b.length - a.length).find(n => w.startsWith(n));
+          if (!k) throw new Error("tên lạ " + w);
+          tok.push({ t: "id", v: k }); w = w.slice(k.length);
+        }
+        i = j; continue;
+      }
+      if ("+-*/^()".includes(c)) { tok.push({ t: c }); i++; continue; }
+      throw new Error("kí tự lạ " + c);
+    }
+    let p = 0;
+    const xem = () => tok[p], an = t => { if (tok[p] && tok[p].t === t) { p++; return true; } return false; };
+    function bt() { let f = hang(); for (;;) { if (an("+")) { const a = f, b = hang(); f = x => a(x) + b(x); } else if (an("-")) { const a = f, b = hang(); f = x => a(x) - b(x); } else return f; } }
+    function hang() {
+      let f = mot();
+      for (;;) {
+        if (an("*")) { const a = f, b = mot(); f = x => a(x) * b(x); }
+        else if (an("/")) { const a = f, b = mot(); f = x => a(x) / b(x); }
+        else if (xem() && (xem().t === "n" || xem().t === "id" || xem().t === "(")) { const a = f, b = mu(); f = x => a(x) * b(x); }   // 2x, 3(x+1)
+        else return f;
+      }
+    }
+    function mot() { if (an("-")) { const a = mot(); return x => -a(x); } if (an("+")) return mot(); return mu(); }
+    function mu() { const a = goc(); if (an("^")) { const b = mot(); return x => Math.pow(a(x), b(x)); } return a; }
+    function goc() {
+      const t = tok[p++]; if (!t) throw new Error("thiếu");
+      if (t.t === "n") return () => t.v;
+      if (t.t === "(") { const a = bt(); if (!an(")")) throw new Error("ngoặc"); return a; }
+      if (t.t === "id") {
+        if (t.v === "x") return x => x;
+        if (t.v === "pi") return () => Math.PI;
+        if (t.v === "e") return () => Math.E;
+        const h = HAM[t.v]; let a;
+        if (an("(")) { a = bt(); if (!an(")")) throw new Error("ngoặc"); } else a = mu();
+        return x => h(a(x));
+      }
+      throw new Error("cú pháp");
+    }
+    const f = bt(); if (p !== tok.length) throw new Error("thừa");
+    return f;
+  }
+  /* LaTeX (vế phải của y = …) → biểu thức */
+  function tuLatex(t) {
+    t = String(t).replace(/\\left|\\right/g, "").replace(/\\[dt]frac/g, "\\frac").replace(/\{,\}/g, ".").replace(/(\d),(\d)/g, "$1.$2");
+    for (let v = 0; v < 12; v++) {
+      const t2 = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))").replace(/\\sqrt\{([^{}]*)\}/g, "sqrt($1)").replace(/\^\{([^{}]*)\}/g, "^($1)");
+      if (t2 === t) break; t = t2;
+    }
+    t = t.replace(/\\cdot|\\times/g, "*").replace(/\\pi/g, "pi").replace(/\\,|\\;|\\!/g, "").replace(/[{}]/g, m => m === "{" ? "(" : ")");
+    if (/\\/.test(t)) throw new Error("lệnh lạ");
+    return bieuThuc(t);
+  }
+
+  /* ---------- chuẩn hoá dữ liệu hình ---------- */
+  const soOk = v => typeof v === "number" && isFinite(v);
+  function chuan(h) {
+    if (!h || typeof h !== "object") return null;
+    const o = { o: h.o === "hdc" ? "hdc" : "de", diem: {} };
+    Object.entries(h.diem || {}).forEach(([k, v]) => { const t = String(k).trim(); if (/^[A-Za-z][A-Za-z0-9'_]{0,3}$/.test(t) && Array.isArray(v) && soOk(+v[0]) && soOk(+v[1])) o.diem[t] = [+v[0], +v[1]]; });
+    const ds = k => (Array.isArray(h[k]) ? h[k] : []).map(x => Array.isArray(x) ? x.map(String).join("") : String(x || "").trim()).filter(Boolean);
+    ["doan", "net", "duong", "mui", "vuong", "an", "dk"].forEach(k => { o[k] = ds(k); });
+    o.tron = (Array.isArray(h.tron) ? h.tron : []).filter(c => c && c.tam).map(c => ({ tam: String(c.tam), r: soOk(+c.r) ? +c.r : null, qua: c.qua ? String(c.qua) : null }));
+    o.goc = (Array.isArray(h.goc) ? h.goc : []).map(g => typeof g === "string" ? { g, nhan: "" } : { g: String(g.g || ""), nhan: String(g.nhan || "") }).filter(g => g.g);
+    o.ke = (Array.isArray(h.ke) ? h.ke : []).map(g => (Array.isArray(g) ? g : [g]).map(String)).filter(g => g.length);
+    o.nhan = {}; Object.entries(h.nhan && typeof h.nhan === "object" ? h.nhan : {}).forEach(([k, v]) => { o.nhan[String(k)] = String(v); });
+    if (h.truc && Array.isArray(h.truc.x) && Array.isArray(h.truc.y)) o.truc = { x: [+h.truc.x[0], +h.truc.x[1]], y: [+h.truc.y[0], +h.truc.y[1]] };
+    o.ham = (Array.isArray(h.ham) ? h.ham : []).filter(f => f && f.f).map(f => ({ f: String(f.f), tu: soOk(+f.tu) ? +f.tu : null, den: soOk(+f.den) ? +f.den : null, ten: f.ten ? String(f.ten) : "" }));
+    if (h.ten) o.ten = String(h.ten).slice(0, 30);
+    if (o.truc && !o.diem.O) o.diem.O = [0, 0];
+    if (!Object.keys(o.diem).length && !o.ham.length) return null;
+    return o;
+  }
+  /* «AB» → ["A","B"] theo tên điểm có trong hình (tên dài thử trước) */
+  function tach(s, ten) {
+    const ds = Object.keys(ten).sort((a, b) => b.length - a.length), ra = []; let t = String(s).replace(/[\s\-–,;]/g, "");
+    while (t) { const k = ds.find(n => t.startsWith(n)); if (!k) return null; ra.push(k); t = t.slice(k.length); }
+    return ra;
+  }
+
+  /* ---------- hình học ---------- */
+  const tru = (a, b) => [a[0] - b[0], a[1] - b[1]], dai = v => Math.hypot(v[0], v[1]);
+  const kc = (a, b) => dai(tru(a, b));
+  const doGoc = (A, B, C) => { const u = tru(A, B), v = tru(C, B), c = (u[0] * v[0] + u[1] * v[1]) / (dai(u) * dai(v) || 1); return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; };
+  const gocHai = (A, B, C, D) => { const u = tru(B, A), v = tru(D, C); let g = Math.abs(Math.atan2(u[1], u[0]) - Math.atan2(v[1], v[0])) * 180 / Math.PI % 180; return Math.min(g, 180 - g); };   // 0 = song song, 90 = vuông góc
+  const chieu = (A, B, C) => { const v = tru(C, B), t = ((A[0] - B[0]) * v[0] + (A[1] - B[1]) * v[1]) / ((v[0] * v[0] + v[1] * v[1]) || 1); return [B[0] + v[0] * t, B[1] + v[1] * t]; };
+  const coDo = h => { const p = Object.values(h.diem); if (p.length < 2) return 1; const xs = p.map(v => v[0]), ys = p.map(v => v[1]); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1; };
+  const lam = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+
+  /* ---------- đọc giả thiết từ câu hỏi ---------- */
+  function phang(t) {
+    return String(t || "").replace(/\\widehat\s*\{\s*([^{}]*)\}/g, " góc $1 ").replace(/\\(?:hat|angle)\s*\{?\s*([A-Z']*)\}?/g, " góc $1 ")
+      .replace(/\^\s*\{?\s*\\circ\s*\}?|\\degree/g, "°").replace(/\\perp/g, " ⊥ ").replace(/\\parallel|\/\//g, " ∥ ").replace(/\\(?:Delta|triangle)\s*/g, " tam giác ")
+      .replace(/\\in\b/g, " ∈ ").replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, " $1 ").replace(/\\[,;!]/g, " ").replace(/\$/g, " ").replace(/[{}]/g, "")
+      .replace(/(\d),(\d)/g, "$1.$2").replace(/\s+/g, " ");
+  }
+  const tenNhom = s => s.match(/[A-Z]'?/g) || [];
+  function tuDe(txt) {
+    const t = phang(txt), dk = [], ten = new Set(), them = (...a) => a.forEach(x => ten.add(x));
+    const re = (s, f) => { const r = new RegExp(s.replace(/N/g, N), "g"); let m; while ((m = r.exec(t))) f(m); };
+    const tg = [];
+    re("(?:tam giác|Δ)\\s*(?:đều\\s+|vuông\\s+|cân\\s+)?((?:N){3})(?![A-Z])", m => { const g = tenNhom(m[1]); tg.push(g); them(...g); });
+    re("tam giác\\s+((?:N){3})\\s+vuông(\\s+cân)?\\s+tại\\s+(N)", m => { const g = tenNhom(m[1]), a = m[3], o = g.filter(x => x !== a); if (o.length === 2) { dk.push(`vuong ${o[0]}${a}${o[1]}`); if (m[2]) dk.push(`bang ${a}${o[0]}=${a}${o[1]}`); } });
+    re("tam giác\\s+((?:N){3})\\s+cân\\s+tại\\s+(N)", m => { const g = tenNhom(m[1]), a = m[2], o = g.filter(x => x !== a); if (o.length === 2) dk.push(`bang ${a}${o[0]}=${a}${o[1]}`); });
+    re("tam giác\\s+(?:đều\\s+((?:N){3})|((?:N){3})\\s+đều)", m => { const g = tenNhom(m[1] || m[2]); dk.push(`bang ${g[0]}${g[1]}=${g[1]}${g[2]}=${g[2]}${g[0]}`); });
+    re("(N)\\s+là\\s+trung điểm\\s+(?:của\\s+)?(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+)?((?:N){2})(?![A-Z])", m => { them(m[1], ...tenNhom(m[2])); dk.push(`trungdiem ${m[1]} ${m[2]}`); });
+    re("trung điểm\\s+(N)\\s+của\\s+(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+)?((?:N){2})(?![A-Z])", m => { them(m[1], ...tenNhom(m[2])); dk.push(`trungdiem ${m[1]} ${m[2]}`); });
+    re("((?:N)(?:\\s*(?:,|và)\\s*N)+)\\s+lần lượt là\\s+trung điểm\\s+(?:của\\s+)?(?:các\\s+)?(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+)?((?:N){2}(?:\\s*(?:,|và)\\s*(?:N){2})+)", m => {
+      const a = tenNhom(m[1]), b = m[2].split(/\s*(?:,|và)\s*/); a.forEach((x, i) => { if (b[i]) { them(x, ...tenNhom(b[i])); dk.push(`trungdiem ${x} ${b[i]}`); } });
+    });
+    re("đường cao\\s+((?:N){2})(?![A-Z])", m => { const [a, h] = tenNhom(m[1]); them(a, h); const g = tg.find(x => x.includes(a)); if (g) { const o = g.filter(x => x !== a).join(""); dk.push(`vuonggoc ${a}${h} ${o}`, `thuoc ${h} ${o}`); } });
+    re("((?:N){2})(?![A-Z])\\s*(?:vuông góc với|⊥)\\s*((?:N){2})(?![A-Z])", m => { them(...tenNhom(m[1]), ...tenNhom(m[2])); dk.push(`vuonggoc ${m[1]} ${m[2]}`); });
+    re("((?:N){2})(?![A-Z])\\s*(?:song song với|∥)\\s*((?:N){2})(?![A-Z])", m => { them(...tenNhom(m[1]), ...tenNhom(m[2])); dk.push(`songsong ${m[1]} ${m[2]}`); });
+    re("(N)\\s*(?:thuộc|∈|nằm trên)\\s*(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+|đường thẳng\\s+)?((?:N){2})(?![A-Z(])", m => { them(m[1], ...tenNhom(m[2])); dk.push(`thuoc ${m[1]} ${m[2]}`); });
+    re("góc\\s*((?:N){3})\\s*(?:=|bằng)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:°|độ)", m => { them(...tenNhom(m[1])); dk.push(`goc ${m[1]}=${m[2]}`); });
+    re("góc\\s*(N)(?![A-Z])\\s*(?:=|bằng)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:°|độ)", m => { const g = tg.find(x => x.includes(m[1])); if (g) { const o = g.filter(x => x !== m[1]); dk.push(`goc ${o[0]}${m[1]}${o[1]}=${m[2]}`); } });
+    re("(?<![A-Z'])((?:N){2})(?![A-Z])\\s*=\\s*(\\d+(?:\\.\\d+)?)\\s*(?:cm|mm|dm|km|m)?(?![0-9])", m => { them(...tenNhom(m[1])); dk.push(`dodai ${m[1]}=${m[2]}`); });
+    re("hình chữ nhật\\s+((?:N){4})(?![A-Z])", m => { const g = tenNhom(m[1]); them(...g); for (let i = 0; i < 4; i++) dk.push(`vuong ${g[(i + 3) % 4]}${g[i]}${g[(i + 1) % 4]}`); });
+    re("hình vuông\\s+((?:N){4})(?![A-Z])", m => { const g = tenNhom(m[1]); them(...g); for (let i = 0; i < 4; i++) dk.push(`vuong ${g[(i + 3) % 4]}${g[i]}${g[(i + 1) % 4]}`); dk.push(`bang ${g[0]}${g[1]}=${g[1]}${g[2]}=${g[2]}${g[3]}=${g[3]}${g[0]}`); });
+    re("hình bình hành\\s+((?:N){4})(?![A-Z])", m => { const g = tenNhom(m[1]); them(...g); dk.push(`songsong ${g[0]}${g[1]} ${g[2]}${g[3]}`, `songsong ${g[0]}${g[3]} ${g[1]}${g[2]}`); });
+    re("hình thoi\\s+((?:N){4})(?![A-Z])", m => { const g = tenNhom(m[1]); them(...g); dk.push(`bang ${g[0]}${g[1]}=${g[1]}${g[2]}=${g[2]}${g[3]}=${g[3]}${g[0]}`); });
+    re("(?:tứ giác|hình thang)\\s+((?:N){4})(?![A-Z])", m => them(...tenNhom(m[1])));
+    re("đường tròn\\s*\\(\\s*(N)\\s*(?:;\\s*(\\d+(?:\\.\\d+)?))?", m => { them(m[1]); dk.push(`cotron ${m[1]}${m[2] ? "=" + m[2] : ""}`); });
+    { const tr = dk.find(x => /^cotron/.test(x)); if (tr) { const o = tr.split(/[\s=]+/)[1]; re("dây(?:\\s+cung)?\\s+((?:N){2})(?![A-Z])", m => tenNhom(m[1]).forEach(x => { them(x); dk.push(`tren ${x} ${o}`); })); } }
+    re("((?:N){3,4})(?![A-Z])\\s+nội tiếp\\s+(?:trong\\s+)?đường tròn\\s*\\(\\s*(N)", m => tenNhom(m[1]).forEach(x => dk.push(`tren ${x} ${m[2]}`)));
+    re("(?:điểm|đỉnh)\\s+(N)(?![A-Za-zÀ-ỹ])", m => them(m[1]));
+    re("(?:đoạn(?:\\s+thẳng)?|cạnh|tia|đường thẳng)\\s+((?:N){2})(?![A-Z])", m => them(...tenNhom(m[1])));
+    // hàm số y = … / f(x) = …
+    const ham = [];
+    (typeof CT !== "undefined" ? CT.tach(txt) : []).forEach(p => { if (p.t !== "ct") return; const m = p.src.match(/^\s*(?:y|[fgh]\s*\(\s*x\s*\))\s*=\s*([^=]+)$/); if (!m) return; try { ham.push({ src: m[1].trim(), f: tuLatex(m[1]) }); } catch (e) { /* có tham số m, a… → bỏ qua */ } });
+    return { dk: [...new Set(dk)], ten: [...ten], ham };
+  }
+
+  /* ---------- kiểm một điều kiện ---------- */
+  function kiemDk(h, s, tu) {
+    const p = n => h.diem[n], sai = [];
+    const m = String(s).trim().match(/^(\S+)\s+(.+)$/); if (!m) return [];
+    const loai = m[1].toLowerCase(), con = m[2].trim();
+    const doanCua = x => { const g = tach(x, h.diem); return g && g.length === 2 ? g : null; };
+    const nguon = tu ? "đề cho " : "";
+    if (loai === "vuong" || loai === "goc") {
+      const [ten, so] = con.split("="), g = tach(ten, h.diem); if (!g || g.length !== 3) return [`thiếu điểm để vẽ góc ${ten}`];
+      const muon = loai === "vuong" ? 90 : parseFloat(so), co = doGoc(p(g[0]), p(g[1]), p(g[2]));
+      if (Math.abs(co - muon) > GOC_SAI) sai.push(`${nguon}góc ${g.join("")} = ${lam(muon)}° nhưng hình vẽ đo được ${lam(co)}°`);
+    } else if (loai === "bang") {
+      const ds = con.split("=").map(doanCua); if (ds.some(x => !x)) return [`thiếu điểm của đoạn trong «${con}»`];
+      const l = ds.map(d => kc(p(d[0]), p(d[1]))), tb = l.reduce((a, b) => a + b, 0) / l.length;
+      if (l.some(v => Math.abs(v - tb) > TL_SAI * tb)) sai.push(`${nguon}${con.replace(/=/g, " = ")} nhưng hình vẽ dài ${l.map(lam).join(" / ")}`);
+    } else if (loai === "trungdiem") {
+      const [a, b] = con.split(/\s+/), d = doanCua(b || ""); if (!p(a) || !d) return [`thiếu điểm của trung điểm ${a} ${b}`];
+      const g = [(p(d[0])[0] + p(d[1])[0]) / 2, (p(d[0])[1] + p(d[1])[1]) / 2];
+      if (kc(g, p(a)) > TL_SAI * coDo(h)) sai.push(`${nguon}${a} là trung điểm ${d.join("")} nhưng hình vẽ lệch`);
+    } else if (loai === "thuoc") {
+      const [a, b] = con.split(/\s+/), d = doanCua(b || ""); if (!p(a) || !d) return [`thiếu điểm ${a} hoặc đoạn ${b}`];
+      if (kc(chieu(p(a), p(d[0]), p(d[1])), p(a)) > TL_SAI * coDo(h)) sai.push(`${nguon}${a} thuộc ${d.join("")} nhưng hình vẽ ${a} nằm ngoài đường thẳng ${d.join("")}`);
+    } else if (loai === "songsong" || loai === "vuonggoc") {
+      const [a, b] = con.split(/\s+/).map(doanCua); if (!a || !b) return [`thiếu điểm của «${con}»`];
+      const g = gocHai(p(a[0]), p(a[1]), p(b[0]), p(b[1])), muon = loai === "songsong" ? 0 : 90;
+      if (Math.abs(g - muon) > GOC_SAI) sai.push(`${nguon}${a.join("")} ${loai === "songsong" ? "∥" : "⊥"} ${b.join("")} nhưng hình vẽ tạo góc ${lam(g)}°`);
+    } else if (loai === "tren") {
+      const [a, o] = con.split(/\s+/), c = h.tron.find(t => t.tam === o); if (!p(a) || !c || !p(o)) return [`thiếu điểm ${a} hoặc đường tròn (${o})`];
+      const r = bk(h, c); if (Math.abs(kc(p(a), p(o)) - r) > TL_SAI * r) sai.push(`${nguon}${a} nằm trên đường tròn (${o}) nhưng hình vẽ lệch`);
+    } else if (loai === "cotron") {
+      const o = con.split("=")[0].trim(); if (!h.tron.some(t => t.tam === o)) sai.push(`${nguon}đường tròn (${o}) nhưng hình chưa vẽ đường tròn này`);
+    }
+    return sai;
+  }
+  const bk = (h, c) => c.r != null ? c.r : c.qua && h.diem[c.qua] && h.diem[c.tam] ? kc(h.diem[c.qua], h.diem[c.tam]) : 1;
+
+  /* ---------- kiểm cả hình so với câu hỏi ---------- */
+  function kiem(h, txt) {
+    if (!h) return { loi: [], dk: [] };
+    const loi = [], de = tuDe(txt || "");
+    // điểm, đoạn khai trong hình phải có toạ độ
+    const thieu = new Set();
+    ["doan", "net", "duong", "mui"].forEach(k => h[k].forEach(x => { const g = tach(x, h.diem); if (!g || g.length !== 2) thieu.add(x); }));
+    if (thieu.size) loi.push(`hình nhắc ${[...thieu].join(", ")} nhưng thiếu toạ độ điểm`);
+    const khongCo = de.ten.filter(n => !h.diem[n]);
+    if (khongCo.length) loi.push(`câu hỏi có điểm ${khongCo.join(", ")} nhưng hình chưa có`);
+    // giả thiết của đề + điều kiện Gemini tự khai
+    de.dk.filter(s => !/^dodai/.test(s)).forEach(s => kiemDk(h, s, true).forEach(x => loi.push(x)));
+    h.dk.forEach(s => kiemDk(h, s, false).forEach(x => loi.push(x)));
+    // tỉ lệ độ dài theo số liệu đề
+    const dd = de.dk.filter(s => /^dodai/.test(s)).map(s => { const m = s.match(/^dodai\s+(\S+)=(\S+)$/), g = m && tach(m[1], h.diem); return g && g.length === 2 ? { ten: m[1], so: parseFloat(m[2]), ve: kc(h.diem[g[0]], h.diem[g[1]]) } : null; }).filter(Boolean);
+    if (dd.length >= 2) {
+      const k = dd.map(x => x.ve / x.so).sort((a, b) => a - b), giua = k[Math.floor(k.length / 2)];
+      const lech = dd.filter(x => Math.abs(x.ve / x.so - giua) > TL_SAI * 1.5 * giua);
+      if (lech.length) loi.push(`độ dài ${dd.map(x => x.ten + " = " + lam(x.so)).join(", ")} chưa đúng tỉ lệ trên hình${dd.length > 2 ? " (" + lech.map(x => x.ten).join(", ") + " lệch)" : ""}`);
+    }
+    // nhãn độ dài ghi trên hình phải trùng số liệu đề
+    dd.forEach(x => { const n = h.nhan[x.ten] || h.nhan[x.ten.split("").reverse().join("")]; const v = n && parseFloat(n.replace(",", ".")); if (v && Math.abs(v - x.so) > 1e-6) loi.push(`hình ghi ${x.ten} = ${n} nhưng đề cho ${x.ten} = ${lam(x.so)}`); });
+    // đồ thị: đúng hàm số của đề
+    if (de.ham.length && (h.ham.length || h.truc)) {
+      const fs = h.ham.map(f => { try { return bieuThuc(f.f); } catch (e) { return null; } });
+      de.ham.forEach(g => {
+        const khop = fs.some(f => f && [-2, -1, -0.5, 0.5, 1, 2, 3].every(x => { const a = g.f(x), b = f(x); return !isFinite(a) || !isFinite(b) ? !isFinite(a) === !isFinite(b) : Math.abs(a - b) <= 1e-6 + 1e-6 * Math.abs(a); }));
+        if (!khop) loi.push(`đề cho hàm số y = ${g.src} nhưng hình chưa vẽ đúng đồ thị hàm này`);
+      });
+    }
+    h.ham.forEach(f => { try { bieuThuc(f.f); } catch (e) { loi.push(`biểu thức đồ thị «${f.f}» viết chưa đúng`); } });
+    return { loi: [...new Set(loi)], dk: de.dk };
+  }
+
+  /* app tự chỉnh điểm phụ thuộc: trung điểm, chân đường vuông góc (đỡ một lần gọi Gemini) */
+  function tuChinh(h, txt) {
+    if (!h) return 0;
+    const de = tuDe(txt || ""), dk = de.dk.concat(h.dk); let n = 0;
+    const goc = new Set(); dk.forEach(s => { const m = s.match(/^(?:trungdiem|thuoc)\s+(\S+)/); if (m) goc.add(m[1]); });
+    dk.forEach(s => {
+      let m = s.match(/^trungdiem\s+(\S+)\s+(\S+)$/);
+      if (m) { const d = tach(m[2], h.diem); if (h.diem[m[1]] && d && d.length === 2 && !d.includes(m[1])) { const g = [(h.diem[d[0]][0] + h.diem[d[1]][0]) / 2, (h.diem[d[0]][1] + h.diem[d[1]][1]) / 2]; if (kc(g, h.diem[m[1]]) > 1e-9) { h.diem[m[1]] = g; n++; } } return; }
+      m = s.match(/^vuonggoc\s+(\S+)\s+(\S+)$/);
+      if (m) {
+        const a = tach(m[1], h.diem), b = tach(m[2], h.diem); if (!a || !b || a.length !== 2 || b.length !== 2) return;
+        const chan = a.find(x => dk.includes(`thuoc ${x} ${m[2]}`) || dk.includes(`thuoc ${x} ${b[1]}${b[0]}`)); if (!chan || b.includes(chan)) return;
+        const dinh = a.find(x => x !== chan), g = chieu(h.diem[dinh], h.diem[b[0]], h.diem[b[1]]);
+        if (kc(g, h.diem[chan]) > 1e-9) { h.diem[chan] = g; n++; }
+      }
+    });
+    return n;
+  }
+
+  /* ---------- vẽ SVG ---------- */
+  const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const f1 = v => (Math.round(v * 10) / 10).toString();
+  function svg(h, opt) {
+    opt = opt || {};
+    const W0 = opt.rong || 320, HMAX = opt.cao || 260, M = 42;
+    const diem = h.diem, ds = Object.values(diem);
+    let xs = ds.map(v => v[0]), ys = ds.map(v => v[1]);
+    h.tron.forEach(c => { const o = diem[c.tam]; if (o) { const r = bk(h, c); xs.push(o[0] - r, o[0] + r); ys.push(o[1] - r, o[1] + r); } });
+    const fs = h.ham.map(f => { try { return bieuThuc(f.f); } catch (er) { return null; } });
+    if (h.truc) { xs.push(...h.truc.x); ys.push(...h.truc.y); }
+    else h.ham.forEach((f, i) => { if (!fs[i]) return; const a = f.tu ?? -3, b = f.den ?? 3; for (let k = 0; k <= 40; k++) { const x = a + (b - a) * k / 40, y = fs[i](x); if (isFinite(y)) { xs.push(x); ys.push(y); } } });
+    if (!xs.length) { xs = [0, 1]; ys = [0, 1]; }
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1; } if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; }
+    const k = Math.min((W0 - 2 * M) / (x1 - x0), (HMAX - 2 * M) / (y1 - y0));
+    const W = Math.round((x1 - x0) * k + 2 * M), H = Math.round((y1 - y0) * k + 2 * M) + (h.ten ? 20 : 0);
+    const X = x => M + (x - x0) * k, Y = y => M + (y1 - y) * k, S = p => [X(p[0]), Y(p[1])];
+    const net = [], chu = [], dau = [];
+    const NET = `stroke="#000" stroke-width="1.6" fill="none" stroke-linecap="round"`;
+    // hệ trục
+    if (h.truc) {
+      const [a, b] = h.truc.x, [c, d] = h.truc.y, o = S([0, 0]);
+      for (let i = Math.ceil(a); i <= Math.floor(b); i++) if (i && b - a <= 20) { net.push(`<line x1="${f1(X(i))}" y1="${f1(o[1] - 3)}" x2="${f1(X(i))}" y2="${f1(o[1] + 3)}" stroke="#000" stroke-width="1"/>`); chu.push(`<text x="${f1(X(i))}" y="${f1(o[1] + 15)}" font-size="11" text-anchor="middle">${i}</text>`); }
+      for (let i = Math.ceil(c); i <= Math.floor(d); i++) if (i && d - c <= 20) { net.push(`<line x1="${f1(o[0] - 3)}" y1="${f1(Y(i))}" x2="${f1(o[0] + 3)}" y2="${f1(Y(i))}" stroke="#000" stroke-width="1"/>`); chu.push(`<text x="${f1(o[0] - 6)}" y="${f1(Y(i) + 4)}" font-size="11" text-anchor="end">${i}</text>`); }
+      net.push(`<line x1="${f1(X(a) - 8)}" y1="${f1(o[1])}" x2="${f1(X(b) + 12)}" y2="${f1(o[1])}" stroke="#000" stroke-width="1.1" marker-end="url(#mt)"/>`, `<line x1="${f1(o[0])}" y1="${f1(Y(c) + 8)}" x2="${f1(o[0])}" y2="${f1(Y(d) - 12)}" stroke="#000" stroke-width="1.1" marker-end="url(#mt)"/>`);
+      chu.push(`<text x="${f1(X(b) + 12)}" y="${f1(o[1] + 16)}" font-size="15" font-style="italic" text-anchor="middle">x</text>`, `<text x="${f1(o[0] - 10)}" y="${f1(Y(d) - 8)}" font-size="15" font-style="italic" text-anchor="middle">y</text>`, `<text x="${f1(o[0] - 9)}" y="${f1(o[1] + 15)}" font-size="14" font-style="italic" text-anchor="middle">O</text>`);
+    }
+    // đường tròn
+    h.tron.forEach(c => { const o = diem[c.tam]; if (o) { const p = S(o); net.push(`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(bk(h, c) * k)}" ${NET}/>`); } });
+    // đường thẳng kéo dài
+    const ke = {};   // láng giềng để đặt tên điểm
+    const noi = (a, b) => { (ke[a] = ke[a] || []).push(b); (ke[b] = ke[b] || []).push(a); };
+    h.duong.forEach(x => { const g = tach(x, diem); if (!g || g.length !== 2) return; const A = S(diem[g[0]]), B = S(diem[g[1]]), v = tru(B, A), l = dai(v) || 1, u = [v[0] / l, v[1] / l], t = 1.5 * Math.max(W, H); net.push(`<line x1="${f1(A[0] - u[0] * t)}" y1="${f1(A[1] - u[1] * t)}" x2="${f1(B[0] + u[0] * t)}" y2="${f1(B[1] + u[1] * t)}" ${NET}/>`); noi(g[0], g[1]); });
+    [["doan", ""], ["net", ` stroke-dasharray="5 4"`], ["mui", ""]].forEach(([kk, them]) => h[kk].forEach(x => {
+      const g = tach(x, diem); if (!g || g.length !== 2) return; const A = S(diem[g[0]]), B = S(diem[g[1]]);
+      net.push(`<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" ${NET}${them}/>`); noi(g[0], g[1]);
+      if (kk === "mui") { const v = tru(B, A), l = dai(v) || 1, u = [v[0] / l, v[1] / l], n = [-u[1], u[0]], g2 = [(A[0] + B[0]) / 2 + u[0] * 5, (A[1] + B[1]) / 2 + u[1] * 5]; dau.push(`<polygon points="${f1(g2[0])},${f1(g2[1])} ${f1(g2[0] - u[0] * 10 + n[0] * 4.5)},${f1(g2[1] - u[1] * 10 + n[1] * 4.5)} ${f1(g2[0] - u[0] * 10 - n[0] * 4.5)},${f1(g2[1] - u[1] * 10 - n[1] * 4.5)}" fill="#000"/>`); }
+    }));
+    // đồ thị
+    h.ham.forEach((f, i) => {
+      const fn = fs[i]; if (!fn) return;
+      const a = Math.max(f.tu ?? x0, x0), b = Math.min(f.den ?? x1, x1), lo = y0 - (y1 - y0) * .02, hi = y1 + (y1 - y0) * .02; let d = "", moi = true, cuoi = null;
+      for (let j = 0; j <= 240; j++) { const x = a + (b - a) * j / 240, y = fn(x); if (!isFinite(y) || y < lo || y > hi) { moi = true; continue; } d += (moi ? "M" : "L") + f1(X(x)) + " " + f1(Y(y)) + " "; moi = false; cuoi = [x, y]; }
+      if (d) net.push(`<path d="${d.trim()}" stroke="#000" stroke-width="1.7" fill="none"/>`);
+      if (f.ten && cuoi) chu.push(`<text x="${f1(X(cuoi[0]) + 6)}" y="${f1(Y(cuoi[1]) - 6)}" font-size="14" font-style="italic">${e(f.ten)}</text>`);
+    });
+    // kí hiệu góc vuông, cung góc, gạch bằng nhau
+    h.vuong.forEach(x => { const g = tach(x, diem); if (!g || g.length !== 3) return; const B = S(diem[g[1]]), A = S(diem[g[0]]), C = S(diem[g[2]]); const u = tru(A, B), v = tru(C, B), lu = dai(u) || 1, lv = dai(v) || 1, s = 9; const p1 = [B[0] + u[0] / lu * s, B[1] + u[1] / lu * s], p3 = [B[0] + v[0] / lv * s, B[1] + v[1] / lv * s], p2 = [p1[0] + v[0] / lv * s, p1[1] + v[1] / lv * s]; dau.push(`<path d="M${f1(p1[0])} ${f1(p1[1])} L${f1(p2[0])} ${f1(p2[1])} L${f1(p3[0])} ${f1(p3[1])}" stroke="#000" stroke-width="1.1" fill="none"/>`); });
+    h.goc.forEach((gg, i) => {
+      const g = tach(gg.g, diem); if (!g || g.length !== 3) return;
+      const B = S(diem[g[1]]), a1 = Math.atan2(S(diem[g[0]])[1] - B[1], S(diem[g[0]])[0] - B[0]), a2 = Math.atan2(S(diem[g[2]])[1] - B[1], S(diem[g[2]])[0] - B[0]);
+      let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const r = 16 + i * 3, P1 = [B[0] + r * Math.cos(a1), B[1] + r * Math.sin(a1)], P2 = [B[0] + r * Math.cos(a1 + d), B[1] + r * Math.sin(a1 + d)];
+      dau.push(`<path d="M${f1(P1[0])} ${f1(P1[1])} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${f1(P2[0])} ${f1(P2[1])}" stroke="#000" stroke-width="1.1" fill="none"/>`);
+      if (gg.nhan) { const am = a1 + d / 2; chu.push(`<text x="${f1(B[0] + (r + 17) * Math.cos(am))}" y="${f1(B[1] + (r + 17) * Math.sin(am) + 4)}" font-size="12" text-anchor="middle">${e(gg.nhan)}</text>`); }
+    });
+    h.ke.forEach((nhom, gi) => nhom.forEach(x => {
+      const g = tach(x, diem); if (!g || g.length !== 2) return; const A = S(diem[g[0]]), B = S(diem[g[1]]), v = tru(B, A), l = dai(v) || 1, u = [v[0] / l, v[1] / l], n = [-u[1], u[0]], c = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      for (let j = 0; j <= gi; j++) { const o = (j - gi / 2) * 4, q = [c[0] + u[0] * o, c[1] + u[1] * o]; dau.push(`<line x1="${f1(q[0] - n[0] * 5)}" y1="${f1(q[1] - n[1] * 5)}" x2="${f1(q[0] + n[0] * 5)}" y2="${f1(q[1] + n[1] * 5)}" stroke="#000" stroke-width="1.2"/>`); }
+    }));
+    // nhãn đoạn
+    const tam = ds.length ? S([ds.reduce((a, v) => a + v[0], 0) / ds.length, ds.reduce((a, v) => a + v[1], 0) / ds.length]) : [W / 2, H / 2];
+    Object.entries(h.nhan).forEach(([x, t]) => {
+      const g = tach(x, diem); if (!g || g.length !== 2) return; const A = S(diem[g[0]]), B = S(diem[g[1]]), c = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], v = tru(B, A), l = dai(v) || 1; let n = [-v[1] / l, v[0] / l];
+      if ((c[0] - tam[0]) * n[0] + (c[1] - tam[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      const r = 8 + Math.abs(n[0]) * String(t).length * 3.4 + Math.abs(n[1]) * 6;   // né nét: lùi thêm nửa bề rộng chữ
+      chu.push(`<text x="${f1(c[0] + n[0] * r)}" y="${f1(c[1] + n[1] * r + 4)}" font-size="13" text-anchor="middle">${e(t)}</text>`);
+    });
+    // điểm + tên điểm (đặt ngược hướng các đoạn nối vào điểm)
+    Object.entries(diem).forEach(([n, v]) => {
+      if (h.truc && n === "O" && v[0] === 0 && v[1] === 0) return;
+      const p = S(v); dau.push(`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.2" fill="#000"/>`);
+      if (h.an.includes(n)) return;
+      let d = [0, 0]; (ke[n] || []).forEach(m => { const q = S(diem[m]), w = tru(q, p), l = dai(w) || 1; d[0] -= w[0] / l; d[1] -= w[1] / l; });
+      h.tron.forEach(c => { if (c.tam === n) d = [d[0] - .3, d[1] + 1]; });
+      if (dai(d) < .3) d = tru(p, tam); if (dai(d) < 1e-6) d = [1, -1];
+      const l = dai(d); d = [d[0] / l, d[1] / l];
+      chu.push(`<text x="${f1(p[0] + d[0] * 13)}" y="${f1(p[1] + d[1] * 13 + 5)}" font-size="16" font-style="italic" text-anchor="middle">${e(n)}</text>`);
+    });
+    if (h.ten) chu.push(`<text x="${W / 2}" y="${H - 6}" font-size="13" font-style="italic" text-anchor="middle">${e(h.ten)}</text>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Times New Roman, serif"><defs><marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#000"/></marker></defs><rect width="${W}" height="${H}" fill="#fff"/>${net.join("")}${dau.join("")}${chu.join("")}</svg>`;
+  }
+  const coSvg = s => { const m = s.match(/width="(\d+)" height="(\d+)"/); return m ? [+m[1], +m[2]] : [320, 240]; };
+  /* PNG nét cao (×3) cho Word */
+  function png(h) {
+    const s = svg(h), [w, ht] = coSvg(s), k = 3;
+    return new Promise((ok, loi) => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = w * k; cv.height = ht * k;
+        const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(b => { if (!b) { loi(new Error("Không vẽ được hình")); return; } b.arrayBuffer().then(a => ok({ data: new Uint8Array(a), w, h: ht })); }, "image/png");
+      };
+      img.onerror = () => loi(new Error("Không vẽ được hình"));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+    });
+  }
+  const coCm = h => { const [w, ht] = coSvg(svg(h)), r = Math.min(7.5, w * 2.54 / 96 * .8); return [r, r * ht / w]; };
+
+  /* câu hỏi có cần hình không: nhắc «hình vẽ», hoặc hình học có tên điểm, hoặc đồ thị */
+  function canHinh(txt) {
+    const t = phang(txt);
+    if (/(quan sát|như|xem|cho)\s+hình\s*(vẽ|bên|dưới|sau|\d)|hình\s*(vẽ|bên|dưới|sau|\d)/i.test(t)) return 2;
+    if (/đồ thị (của )?hàm số|vẽ đồ thị|đồ thị \(|hệ trục|mặt phẳng toạ độ|mặt phẳng tọa độ|Oxy|biểu diễn .* (trên|lên) (hệ trục|mặt phẳng toạ độ)/i.test(t)) return 1;
+    const d = tuDe(txt); return d.ten.length >= 3 && /tam giác|tứ giác|hình (chữ nhật|vuông|thoi|thang|bình hành)|đường tròn|tia |góc /.test(t) ? 1 : 0;
+  }
+  /* đọc dòng «Hình: {…}» Gemini viết (JSON có thể xuống dòng) */
+  function docJson(chu) {
+    let s = String(chu || "").trim().replace(/^```(?:json)?|```$/g, "").trim();
+    const a = s.indexOf("{"), b = s.lastIndexOf("}"); if (a < 0 || b <= a) return null;
+    s = s.slice(a, b + 1).replace(/,\s*([}\]])/g, "$1");
+    try { return chuan(JSON.parse(s)); } catch (er) { return null; }
+  }
+
+  const HUONG_DAN = `- HÌNH VẼ (môn có hình: Toán hình học, đồ thị hàm số, Vật lí – KHTN: tia sáng, lực, mạch…): câu nào cần hình thì ngay sau câu hỏi/câu dẫn (trước A., a), «Mức:») viết MỘT dòng bắt đầu bằng «Hình:» và một đối tượng JSON trên một dòng. App tự vẽ từ toạ độ này vào đề (hoặc hướng dẫn chấm) và tự kiểm hình có khớp đề không, nên TOẠ ĐỘ PHẢI TÍNH ĐÚNG mọi giả thiết của đề: vuông góc, song song, trung điểm, bằng nhau, số đo góc, tỉ lệ độ dài theo số liệu đề cho, đồ thị đúng hàm số. Ví dụ: tam giác ABC vuông tại A, AB = 3 cm, AC = 4 cm, đường cao AH:
+Hình: {"o":"de","diem":{"A":[0,0],"B":[0,3],"C":[4,0],"H":[1.44,1.92]},"doan":["AB","BC","CA","AH"],"vuong":["BAC","AHC"],"nhan":{"AB":"3 cm","AC":"4 cm"}}
+  Các khoá: "o": "de" nếu học sinh nhìn hình để làm bài; "hdc" nếu học sinh tự vẽ hình (bài tự luận «Cho… Chứng minh…») — khi đó hình nằm ở hướng dẫn chấm. "diem": tên → [x, y] (MỌI điểm có tên trong câu đều phải có). "doan": nét liền; "net": nét đứt; "duong": đường thẳng kéo dài; "mui": đoạn có mũi tên theo chiều điểm đầu → điểm sau (tia sáng, lực); "tron": [{"tam":"O","r":2}] hoặc [{"tam":"O","qua":"A"}]; "vuong": kí hiệu góc vuông (chữ giữa là đỉnh); "goc": [{"g":"ABC","nhan":"60°"}]; "ke": [["AB","AC"]] gạch đoạn bằng nhau; "nhan": {"BC":"6 cm"} ghi trên đoạn — chỉ ghi số đề đã cho, không lộ đáp án; "an": điểm không ghi tên; "truc": {"x":[-1,5],"y":[-1,4]} vẽ hệ trục Oxy; "ham": [{"f":"2*x+1","tu":-1,"den":3,"ten":"(d)"}] (biểu thức của x, dùng * ^ sqrt); "ten": "Hình 1". Câu không cần hình thì KHÔNG viết dòng «Hình:». Không vẽ hình lộ đáp án.
+`;
+  return { chuan, svg, png, coCm, kiem, tuChinh, tuDe, canHinh, docJson, bieuThuc, tuLatex, HUONG_DAN, _tach: tach, _doGoc: doGoc };
+})();
+
 /* Đọc chữ từ Word (.docx) / PDF ngay trong trình duyệt + nhận ra bài, chủ đề, yêu cầu cần đạt. */
 const DF = (() => {
   const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -1516,6 +1882,11 @@ function timYc(b, t) {
 }
 
 /* ---- máy soát một câu: [{l:"l"|"c", t, sua?}] ---- */
+/* môn có hình vẽ: Toán, Vật lí, KHTN (hoặc tài liệu có hình học / đồ thị) */
+const veDuoc = () => /toán|vật l|khtn|khoa học tự nhiên|hình học|vật lý/i.test(S.tt.mon || "") || (!S.tt.mon && S.bai.some(b => /tam giác|đường tròn|đồ thị hàm số|tứ giác/i.test((b.text || "").slice(0, 20000) + b.ten)));
+/* câu cần hình mà chưa có (2: đề nhắc «hình vẽ»; 1: bài hình học, đồ thị — nên có) */
+const canHinhCau = q => q.khongHinh || q.hinh || !veDuoc() ? 0 : (q.hinhHong ? 2 : HV.canHinh(q.de));
+const loiHinh = q => q.hinh ? HV.kiem(q.hinh, q.de).loi : [];
 function soat(q) {
   const ra = [], b = baiCua(q.bai), L = (t, sua) => ra.push({ l: "l", t, sua }), C = (t, sua) => ra.push({ l: "c", t, sua });
   if (!b) L("câu không thuộc bài nào");
@@ -1531,6 +1902,9 @@ function soat(q) {
       if (y.phan && q.phan && y.phan !== q.phan) C(`YCCĐ thuộc phần ${y.phan} nhưng câu đặt ở phần ${q.phan}`, "phanyc");
     }
   }
+  // hình vẽ
+  if (q.hinh) { const l = loiHinh(q); if (l.length) C("hình vẽ chưa khớp đề — " + l.slice(0, 2).join("; "), "vehinh"); }
+  else { const c = canHinhCau(q); if (c === 2) L(q.hinhHong ? "Gemini gửi hình nhưng sai định dạng — cần vẽ lại" : "câu nhắc tới hình vẽ nhưng chưa có hình", "vehinh"); else if (c === 1) C("bài hình học / đồ thị — nên có hình vẽ", "vehinh"); }
   // dấu hiệu chữ theo mức
   if (q.dang !== "DS") { const k = MD.kiemCau(q.de, q.muc); if (k) C(k); }
   else (q.y || []).forEach((y, i) => { const k = MD.kiemCau(y.t, y.muc); if (k) C(`ý ${"abcd"[i]}) ` + k); });
@@ -1658,9 +2032,9 @@ ${QUY_DANG[dang]}
 QUY TẮC BẮT BUỘC:
 1. Mỗi câu (mỗi ý Đúng – Sai) bám ĐÚNG MỘT YCCĐ CÙNG MỨC; trường "yc" chép NGUYÊN VĂN YCCĐ đó trong danh sách trên. Mức của câu phải khớp động từ chỉ báo của YCCĐ (Biết: nêu, kể tên, nhận biết…; Hiểu: giải thích, so sánh, phân biệt…; Vận dụng: vận dụng, giải quyết, đề xuất…). Nếu bài không có YCCĐ ở mức cần soạn: chọn YCCĐ gần nhất, soạn đúng mức yêu cầu, và thêm "gc":"YCCĐ gốc ở mức …".
 2. "phan" = SỐ THỨ TỰ phần của bài chứa kiến thức được hỏi (đặt đúng vị trí trong bài). Rải câu đều các phần và các YCCĐ.
-3. Công thức Toán, Lí, Hoá viết LaTeX giữa hai dấu $…$ (VD $\\frac{2}{3}$, $x^2-1$, $\\sqrt{5}$, $H_2SO_4$, $2H_2+O_2 \\xrightarrow{t^\\circ} 2H_2O$, $60^\\circ$). Trong JSON phải viết DẤU \\ ĐÔI (\\\\frac). Không dùng \\( \\), không dùng hình ảnh.
+3. Công thức Toán, Lí, Hoá viết LaTeX giữa hai dấu $…$ (VD $\\frac{2}{3}$, $x^2-1$, $\\sqrt{5}$, $H_2SO_4$, $2H_2+O_2 \\xrightarrow{t^\\circ} 2H_2O$, $60^\\circ$). Trong JSON phải viết DẤU \\ ĐÔI (\\\\frac). Không dùng \\( \\).
 4. Không xuống dòng trong chuỗi JSON. Không chép nguyên câu hỏi, bài tập có sẵn trong SGK. Không trùng các câu đã có dưới đây.
-5. Tiếng Việt chuẩn, rõ ràng, đúng kiến thức, phù hợp học sinh lớp ${S.tt.lop || "…"}.${them ? "\n6. " + them : ""}
+5. Tiếng Việt chuẩn, rõ ràng, đúng kiến thức, phù hợp học sinh lớp ${S.tt.lop || "…"}.${veDuoc() ? "\n" + LENH_HINH : ""}${them ? "\n7. " + them : ""}
 ${daCo.length ? "\nCÂU ĐÃ CÓ TRONG NGÂN HÀNG (không soạn trùng):\n" + daCo.join("\n") + "\n" : ""}
 TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
   }
@@ -1687,6 +2061,14 @@ TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
   const chuanMuc = m => MD.tuNhan(m) || (MUC.includes(String(m).toUpperCase()) ? String(m).toUpperCase() : "");
   const gonChu = s => String(s == null ? "" : s).replace(/\s*\n\s*/g, " ").replace(/^\s*[A-D]\s*[.)]\s+/, "").trim();
   /* một mục JSON → câu (hoặc null) */
+  /* hình vẽ: Gemini ghi TOẠ ĐỘ (JSON) → app tự vẽ, tự kiểm khớp đề (bộ HV dùng chung với app Soạn đề) */
+  const LENH_HINH = "6. " + HV.HUONG_DAN.replace(/^- /, "").replace(/viết MỘT dòng bắt đầu bằng «Hình:» và một đối tượng JSON trên một dòng/, "thêm khoá \"hinh\" vào câu đó (KHÔNG viết dòng «Hình:»)").replace(/\nHình: /, "\n\"hinh\": ").replace(/Câu không cần hình thì KHÔNG viết dòng «Hình:»/, "Câu không cần hình thì KHÔNG có khoá \"hinh\"").trim()
+    + " Nếu đề có câu «quan sát hình vẽ», «cho hình bên» thì BẮT BUỘC có \"hinh\". Với Vật lí/KHTN chỉ vẽ sơ đồ dựng được bằng điểm, đoạn, mũi tên, đường tròn (tia sáng, lực, quỹ đạo); hình khác (dụng cụ thí nghiệm, tranh) thì diễn đạt bằng lời, không nhắc «hình vẽ».";
+  function ganHinh(q, h) {
+    if (h == null || h === false) return;
+    const x = HV.chuan(typeof h === "string" ? (HV.docJson(h) || null) : h);
+    if (x) { HV.tuChinh(x, q.de); q.hinh = x; delete q.hinhHong; delete q.khongHinh; } else q.hinhHong = true;
+  }
   function thanhCau(o, b, dang) {
     const d = String(o.dang || dang || "").toUpperCase().replace("-", "");
     const q = { id: TT.uid(), bai: b.id, dang: DANG[d] ? d : dang, phan: Math.max(0, Math.min(b.phan.length || 1, parseInt(o.phan) || 0)), yc: gonChu(o.yc), de: gonChu(o.de || o.cau || o.hoi), giai: gonChu(o.giai || o.loigiai), gc: gonChu(o.gc) };
@@ -1701,6 +2083,7 @@ TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
     if (!q.de && q.dang !== "DS") return null;
     if (q.dang === "DS" && (!q.y || !q.y.length)) return null;
     XUAT.suaCongThuc(q);   // bọc lệnh lọt ngoài $…$, thay lệnh lạ
+    if (o.hinh) ganHinh(q, o.hinh);
     return q;
   }
   /* nhận câu vào bài, không vượt số còn thiếu (giữ = true thì nhận hết) */
@@ -1757,6 +2140,36 @@ TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
     moi.id = q.id; Object.keys(q).forEach(k => delete q[k]); Object.assign(q, moi);
     return q;
   }
+
+  /* ---- Gemini vẽ hình cho câu cần hình mà chưa có / hình chưa khớp đề ---- */
+  function lenhHinh(ds) {
+    return `Bạn là giáo viên ${monLop()}. Hãy dựng HÌNH VẼ cho từng câu hỏi dưới đây, đúng nội dung câu hỏi.
+
+${HV.HUONG_DAN}
+Câu nào thực sự không cần hình (hoặc hình không dựng được bằng điểm, đoạn, đường tròn, đồ thị) thì ghi "hinh": null.
+
+CÁC CÂU:
+${ds.map(q => `<<${q.id}>> ${q.de}${q.dang === "NLC" ? " | " + (q.pa || []).map((p, i) => "ABCD"[i] + ". " + p).join(" ; ") : ""}${q.dang === "DS" ? " | " + (q.y || []).map((y, i) => "abcd"[i] + ") " + y.t).join(" ; ") : ""}${q.hinh ? `\n   (hình cũ CHƯA KHỚP đề: ${loiHinh(q).join("; ")} — tính lại toạ độ)` : ""}`).join("\n")}
+
+Trả về DUY NHẤT JSON (không viết dòng «Hình:»): {"kq":[{"id":"<mã trong <<…>>>","hinh":{"o":"de","diem":{…},"doan":[…]}}]}`;
+  }
+  async function veHinh(dsCau, bao) {
+    dung = false; let n = 0, khop = 0;
+    for (let i = 0; i < dsCau.length; i += 8) {
+      if (dung) break;
+      const lo = dsCau.slice(i, i + 8);
+      bao && bao(`📐 Gemini vẽ hình câu ${i + 1}–${i + lo.length}/${dsCau.length}…`);
+      const kq = docJson(await AIG.goi(lenhHinh(lo), null, true, bao));
+      (kq.kq || kq || []).forEach(r => {
+        const q = lo.find(x => x.id === String(r.id || "").replace(/[<>]/g, "").trim()); if (!q) return;
+        if (r.hinh == null) { if (!q.hinh && HV.canHinh(q.de) < 2) q.khongHinh = true; return; }
+        delete q.hinh; ganHinh(q, r.hinh); if (q.hinh) { n++; if (!loiHinh(q).length) khop++; }
+      });
+      luu();
+    }
+    return { n, khop };
+  }
+  const canVeHinh = () => S.cau.filter(q => canHinhCau(q) > 0 || loiHinh(q).length);
 
   /* ---- Gemini kiểm mức độc lập ---- */
   function lenhKiem(ds, b) {
@@ -1819,7 +2232,7 @@ ${ds}`;
       return { id: TT.uid(), ten: gonChu(o.ten) || "Bài", chuong: gonChu(o.chuong), phan, yc: (o.yc || []).map(y => ({ t: gonChu(y.t || y), muc: chuanMuc(y.muc) || MD.loai(y.t || "").m || "B", phan: Math.min(phan.length, parseInt(y.phan) || 0) })).filter(y => y.t), text: m ? m.text : (may.length === 1 ? may[0].text : "") };
     });
   }
-  return { lenhSoan, docJson, nhan, soanHet, soanBai, soanLai, kiemAI, cauTrucAI, lenhCauTruc, dung: () => { dung = true; } };
+  return { lenhSoan, docJson, nhan, soanHet, soanBai, soanLai, veHinh, canVeHinh, lenhHinh, kiemAI, cauTrucAI, lenhCauTruc, dung: () => { dung = true; } };
 })();
 
 /* Xuất ngân hàng: Word (DX, công thức Equation thật), PDF (in từ bản xem trước), Excel (.xlsx) — để trộn đề ở trợ lý riêng. */
@@ -1855,6 +2268,8 @@ const XUAT = (() => {
     const de = q.dang === "TL" ? dongTL(q.de) : [q.de || ""];
     k.push(P([R(`Câu ${so}. `, { b: true }), ...chu(de[0])], { truoc: o.ma ? 0 : 80, sau: 20 }));
     de.slice(1).forEach(d => k.push(P(chu(d), { thut: 284, sau: 20 })));
+    const hinhHdc = q.hinh && q.dang === "TL" && q.hinh.o === "hdc" && HV.canHinh(q.de) < 2;
+    if (q.hinh && !hinhHdc) k.push({ t: "p", anh: q.hinh, jc: "center" });
     if (q.dang === "NLC") k.push(...dongPa(q.pa || ["", "", "", ""], q.da, o.da));
     if (q.dang === "DS") (q.y || []).forEach((y, i) => k.push(P([R("abcd"[i] + ") "), ...chu(y.t)], { thut: 284, sau: 0 })));
     if (o.da) {
@@ -1864,6 +2279,7 @@ const XUAT = (() => {
       if (q.giai) k.push(P([R("Lời giải: ", { i: true }), ...chu(q.giai, { i: true })], { sau: 0 }));
       if (q.dang === "TL" && (q.hdc || []).length) {
         k.push(P([R("Hướng dẫn chấm:", { b: true, i: true })], { sau: 0, giu: true }));
+        if (hinhHdc) k.push({ t: "p", anh: q.hinh, jc: "center" });
         k.push({ t: "bang", cot: [14, 2.2], dau: 1, hang: [[{ t: "Nội dung", b: true, jc: "center", nen: "EEF2FF" }, { t: "Điểm", b: true, jc: "center", nen: "EEF2FF" }], ...q.hdc.map(h => [{ t: h.y }, { t: String(h.d).replace(".", ","), jc: "center" }]), [{ t: "Tổng", b: true, jc: "right" }, { t: String(q.diem || "").replace(".", ","), b: true, jc: "center" }]] });
       }
     }
@@ -1980,15 +2396,15 @@ const XUAT = (() => {
   }
   async function excel(o) {
     const dsCau = S.cau.filter(q => o.bai.includes(q.bai));
-    const hang = [["Mã câu", "Bài", "Phần", "Dạng", "Mức", "YCCĐ", "Câu hỏi / câu dẫn", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Lời giải / hướng dẫn chấm", "Điểm"]];
+    const hang = [["Mã câu", "Bài", "Phần", "Dạng", "Mức", "YCCĐ", "Câu hỏi / câu dẫn", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Lời giải / hướng dẫn chấm", "Điểm", "Hình vẽ (toạ độ)"]];
     dsCau.forEach(q => {
       const b = baiCua(q.bai);
       const pa = q.dang === "NLC" ? q.pa || [] : q.dang === "DS" ? (q.y || []).map(y => `${y.t} [${y.muc}]`) : [];
       const da = q.dang === "NLC" ? (q.da >= 0 ? "ABCD"[q.da] : "") : q.dang === "DS" ? (q.y || []).map(y => y.d ? "Đ" : "S").join("-") : q.dang === "TLN" ? String(q.da == null ? "" : q.da) : "";
       const giai = q.dang === "TL" ? (q.hdc || []).map(h => `${h.y} (${h.d} đ)`).join(" | ") : q.giai || "";
-      hang.push([maCau(q), b ? b.ten : "", q.phan ? `${q.phan}. ${b && b.phan[q.phan - 1] || ""}` : "", DANG[q.dang].ngan, q.dang === "DS" ? mucCau(q) : TEN_MUC[q.muc], q.yc || "", q.de || "", pa[0] || "", pa[1] || "", pa[2] || "", pa[3] || "", da, giai, q.dang === "TL" ? +q.diem || "" : ""]);
+      hang.push([maCau(q), b ? b.ten : "", q.phan ? `${q.phan}. ${b && b.phan[q.phan - 1] || ""}` : "", DANG[q.dang].ngan, q.dang === "DS" ? mucCau(q) : TEN_MUC[q.muc], q.yc || "", q.de || "", pa[0] || "", pa[1] || "", pa[2] || "", pa[3] || "", da, giai, q.dang === "TL" ? +q.diem || "" : "", q.hinh ? JSON.stringify(q.hinh) : ""]);
     });
-    tai(await xlsx(hang, [16, 26, 24, 14, 10, 40, 60, 26, 26, 26, 26, 10, 40, 7]), tenFile(".xlsx"));
+    tai(await xlsx(hang, [16, 26, 24, 14, 10, 40, 60, 26, 26, 26, 26, 10, 40, 7, 30]), tenFile(".xlsx"));
   }
 
   return { moHinh, word, pdf, excel, loiCongThuc, suaCongThuc, tai, tenFile };
@@ -2109,8 +2525,20 @@ function theCau(q) {
     <textarea data-c="de" rows="2" placeholder="${q.dang === "DS" ? "Câu dẫn (thông tin, tình huống…)" : "Nội dung câu hỏi"}">${esc(q.de)}</textarea>
     ${than}
     ${q.dang !== "TL" ? `<div class="hang-nho"><span class="nho2 mo" style="flex:none">Lời giải</span><input data-c="giai" value="${esc(q.giai || "")}" style="flex:1"></div>` : ""}
+    ${oHinh(q)}
     <div class="xem-ct">${ct ? xemTruocCau(q) : ""}</div>
     <div class="canh-cau">${veCanh(q)}</div></div>`;
+}
+/* hình vẽ của câu: xem trước SVG + kiểm khớp đề + nút */
+function oHinh(q) {
+  if (q.hinh) {
+    const l = loiHinh(q), hdc = q.dang === "TL" && q.hinh.o === "hdc";
+    return `<div class="hinh-o"><div class="hinh-ve">${HV.svg(q.hinh)}</div><div class="hinh-nut">${l.length ? `<span class="chip-muc sai" title="${esc(l.join("; "))}">📐 hình chưa khớp đề</span>` : `<span class="nho2" style="color:#059669">✔ hình khớp giả thiết của đề</span>`}
+      ${q.dang === "TL" ? `<button class="nut-mini" data-hinh="cho">${hdc ? "Hình ở hướng dẫn chấm → đưa vào đề" : "Hình ở đề → đưa xuống hướng dẫn chấm"}</button>` : ""}
+      <button class="nut-mini nut-ai" data-sua="vehinh">✨ Vẽ lại</button><button class="nut-mini do" data-hinh="bo">Bỏ hình</button></div></div>`;
+  }
+  const c = canHinhCau(q); if (!c) return "";
+  return `<div class="hinh-o trong"><span class="nho2">📐 ${q.hinhHong ? "Hình Gemini gửi bị lỗi định dạng." : c === 2 ? "Câu nhắc tới hình vẽ nhưng chưa có hình." : "Câu hình học / đồ thị — nên có hình."}</span><button class="nut-mini nut-ai" data-sua="vehinh">✨ Vẽ hình (Gemini)</button><button class="nut-mini" data-hinh="khong">Không cần hình</button></div>`;
 }
 function xemTruocCau(q) {
   let h = `<div class="xem-nhan">∑ Xem công thức</div>${xemCT(q.de)}`;
@@ -2121,14 +2549,15 @@ function xemTruocCau(q) {
   if (q.giai) h += `<div><i>Lời giải:</i> ${xemCT(q.giai)}</div>`;
   return h;
 }
-const NUT_SUA = { nhanai: "Nhận mức Gemini", phanai: "Đổi phần theo Gemini", mucyc: "Đổi mức theo YCCĐ", phanyc: "Đổi phần theo YCCĐ", ct: "Tự sửa công thức", dai: "✨ Soạn lại", trung: "✨ Soạn câu khác" };
+const NUT_SUA = { nhanai: "Nhận mức Gemini", phanai: "Đổi phần theo Gemini", mucyc: "Đổi mức theo YCCĐ", phanyc: "Đổi phần theo YCCĐ", ct: "Tự sửa công thức", dai: "✨ Soạn lại", trung: "✨ Soạn câu khác", vehinh: "📐 Vẽ hình (Gemini)" };
 function veCanh(q) {
   const ds = soat(q), km = q.km && q.km.h === bamCau(q) ? q.km : null;
   if (!ds.length) return km ? `<div class="o">✔ Máy soát đạt · Gemini xếp đúng mức${km.ly ? " — " + esc(km.ly) : ""}</div>` : `<div class="o">✔ Máy soát đạt${q.gc ? " · " + esc(q.gc) : ""}</div>`;
   return ds.map(x => `<div class="${x.l === "l" ? "l" : "c"}">${x.l === "l" ? "✖" : "⚠"} ${esc(x.t)}${x.sua && NUT_SUA[x.sua] ? ` <button class="nut-mini${/✨/.test(NUT_SUA[x.sua]) ? " nut-ai" : ""}" data-sua="${x.sua}">${NUT_SUA[x.sua]}</button>` : ""}${x.sua === "nhanai" || x.sua === "phanai" ? ` <button class="nut-mini" data-sua="boqua">Giữ nguyên</button>` : ""}</div>`).join("");
 }
 function veCau() {
-  const b0 = $("locBai").value;
+  const b0 = $("locBai").value, nh = SOAN.canVeHinh().length;
+  $("bVeHinh").hidden = !nh; $("bVeHinh").textContent = `📐 Vẽ hình còn thiếu (${nh})`;
   $("locBai").innerHTML = `<option value="">Mọi bài</option>` + S.bai.map((b, i) => `<option value="${b.id}"${b.id === b0 ? " selected" : ""}>${i + 1}. ${esc(ngan(b.ten, 40))}</option>`).join("");
   $("lenhBai").innerHTML = S.bai.map((b, i) => `<option value="${b.id}">${i + 1}. ${esc(ngan(b.ten, 40))}</option>`).join("");
   const ds = locCau();
@@ -2281,6 +2710,7 @@ document.addEventListener("click", async e => {
   const cEl = t.closest("[data-cau]"), q = cEl && S.cau.find(x => x.id === cEl.dataset.cau);
   if (q) {
     if (t.dataset.dsd) { const [i, v] = t.dataset.dsd.split("|"); q.y[+i].d = v === "1"; luu(); veMotCau(q); return; }
+    if (t.dataset.hinh) { const a = t.dataset.hinh; if (a === "bo") { if (!confirm("Bỏ hình vẽ của câu này?")) return; delete q.hinh; q.khongHinh = true; } if (a === "khong") { q.khongHinh = true; delete q.hinhHong; } if (a === "cho" && q.hinh) q.hinh.o = q.hinh.o === "hdc" ? "de" : "hdc"; luu(); veMotCau(q); veKiem(); return; }
     if (t.dataset.xoacau) { if (!confirm("Xoá câu " + maCau(q) + "?")) return; S.cau = S.cau.filter(x => x !== q); luu(); VE.sauSoan(); return; }
     if (t.dataset.themhdc) { (q.hdc = q.hdc || []).push({ y: "", d: "" }); luu(); veMotCau(q); return; }
     if (t.dataset.xoahdc != null) { q.hdc.splice(+t.dataset.xoahdc, 1); luu(); veMotCau(q); return; }
@@ -2293,6 +2723,9 @@ document.addEventListener("click", async e => {
     else if (sua === "mucyc") { const y = timYc(baiCua(q.bai), q.yc); if (y) q.muc = y.muc; }
     else if (sua === "phanyc") { const y = timYc(baiCua(q.bai), q.yc); if (y && y.phan) q.phan = y.phan; }
     else if (sua === "ct") XUAT.suaCongThuc(q);
+    else if (sua === "vehinh") {
+      await chayAI(async () => { t.innerHTML = '<span class="xoay"></span>'; delete q.khongHinh; const r = await SOAN.veHinh([q]); TT.toast(r.n ? (r.khop ? "Đã vẽ hình khớp đề" : "Đã vẽ hình — còn chỗ chưa khớp đề, thầy cô xem lại") : "Gemini cho rằng câu này không cần hình", r.khop ? "ok" : ""); });
+    }
     else if (t.dataset.soanlai || sua === "dai" || sua === "trung") {
       await chayAI(async () => { t.innerHTML = '<span class="xoay"></span>'; const mucMoi = q.dang !== "DS" ? q.muc : null; await SOAN.soanLai(q, mucMoi); luu(); TT.toast("Đã soạn lại câu " + maCau(q), "ok"); });
     }
@@ -2318,6 +2751,11 @@ $("bTachAI").onclick = () => {
   chayAI(async () => { baoTT(`<span class="xoay"></span> ✨ Gemini đang đọc tài liệu, lập bài – phần – YCCĐ…`); const ds = await SOAN.cauTrucAI(t => baoTT(`<span class="xoay"></span> ${esc(t)}`)); const r = hopNhat(ds); baoTT(`✔ Gemini lập ${ds.length} bài (thêm ${r.them}, cập nhật ${r.cap}). Thầy cô soát lại mức, phần của từng YCCĐ ở bước ②.`, "ok-dong"); $("b2").scrollIntoView({ behavior: "smooth" }); TT.ting(); });
 };
 $("bThemBai").onclick = () => { const b = { id: TT.uid(), ten: "Bài " + (S.bai.length + 1) + ". ", chuong: "", phan: [], yc: [], text: "" }; S.bai.push(b); moBai.add(b.id); luu(); veTatCa(); };
+$("bVeHinh").onclick = () => {
+  if (!AIG.layKhoa()) { AIG.doiKhoa(); return; }
+  const ds = SOAN.canVeHinh(); if (!ds.length) return;
+  chayAI(async () => { $("nhatKy").innerHTML = ""; $("bDung").hidden = false; const r = await SOAN.veHinh(ds, nk); $("bDung").hidden = true; nk(`✔ Xong: vẽ ${r.n} hình, ${r.khop} hình khớp giả thiết của đề.`); VE.sauSoan(); TT.ting(); });
+};
 $("bSoanHet").onclick = () => {
   if (!S.bai.length) { TT.toast("Chưa có bài — làm bước ① ② trước ạ", "loi"); return; }
   chayAI(async () => { $("nhatKy").innerHTML = ""; $("bDung").hidden = false; const n = await SOAN.soanHet(S.bai, nk, tien); $("bDung").hidden = true; const con = S.bai.reduce((a, b) => a + thieu(b).tong, 0); nk(`✔ Xong: thêm ${n} câu.${con ? " Còn thiếu " + con + " — bấm lại để soạn tiếp." : " Ngân hàng đủ số lượng."}`); VE.sauSoan(); TT.ting(); if (!con) TT.phaoGiay(); });
