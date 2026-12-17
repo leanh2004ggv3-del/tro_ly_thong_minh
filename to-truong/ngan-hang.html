@@ -1250,7 +1250,21 @@ const MD = (() => {
 
 const AIG = (() => {
   const KHOA = "user_gemini_api_key", MO_HINH = "user_gemini_model";
-  const DS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.0-flash"];
+  /* CHỈ dùng dòng Flash đời cao nhất (sếp dặn 17/12: không hạ xuống dòng thấp — không lite, không 2.x) */
+  const DS = ["gemini-flash-latest"];
+  const dongThap = n => /lite|gemini-(1|2)\./.test(n);
+  let daHoiDs = null;   // hỏi Google 1 lần/trang: các đời Flash khoá dùng được → giữ đời cao nhất
+  async function dsDoiCao(key) {
+    if (!daHoiDs) daHoiDs = (async () => {
+      const tam = []; await doiGeminiConDung(key, tam);
+      const so = n => { const k = n.match(/gemini-(\d+(?:\.\d+)?)/); return k ? parseFloat(k[1]) : 0; };
+      const cao = tam.filter(n => !dongThap(n));
+      const top = Math.max(0, ...cao.map(so));
+      return ["gemini-flash-latest", ...cao.filter(n => so(n) === top && !/preview/.test(n)), ...cao.filter(n => so(n) === top && /preview/.test(n))]
+        .filter((n, i, a) => a.indexOf(n) === i);
+    })();
+    return daHoiDs;
+  }
   /* Google hay ngừng đời Gemini cũ (404 «no longer available») → hỏi Google các đời khoá này dùng được, nối Flash mới nhất vào danh sách thử */
   async function doiGeminiConDung(key, ds) {
     try {
@@ -1263,7 +1277,7 @@ const AIG = (() => {
         .map(m => String(m.name || "").replace(/^models\//, ""))
         .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/tts|image|live|audio|embed|thinking|exp/.test(n))
         .sort((a, b) => diem(b) - diem(a))
-        .forEach(n => { if (!ds.includes(n)) ds.push(n); });
+        .forEach(n => { if (!ds.includes(n) && !dongThap(n)) ds.push(n); });
     } catch (e) {}
   }
   const layKhoa = () => { try { return (localStorage.getItem(KHOA) || "").trim(); } catch (e) { return ""; } };
@@ -1275,21 +1289,33 @@ const AIG = (() => {
   }
   // gặp quá tải (500/502/503/504) hoặc rớt mạng giữa chừng: đợi rồi thử lại 3 lần, vẫn không được thì đổi sang mô hình khác
   const ngu = ms => new Promise(r => setTimeout(r, ms));
+  const QUA_TAI = {}, KHONG_NGHI = {};   // mô hình quá tải (tới lúc nào) · mô hình không nhận chỉnh «nghĩ ít»
+  /* Gemini đời mới mặc định «suy nghĩ» rất lâu trước khi viết — việc soạn/kiểm câu không cần nghĩ sâu → hạ xuống mức thấp cho nhanh */
+  function cheDoNghi(model) {
+    if (KHONG_NGHI[model]) return null;
+    if (/^gemini-2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+    if (/^gemini-2\.0|^gemini-1/.test(model)) return null;
+    if (/^gemini-\d/.test(model)) return { thinkingLevel: "low" };
+    return { thinkingBudget: 0 };   // tên gọi chung «…-latest»: nếu Google không nhận thì tự bỏ (xem lỗi 400 dưới)
+  }
   async function goi(lenh, onChu, json, onBao, tep) {
     const key = layKhoa();
     let daLuu = ""; try { daLuu = localStorage.getItem(MO_HINH) || ""; } catch (e) {}
-    const ds = daLuu ? [daLuu, ...DS.filter(m => m !== daLuu)] : DS.slice();
+    if (dongThap(daLuu)) daLuu = "";
+    const goc = await dsDoiCao(key);
+    let ds = daLuu ? [daLuu, ...goc.filter(m => m !== daLuu)] : goc.slice();
+    const bay = Date.now(); ds = [...ds.filter(m => !(QUA_TAI[m] > bay)), ...ds.filter(m => QUA_TAI[m] > bay)];   // mô hình vừa quá tải → thử sau cùng
     let loiCuoi = "", quaTai = false;
-    for (let vong = 1; vong <= 2; vong++) {
-    if (vong === 2) {
+    for (let vong = 1; vong <= 4; vong++) {   // không hạ dòng → quá tải thì chờ rồi thử lại chính dòng cao
+    if (vong > 1) {
       if (!quaTai) break;
-      for (let g = 20; g > 0; g--) { onBao && onBao(`Mọi mô hình Gemini đang quá tải — đợi ${g} giây rồi thử vòng nữa…`); await ngu(1000); }
+      for (let g = 10 * (vong - 1); g > 0; g--) { onBao && onBao(`Gemini dòng cao đang quá tải — đợi ${g} giây rồi thử lại (không hạ xuống dòng thấp)…`); await ngu(1000); }
     }
     for (const model of ds) {
       const gen = { temperature: json ? 0.2 : 0.6, maxOutputTokens: 32768 };
       if (json) gen.responseMimeType = "application/json";
-      if (/^gemini-2\.5-flash/.test(model)) gen.thinkingConfig = { thinkingBudget: 0 };
       for (let lan = 1; lan <= 3; lan++) {
+        const nghi = cheDoNghi(model); if (nghi) gen.thinkingConfig = nghi; else delete gen.thinkingConfig;
         let r;
         try {
           r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
@@ -1303,12 +1329,14 @@ const AIG = (() => {
         }
         if (!r.ok) {
           let msg = ""; try { msg = ((await r.json()).error || {}).message || ""; } catch (e) {}
+          if (r.status === 400 && /thinking/i.test(msg) && gen.thinkingConfig) { KHONG_NGHI[model] = 1; lan--; continue; }
           if (r.status === 400 && /API key/i.test(msg)) throw new Error("Khoá Gemini không đúng — bấm «Đổi khoá» để dán lại.");
           if (r.status === 403) throw new Error("Khoá Gemini bị từ chối — tạo khoá mới ở aistudio.google.com/apikey.");
           if ([500, 502, 503, 504].includes(r.status) || /overloaded|high demand|unavailable/i.test(msg)) {
             quaTai = true; loiCuoi = "Gemini đang quá tải";
-            if (lan < 3) { onBao && onBao(`Gemini (${model}) đang quá tải — tự thử lại sau ${lan * 4} giây (lần ${lan + 1}/3)…`); await ngu(lan * 4000); continue; }
-            onBao && onBao(`${model} vẫn quá tải — chuyển sang mô hình khác…`);
+            if (lan < 2) { onBao && onBao(`Gemini (${model}) đang quá tải — thử lại sau 2 giây…`); await ngu(2000); continue; }
+            QUA_TAI[model] = Date.now() + 5 * 60000;
+            onBao && onBao(`${model} đang quá tải — thử mô hình cùng dòng…`);
             break;
           }
           loiCuoi = r.status === 429 ? "Khoá đã hết lượt miễn phí trong phút/ngày — đợi ít phút rồi thử lại." : "Gemini báo lỗi " + r.status + (msg ? ": " + msg : "");
@@ -1317,7 +1345,7 @@ const AIG = (() => {
           throw new Error(loiCuoi);
         }
         const rd = r.body.getReader(), dec = new TextDecoder();
-        let dem = "", chu = "", dut = false;
+        let dem = "", chu = "", dut = false, lucBao = 0;
         try {
           while (true) {
             const { value, done } = await rd.read(); if (done) break;
@@ -1330,6 +1358,7 @@ const AIG = (() => {
               const c = j && (j.candidates || [])[0]; if (c && c.content && c.content.parts) chu += c.content.parts.map(p => p.text || "").join("");
             }
             if (onChu) onChu(chu);
+            else if (onBao && chu && Date.now() - lucBao > 800) { lucBao = Date.now(); onBao(`✍ Gemini (${model}) đang viết… ${chu.length.toLocaleString("vi-VN")} kí tự`); }
           }
         } catch (e) { dut = true; }
         if (dut && json !== true && /^\s*\[?\s*(IV|I{1,3})\s*[.\-]\s*\d+\s*\]/m.test(chu)) return chu;   // giữ phần đã soạn, câu còn thiếu soạn tiếp ở lượt sau
@@ -1692,9 +1721,10 @@ TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
   let dung = false;
   async function soanBai(b, bao) {
     let tong = 0;
-    for (const dang of DS_DANG) {
+    // 4 dạng câu soạn CÙNG LÚC (4 yêu cầu song song) thay vì lần lượt — nhanh gấp mấy lần
+    await Promise.all(DS_DANG.map(async dang => {
       for (let luot = 1; luot <= 3; luot++) {
-        if (dung) return tong;
+        if (dung) return;
         const t = thieu(b)[dang]; if (!MUC.some(m => t[m] > 0)) break;
         // mỗi lượt tối đa ~12 câu (Đúng-Sai 24 ý) cho câu trả lời không bị cắt
         const gioi = dang === "DS" ? 24 : 12, can = {}; let con = gioi;
@@ -1703,10 +1733,10 @@ TRẢ VỀ DUY NHẤT JSON theo khuôn: {"cau":[ ${KHUON[dang]} , … ]}`;
         let chu;
         try { chu = await AIG.goi(lenhSoan(b, dang, can), null, true, bao); }
         catch (e) { bao("⚠ " + e.message); if (/khoá|429|hết lượt/i.test(e.message)) { dung = true; } break; }
-        try { const n = nhan(docJson(chu), b, dang); tong += n; bao(`  ✔ nhận ${n} câu`); luu(); VE.sauSoan(); }
+        try { const n = nhan(docJson(chu), b, dang); tong += n; bao(`  ✔ ${DANG[dang].ngan}: nhận ${n} câu`); luu(); VE.sauSoan(); }
         catch (e) { bao("  ⚠ câu trả lời không đọc được (" + e.message.slice(0, 60) + ") — thử lại"); }
       }
-    }
+    }));
     return tong;
   }
   async function soanHet(dsBai, bao, tien) {
@@ -2176,7 +2206,12 @@ async function chayAI(fn) {
   try { await fn(); } catch (e) { TT.toast("⚠ " + e.message, "loi"); TT.buzz(); }
   finally { dangAI = false; document.querySelectorAll(".nut-ai").forEach(b => b.disabled = false); }
 }
-const nk = t => { const n = $("nhatKy"); n.innerHTML += `<div>${esc(t)}</div>`; n.scrollTop = n.scrollHeight; };
+const nk = t => {   // dòng «✍ đang viết…» cập nhật tại chỗ ở cuối, không chồng hàng trăm dòng
+  const n = $("nhatKy"); let song = n.querySelector(".song");
+  if (/^✍/.test(t)) { if (!song) { song = document.createElement("div"); song.className = "song"; song.style.color = "#0369a1"; n.appendChild(song); } song.textContent = t; }
+  else { if (/^✔ Xong/.test(t) && song) { song.remove(); song = null; } const d = document.createElement("div"); d.textContent = t; n.insertBefore(d, song || null); }
+  n.scrollTop = n.scrollHeight;
+};
 const tien = p => { $("tienTrinh").hidden = p >= 1; $("tienTrinh").firstElementChild.style.width = Math.round(p * 100) + "%"; };
 
 /* ===== sự kiện ===== */
