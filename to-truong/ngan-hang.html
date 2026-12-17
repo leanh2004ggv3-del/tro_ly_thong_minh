@@ -233,7 +233,7 @@ details.hop summary{cursor:pointer;font-weight:700;font-size:14.5px}
 </header>
 
 <nav id="thanhBuoc" aria-label="Các bước">
-  <a href="#b1"><i>1</i>Nạp tài liệu</a><a href="#b2"><i>2</i>Bài · phần · YCCĐ</a><a href="#b3"><i>3</i>Số lượng câu</a><a href="#b4"><i>4</i>Soạn câu</a><a href="#b5"><i>5</i>Kiểm mức độ</a><a href="#b6"><i>6</i>Xuất file</a><a href="#b7"><i>7</i>Trộn đề thử</a>
+  <a href="#b1"><i>1</i>Nạp tài liệu</a><a href="#b2"><i>2</i>Bài · phần · YCCĐ</a><a href="#b3"><i>3</i>Số lượng câu</a><a href="#b4"><i>4</i>Soạn câu</a><a href="#b5"><i>5</i>Kiểm mức độ</a><a href="#b6"><i>6</i>Xuất file</a>
 </nav>
 
 <section class="the" id="b1">
@@ -335,21 +335,6 @@ details.hop summary{cursor:pointer;font-weight:700;font-size:14.5px}
   </div>
 </section>
 
-<section class="the" id="b7">
-  <div class="buoc"><span class="so">7</span><b>Trộn đề thử từ ngân hàng</b><span class="phai"><button class="nut xanh" id="bTron">🔀 Trộn &amp; xuất Word</button></span></div>
-  <div class="luoi" style="grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:start">
-    <div class="cuon" id="slTron"></div>
-    <div>
-      <div class="hang"><label class="o">Số mã đề<input id="soMa" inputmode="numeric" value="4"></label><label class="o">Mã đầu<input id="maDau" inputmode="numeric" value="101"></label><label class="o">Thời gian (phút)<input id="tronPhut" inputmode="numeric" value="45"></label></div>
-      <div class="chon-xuat" style="margin-top:6px">
-        <label><input type="radio" name="kieuTron" value="dao" checked> Cùng bộ câu, đảo thứ tự câu và phương án</label>
-        <label><input type="radio" name="kieuTron" value="boc"> Mỗi mã bốc câu khác nhau (đủ câu thì không lặp)</label>
-      </div>
-      <b class="nho2">Lấy câu từ bài</b><div id="tronBai" class="chon-xuat" style="margin:4px 0 8px"></div>
-      <div id="kqTron" class="nho2"></div>
-    </div>
-  </div>
-</section>
 <footer class="cuoi">
   <div class="nhap">✅ BẢN NHÁP — thầy/cô duyệt trước khi dùng</div>
   <div>Dữ liệu chỉ nằm trong trình duyệt máy này, không gửi đi đâu. Cuối tuần bấm <b>Sao lưu</b> để giữ một bản trên máy.</div>
@@ -1807,7 +1792,7 @@ ${ds}`;
   return { lenhSoan, docJson, nhan, soanHet, soanBai, soanLai, kiemAI, cauTrucAI, lenhCauTruc, dung: () => { dung = true; } };
 })();
 
-/* Xuất ngân hàng: Word (DX, công thức Equation thật), PDF (in từ bản xem trước), Excel (.xlsx); trộn đề thử. */
+/* Xuất ngân hàng: Word (DX, công thức Equation thật), PDF (in từ bản xem trước), Excel (.xlsx) — để trộn đề ở trợ lý riêng. */
 const XUAT = (() => {
   const P = DX.P, chu = DX.chu, R = (t, o) => Object.assign({ t }, o || {});
   const TRANG = 9355;   // bề ngang chữ khổ dọc (twip): 21 − 3 − 1,5 cm
@@ -1976,80 +1961,7 @@ const XUAT = (() => {
     tai(await xlsx(hang, [16, 26, 24, 14, 10, 40, 60, 26, 26, 26, 26, 10, 40, 7]), tenFile(".xlsx"));
   }
 
-  /* ---- trộn đề thử ---- */
-  function xao(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function bocDe(cfg) {   // cfg: {bai:[id], sl:{dang:{B,H,V}}, soMa, kieu}
-    const kho = S.cau.filter(q => cfg.bai.includes(q.bai) && !soat(q).some(x => x.l === "l"));
-    const chon = (dang, m, n, daDung) => {
-      const ds = kho.filter(q => q.dang === dang && (dang === "DS" || q.muc === m));
-      const con = ds.filter(q => !daDung.has(q.id));
-      const lay = xao(con.length >= n ? con : ds).slice(0, n);
-      lay.forEach(q => daDung.add(q.id)); return { lay, thieu: Math.max(0, n - ds.length) };
-    };
-    const boc = daDung => { const de = {}, thieu = []; DS_DANG.forEach(d => { de[d] = []; (d === "DS" ? ["B"] : MUC).forEach(m => { const n = +cfg.sl[d][m] || 0; if (!n) return; const r = chon(d, m, n, daDung); de[d].push(...r.lay); if (r.thieu) thieu.push(`${DANG[d].ngan}${d === "DS" ? "" : " – " + TEN_MUC[m]}: thiếu ${r.thieu}`); }); }); return { de, thieu }; };
-    const goc = boc(new Set()), dsMa = [], daDung = new Set();
-    for (let i = 0; i < cfg.soMa; i++) {
-      const lan = cfg.kieu === "boc" ? (i === 0 ? goc : boc(daDung)) : goc;
-      if (cfg.kieu === "boc" && i === 0) DS_DANG.forEach(d => goc.de[d].forEach(q => daDung.add(q.id)));
-      const ma = { so: cfg.maDau + i, phan: {} };
-      DS_DANG.forEach(d => {
-        ma.phan[d] = xao(lan.de[d]).map(q => {
-          if (q.dang !== "NLC") return { q, pa: null, da: null };
-          const thuTu = xao([0, 1, 2, 3]); return { q, pa: thuTu.map(i => q.pa[i]), da: thuTu.indexOf(q.da) };
-        });
-      });
-      dsMa.push(ma);
-    }
-    return { dsMa, thieu: goc.thieu };
-  }
-  function moHinhDe(kq, cfg) {
-    const t = S.tt, phan = [];
-    kq.dsMa.forEach(ma => {
-      const k = [];
-      k.push({ t: "bang", vien: false, cot: [7.2, 9.3], hang: [[{ p: [P([R((t.truong || "TRƯỜNG …").toUpperCase(), { b: true })], { jc: "center", sau: 0 }), P([R("ĐỀ TRỘN THỬ TỪ NGÂN HÀNG", { i: true })], { jc: "center", sau: 0 })] }, { p: [P([R("ĐỀ KIỂM TRA", { b: true })], { jc: "center", sau: 0 }), P([R(`Môn: ${t.mon || "…"} – Lớp ${t.lop || "…"}`, { b: true })], { jc: "center", sau: 0 }), P([R(`Thời gian làm bài: ${cfg.phut} phút`, { i: true })], { jc: "center", sau: 0 }), P([R(`Mã đề: ${ma.so}`, { b: true })], { jc: "center", sau: 0 })] }]] });
-      let so = 0;
-      DS_DANG.forEach(d => {
-        const ds = ma.phan[d]; if (!ds.length) return;
-        const dc = +cfg.diem[d] || 0, tong = Math.round(dc * ds.length * 100) / 100;
-        k.push(P([R(`PHẦN ${DANG[d].la}. ${DANG[d].ten.toUpperCase()}`, { b: true }), R(dc ? ` (${String(tong).replace(".", ",")} điểm)` : "", { b: true })], { truoc: 160, sau: 40, giu: true }));
-        if (d === "NLC") k.push(P([R(`Thí sinh trả lời từ câu ${so + 1} đến câu ${so + ds.length}. Mỗi câu chỉ chọn một phương án.`, { i: true })], { sau: 20 }));
-        if (d === "DS") k.push(P([R("Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.", { i: true })], { sau: 20 }));
-        ds.forEach(x => {
-          so++;
-          const q = x.q, de = q.dang === "TL" ? dongTL(q.de) : [q.de || ""];
-          k.push(P([R(`Câu ${so}. `, { b: true }), ...chu(de[0])], { truoc: 60, sau: 20 }));
-          de.slice(1).forEach(s => k.push(P(chu(s), { thut: 284, sau: 20 })));
-          if (q.dang === "NLC") k.push(...dongPa(x.pa, x.da, false));
-          if (q.dang === "DS") (q.y || []).forEach((y, i) => k.push(P([R("abcd"[i] + ") "), ...chu(y.t)], { thut: 284, sau: 0 })));
-        });
-      });
-      k.push(P([R("------------- HẾT -------------", { b: true })], { jc: "center", truoc: 200 }));
-      phan.push({ ngang: false, khoi: k });
-    });
-    // đáp án
-    const k = [P([R("ĐÁP ÁN CÁC MÃ ĐỀ", { b: true })], { jc: "center", sau: 80 })];
-    kq.dsMa.forEach(ma => {
-      k.push(P([R(`Mã đề ${ma.so}`, { b: true })], { truoc: 160, sau: 40, giu: true }));
-      let so = 0;
-      DS_DANG.forEach(d => {
-        ma.phan[d].forEach(x => {
-          so++; const q = x.q;
-          let da = d === "NLC" ? "ABCD"[x.da] || "" : d === "DS" ? (q.y || []).map((y, i) => "abcd"[i] + ") " + (y.d ? "Đ" : "S")).join("  ") : d === "TLN" ? String(q.da == null ? "" : q.da) : "";
-          if (d === "TL") { k.push(P([R(`Câu ${so} (${maCau(q)}): `, { b: true })], { sau: 0, giu: true })); (q.hdc || []).forEach(h => k.push(P([R("– "), ...chu(h.y), R(` (${String(h.d).replace(".", ",")} đ)`, { i: true })], { thut: 284, sau: 0 }))); }
-          else k.push(P([R(`Câu ${so}: `, { b: true }), ...chu(da), R(`   [${maCau(q)}]`, { i: true, mau: MAU_META })], { sau: 0 }));
-        });
-      });
-    });
-    phan.push({ ngang: false, khoi: k });
-    return phan;
-  }
-  async function tron(cfg) {
-    const kq = bocDe(cfg);
-    if (!kq.dsMa.length || !DS_DANG.some(d => kq.dsMa[0].phan[d].length)) throw new Error("Chưa chọn được câu nào — kiểm tra số lượng và bài đã chọn.");
-    tai(await DX.taoDocx(moHinhDe(kq, cfg)), tenFile("-de-tron.docx"));
-    return kq;
-  }
-  return { moHinh, word, pdf, excel, loiCongThuc, suaCongThuc, tron, tai, tenFile };
+  return { moHinh, word, pdf, excel, loiCongThuc, suaCongThuc, tai, tenFile };
 })();
 
 /* Giao diện: vẽ các bước, gắn sự kiện. */
@@ -2229,7 +2141,6 @@ function veXuat(chiXem) {
   if (!chiXem) {
     const cu = new Set(Array.from(document.querySelectorAll("[data-xb]")).filter(i => !i.checked).map(i => i.dataset.xb));
     $("xuatBai").innerHTML = S.bai.map((b, i) => `<label><input type="checkbox" data-xb="${b.id}"${cu.has(b.id) ? "" : " checked"}> ${i + 1}. ${esc(ngan(b.ten, 34))} <span class="chip">${cauBai(b.id).length}</span></label>`).join("") || `<span class="mo nho2">Chưa có bài</span>`;
-    $("tronBai").innerHTML = S.bai.map((b, i) => `<label><input type="checkbox" data-tb="${b.id}" checked> ${i + 1}. ${esc(ngan(b.ten, 34))}</label>`).join("");
   }
   clearTimeout(henXem);
   henXem = setTimeout(() => {
@@ -2242,28 +2153,14 @@ function veXuat(chiXem) {
     } catch (e) { $("a4").innerHTML = `<div class="trong">⚠ ${esc(e.message)}</div>`; }
   }, 250);
 }
-function veTron() {
-  S.tron = S.tron || { sl: { NLC: { B: 6, H: 4, V: 2 }, DS: { B: 2, H: 0, V: 0 }, TLN: { B: 1, H: 2, V: 1 }, TL: { B: 0, H: 1, V: 1 } }, diem: { NLC: 0.25, DS: 1, TLN: 0.25, TL: 1 } };
-  const t = S.tron, dsB = Array.from(document.querySelectorAll("[data-tb]:checked")).map(i => i.dataset.tb), kho = S.cau.filter(q => dsB.includes(q.bai));
-  const co = dem(kho), coDS = kho.filter(q => q.dang === "DS").length;
-  let diem = 0;
-  const hang = DS_DANG.map(d => {
-    const n = d === "DS" ? +t.sl.DS.B || 0 : MUC.reduce((a, m) => a + (+t.sl[d][m] || 0), 0); diem += n * (+t.diem[d] || 0);
-    const o = d === "DS" ? `<td colspan="3"><input inputmode="numeric" data-tr="sl|DS|B" value="${+t.sl.DS.B || 0}"> câu <span class="co-du ${coDS >= (+t.sl.DS.B || 0) ? "du" : "thieu"}">kho có ${coDS} câu</span></td>`
-      : MUC.map(m => `<td><input inputmode="numeric" data-tr="sl|${d}|${m}" value="${+t.sl[d][m] || 0}"><span class="co-du ${co[d][m] >= (+t.sl[d][m] || 0) ? "du" : "thieu"}">kho có ${co[d][m]}</span></td>`).join("");
-    return `<tr style="--m:${DANG[d].m}"><td class="td">${DANG[d].ngan}</td>${o}<td><input inputmode="decimal" data-tr="diem|${d}" value="${String(t.diem[d]).replace(".", ",")}" style="width:64px"></td></tr>`;
-  }).join("");
-  $("slTron").innerHTML = `<table class="sl"><thead><tr><th>Dạng</th>${MUC.map(m => `<th class="m${m}">${TEN_MUC[m]}</th>`).join("")}<th>Điểm/câu</th></tr></thead><tbody>${hang}</tbody><tfoot><tr><td class="td">Tổng điểm</td><td colspan="4" style="font-size:18px;color:${Math.abs(diem - 10) < 0.01 ? "#16a34a" : "#dc2626"}">${String(Math.round(diem * 100) / 100).replace(".", ",")} / 10</td></tr></tfoot></table>`;
-}
-
 /* ===== thanh bước ===== */
 function veBuoc() {
   const a = document.querySelectorAll("#thanhBuoc a");
-  const xong = [S.tep.length > 0, S.bai.length > 0 && S.bai.some(b => b.yc.length), S.bai.length > 0 && tongSl(S.sl) > 0, S.bai.length > 0 && S.bai.every(b => thieu(b).tong === 0), S.cau.length > 0 && S.cau.every(q => trangKiem(q) === "ok"), false, false];
+  const xong = [S.tep.length > 0, S.bai.length > 0 && S.bai.some(b => b.yc.length), S.bai.length > 0 && tongSl(S.sl) > 0, S.bai.length > 0 && S.bai.every(b => thieu(b).tong === 0), S.cau.length > 0 && S.cau.every(q => trangKiem(q) === "ok"), false];
   a.forEach((x, i) => x.classList.toggle("xong", !!xong[i]));
 }
-function veTatCa() { veTT(); veTep(); veBai(); veSl(); veCau(); veKiem(); veXuat(); veTron(); veBuoc(); veKhoa(); }
-const VE = { sauSoan() { veBai(); veCau(); veKiem(); veXuat(); veTron(); veBuoc(); } };
+function veTatCa() { veTT(); veTep(); veBai(); veSl(); veCau(); veKiem(); veXuat(); veBuoc(); veKhoa(); }
+const VE = { sauSoan() { veBai(); veCau(); veKiem(); veXuat(); veBuoc(); } };
 function veKhoa() {
   const h = AIG.layKhoa()
     ? `🔑 Đã có khoá Gemini trên máy này (dùng chung với trang chủ). <a href="#" data-doikhoa="1">Đổi khoá</a>`
@@ -2294,7 +2191,6 @@ document.addEventListener("input", e => {
     if (kh === "chung") S.sl[d][m] = v; else { const bb = baiCua(kh.slice(4)); if (bb && bb.slRieng) bb.slRieng[d][m] = v; }
     luu(); return;
   }
-  if (t.dataset.tr) { const p = t.dataset.tr.split("|"); if (p[0] === "sl") S.tron.sl[p[1]][p[2]] = Math.max(0, parseInt(t.value) || 0); else S.tron.diem[p[1]] = parseFloat(t.value.replace(",", ".")) || 0; luu(); return; }
   const cEl = t.closest(".cau[data-cau]"), q = cEl && S.cau.find(x => x.id === cEl.dataset.cau);
   if (q && t.dataset.c) {
     const p = t.dataset.c.split("|");
@@ -2311,7 +2207,6 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.loaitep) { const f = S.tep.find(x => x.id === t.dataset.loaitep); if (f) f.loai = t.value; luu(); veTep(); return; }
   if (t.dataset.sl) { veBai(); veSl(); veBuoc(); return; }
-  if (t.dataset.tr || t.dataset.tb) { veTron(); return; }
   if (t.dataset.xb || t.name === "kieuXuat" || /^x(Ma|Yc|Da|BangDa)$/.test(t.id)) { veXuat(true); return; }
   if (/^loc(Bai|Dang|Muc)$/.test(t.id)) { veCau(); return; }
   const bEl = t.closest("[data-bai]"), b = bEl && baiCua(bEl.dataset.bai);
@@ -2430,11 +2325,6 @@ $("b6").addEventListener("click", e => {
   if (e.target.id === "bSuaCT") { const o = tuyXuat(); XUAT.loiCongThuc(S.cau.filter(q => o.bai.includes(q.bai))).forEach(x => XUAT.suaCongThuc(x.q)); luu(); veXuat(true); veCau(); const con = XUAT.loiCongThuc(S.cau).length; TT.toast(con ? `Còn ${con} câu cần sửa tay (bước ④, lọc «Chỉ câu cần xem»)` : "Đã sửa hết lỗi công thức", con ? "" : "ok"); }
   if (e.target.id === "bXemLoiCT") { locLech = true; $("locLech").classList.add("chon"); $("locBai").value = ""; veCau(); $("b4").scrollIntoView({ behavior: "smooth" }); }
 });
-$("bTron").onclick = async () => {
-  const cfg = { bai: Array.from(document.querySelectorAll("[data-tb]:checked")).map(i => i.dataset.tb), sl: S.tron.sl, diem: S.tron.diem, soMa: Math.min(24, Math.max(1, parseInt($("soMa").value) || 1)), maDau: parseInt($("maDau").value) || 101, phut: parseInt($("tronPhut").value) || 45, kieu: (document.querySelector("[name=kieuTron]:checked") || {}).value };
-  try { const kq = await XUAT.tron(cfg); $("kqTron").innerHTML = `<div class="ok-dong">✔ Đã trộn ${cfg.soMa} mã đề (${cfg.maDau}–${cfg.maDau + cfg.soMa - 1}) kèm đáp án.${kq.thieu.length ? "<br>⚠ Kho thiếu: " + esc(kq.thieu.join("; ")) : ""}</div>`; TT.ting(); }
-  catch (e) { $("kqTron").innerHTML = `<div class="canh-dong">⚠ ${esc(e.message)}</div>`; }
-};
 $("bSaoLuu").onclick = () => { TT.taiVe("ngan-hang-cau-hoi-" + TT.homNay() + ".json", JSON.stringify({ ung_dung: "ngan-hang-cau-hoi", du_lieu: S }), "application/json"); TT.toast("Đã tải file sao lưu", "ok"); };
 $("bNhap").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const j = JSON.parse(await i.files[0].text()); S = chuan(j.du_lieu || j); luu(); veTatCa(); TT.toast("Đã nhập lại ngân hàng", "ok"); } catch (e) { TT.toast("File không đúng ạ", "loi"); } }; i.click(); };
 $("bMoi").onclick = () => { if (!confirm("Bắt đầu ngân hàng mới? Dữ liệu hiện tại sẽ bị xoá khỏi máy (nên 💾 Sao lưu trước).")) return; S = moi(); luu(); veTatCa(); };
